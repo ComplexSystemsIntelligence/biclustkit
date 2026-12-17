@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "biclustkit"
+version = "0.1.0"
+description = "Biclustering, multi-way and multi-block clustering of binary, numeric and count data in Python"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "János Abonyi", email = "janos@abonyilab.com"}]
+requires-python = ">=3.9"
+keywords = ["biclustering", "co-clustering", "triclustering", "multi-way clustering",
+            "multi-block clustering", "closed patterns", "formal concept analysis",
+            "Boolean matrix factorization", "fuzzy co-clustering", "MDMBC"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+    "Intended Audience :: Science/Research",
+]
+dependencies = [
+    "numpy>=1.23",
+    "scipy>=1.9",
+    "scikit-learn>=1.2",
+    "pandas>=1.5",
+    "matplotlib>=3.6",
+]
+
+[project.optional-dependencies]
+fast = ["numba>=0.57"]
+graphs = ["networkx>=3.0"]
+toolboxes = ["fuzzyclust", "cocross", "hatvis", "srdkit", "easyiec", "coclust"]
+dev = ["pytest>=7", "networkx>=3.0"]
+docs = ["sphinx>=7", "sphinx-gallery", "pydata-sphinx-theme"]
+
+[project.urls]
+Homepage = "https://complexsystemsintelligence.github.io/biclustkit/"
+Source = "https://github.com/ComplexSystemsIntelligence/biclustkit"
+Group = "https://www.abonyilab.com"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+biclustkit = ["datasets/data/*.csv"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
