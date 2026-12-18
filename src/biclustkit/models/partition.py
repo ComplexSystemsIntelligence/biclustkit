@@ -1,4 +1,4 @@
-"""Partitional co-clustering: wrappers around scikit-learn and CoClust.
+"""Partitional co-clustering: spectral (scikit-learn) and native modularity and information-theoretic methods.
 
 These methods partition rows and columns at the same time (diagonal or
 checkerboard structure).  They serve as the baseline of Chapter 5 of the
@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from ..core.base import BaseBlockEstimator
+from ..core.base import BaseBlockEstimator, check_random_state
 from ..core.block import Block, BlockSet
 
 __all__ = ["SpectralCoclustering", "SpectralBiclustering", "CoclustMod", "CoclustInfo"]
@@ -53,60 +53,136 @@ class SpectralBiclustering(BaseBlockEstimator):
         return self._set_blocks(BlockSet(blocks, X.shape).sorted("score"))
 
 
-class _CoclustWrapper(BaseBlockEstimator):
-    _cls = None
+def _onehot(labels, k):
+    Z = np.zeros((len(labels), k))
+    Z[np.arange(len(labels)), labels] = 1.0
+    return Z
 
-    def __init__(self, n_clusters=3, n_init=10, random_state=None):
+
+class CoclustMod(BaseBlockEstimator):
+    """Modularity-based diagonal co-clustering (Ailem, Role and Nadif 2016).
+
+    The matrix is read as a weighted bipartite graph. With row sums
+    :math:`a_{i.}`, column sums :math:`a_{.j}` and total :math:`N`, the
+    modularity of a diagonal co-clustering ``(z, w)`` is
+    :math:`Q=\\frac1N\\sum_{ij}(a_{ij}-a_{i.}a_{.j}/N)[z_i=w_j]`; rows and
+    columns are reassigned in turn to the group that increases ``Q`` most.
+    A native re-implementation of the method of the CoClust package.
+
+    Attributes
+    ----------
+    row_labels_, column_labels_ : ndarray
+    modularity_ : float
+    """
+
+    def __init__(self, n_clusters=3, n_init=10, max_iter=100, random_state=None):
         self.n_clusters = n_clusters
         self.n_init = n_init
+        self.max_iter = max_iter
         self.random_state = random_state
 
     def fit(self, X, y=None):
-        try:
-            import coclust.coclustering as cc
-        except ImportError as e:  # pragma: no cover
-            raise ImportError("install the optional dependency: pip install coclust") from e
         X = self._validate(X)
-        cls = getattr(cc, self._cls)
-        m = cls(n_clusters=self.n_clusters, n_init=self.n_init, random_state=self.random_state)
-        m.fit(X)
-        r, c = np.asarray(m.row_labels_), np.asarray(m.column_labels_)
+        if (X < 0).any():
+            raise ValueError("CoclustMod needs non-negative data")
+        rng = check_random_state(self.random_state)
+        g = self.n_clusters
+        N = X.sum()
+        B = X - np.outer(X.sum(1), X.sum(0)) / N
+        best = (-np.inf, None, None)
+        for _ in range(self.n_init):
+            w = rng.integers(0, g, X.shape[1])
+            z = np.zeros(X.shape[0], int)
+            q_old = -np.inf
+            for _ in range(self.max_iter):
+                z = np.argmax(B @ _onehot(w, g), axis=1)
+                w = np.argmax(_onehot(z, g).T @ B, axis=0)
+                q = float((_onehot(z, g).T @ B @ _onehot(w, g)).trace() / N)
+                if q <= q_old + 1e-12:
+                    break
+                q_old = q
+            if q > best[0]:
+                best = (q, z, w)
+        self.modularity_, r, c = best
         self.row_labels_, self.column_labels_ = r, c
         blocks = [Block((r == k, c == k), score=float(X[np.ix_(r == k, c == k)].mean()))
-                  for k in range(self.n_clusters) if (r == k).any() and (c == k).any()]
+                  for k in range(g) if (r == k).any() and (c == k).any()]
         return self._set_blocks(BlockSet(blocks, X.shape))
 
 
-class CoclustMod(_CoclustWrapper):
-    """Modularity-based diagonal co-clustering (Ailem, Role and Nadif), via CoClust."""
+class CoclustInfo(BaseBlockEstimator):
+    """Information-theoretic co-clustering (Dhillon, Mallela and Modha 2003).
 
-    _cls = "CoclustMod"
+    The non-negative matrix, normalised to a joint distribution ``p(x, y)``,
+    is approximated by ``q(x, y) = p(xh, yh) p(x|xh) p(y|yh)`` of the row
+    and column groups ``xh``, ``yh``; the loss of mutual information
+    ``I(X;Y) - I(Xh;Yh)`` equals the Kullback--Leibler divergence of ``q``
+    from ``p`` and decreases monotonically when rows and columns are
+    reassigned in turn to the group with the smallest divergence.
 
+    Attributes
+    ----------
+    row_labels_, column_labels_ : ndarray
+    information_loss_ : float
+    """
 
-class CoclustInfo(_CoclustWrapper):
-    """Information-theoretic co-clustering (Govaert and Nadif), via CoClust."""
-
-    _cls = "CoclustInfo"
-
-    def __init__(self, n_row_clusters=3, n_col_clusters=3, n_init=10, random_state=None):
+    def __init__(self, n_row_clusters=3, n_col_clusters=3, n_init=10, max_iter=50, random_state=None):
         self.n_row_clusters = n_row_clusters
         self.n_col_clusters = n_col_clusters
         self.n_init = n_init
+        self.max_iter = max_iter
         self.random_state = random_state
 
+    def _loss(self, P, r, c):
+        g, m = self.n_row_clusters, self.n_col_clusters
+        Zr, Zc = _onehot(r, g), _onehot(c, m)
+        Phat = Zr.T @ P @ Zc
+        px, py = P.sum(1), P.sum(0)
+        pxh, pyh = Zr.T @ px, Zc.T @ py
+        Q = (Zr @ (Phat / np.maximum(np.outer(pxh, pyh), 1e-300)) @ Zc.T) * np.outer(px, py)
+        nz = P > 0
+        return float((P[nz] * np.log(P[nz] / np.maximum(Q[nz], 1e-300))).sum())
+
+    def _update(self, P, own, other, k_own, k_other):
+        eps = 1e-300
+        Zo = _onehot(other, k_other)
+        Phat = _onehot(own, k_own).T @ P @ Zo                 # p(xh, yh)
+        p_yh_given_xh = Phat / np.maximum(Phat.sum(1, keepdims=True), eps)
+        py = P.sum(0)
+        pyh = Zo.T @ py
+        p_y_given_yh = py / np.maximum(pyh[other], eps)       # p(y | yh(y))
+        q = p_yh_given_xh[:, other] * p_y_given_yh[None, :]   # q(y | xh)
+        px = P.sum(1, keepdims=True)
+        cond = P / np.maximum(px, eps)                        # p(y | x)
+        # argmin_xh KL(p(.|x) || q(.|xh)) = argmax_xh sum_y p(y|x) log q(y|xh)
+        score = cond @ np.log(np.maximum(q, eps)).T
+        return np.argmax(score, axis=1)
+
     def fit(self, X, y=None):
-        try:
-            import coclust.coclustering as cc
-        except ImportError as e:  # pragma: no cover
-            raise ImportError("install the optional dependency: pip install coclust") from e
         X = self._validate(X)
-        m = cc.CoclustInfo(n_row_clusters=self.n_row_clusters, n_col_clusters=self.n_col_clusters,
-                           n_init=self.n_init, random_state=self.random_state).fit(X)
-        r, c = np.asarray(m.row_labels_), np.asarray(m.column_labels_)
+        if (X < 0).any():
+            raise ValueError("CoclustInfo needs non-negative data")
+        rng = check_random_state(self.random_state)
+        P = X / X.sum()
+        g, m = self.n_row_clusters, self.n_col_clusters
+        best = (np.inf, None, None)
+        for _ in range(self.n_init):
+            r, c = rng.integers(0, g, X.shape[0]), rng.integers(0, m, X.shape[1])
+            loss_old = np.inf
+            for _ in range(self.max_iter):
+                r = self._update(P, r, c, g, m)
+                c = self._update(P.T, c, r, m, g)
+                loss = self._loss(P, r, c)
+                if loss >= loss_old - 1e-12:
+                    break
+                loss_old = loss
+            if loss < best[0]:
+                best = (loss, r, c)
+        self.information_loss_, r, c = best
         self.row_labels_, self.column_labels_ = r, c
         blocks = []
-        for k in range(self.n_row_clusters):
-            for l in range(self.n_col_clusters):
+        for k in range(g):
+            for l in range(m):
                 rm, cm = r == k, c == l
                 if rm.any() and cm.any():
                     blocks.append(Block((rm, cm), score=float(X[np.ix_(rm, cm)].mean())))

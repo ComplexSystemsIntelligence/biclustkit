@@ -1,0 +1,104 @@
+\chapter{Fuzzy biclustering}\label{ch:fuzzy}
+\begin{roadmap}
+Membership in a block is often a matter of degree. A document belongs mostly to one topic and a little to another, a keyword is more or less typical of a topic, an alarm takes part in most occurrences of a flood pattern. This chapter presents fuzzy co-clustering of co-occurrence data --- FCCM with entropy regularisation and Fuzzy CoDoK with quadratic regularisation --- generalises both to any number of modes, and introduces fuzzy MDMBC, a method of the package that gives every row and column of an $N$-way block a graded membership.
+\end{roadmap}
+
+\taskcard{A non-negative co-occurrence matrix or array (documents $\times$ words, samples $\times$ genes $\times$ time); or binary data with uncertain boundaries}
+{How strongly does each object belong to each group, and how typical is each item of it?}
+{A matrix or array with non-negative entries}
+{Object memberships that sum to one, item typicalities, fuzzy blocks}
+{\code{FCCM}, \code{FuzzyCoDoK}, \code{FuzzyMDMBC}, \code{metrics.fuzzy\_recovery}}
+
+\section{Memberships and typicalities}\label{sec:fuzzy:idea}
+
+Fuzzy clustering replaces the crisp assignment of an object to a cluster by a membership $u_{ci}\in[0,1]$ with $\sum_c u_{ci}=1$ \cite{bezdek:1981}; the \code{fuzzyclust} toolbox of our group covers the classic algorithms for objects described by vectors. For co-occurrence data the two dimensions play different roles. The objects (documents, samples) are \emph{partitioned}: each spreads a unit of membership over the clusters. The items (words, genes) are not partitioned but weighted: every cluster gives each item a \emph{typicality} $w_{cj}\ge0$ with $\sum_jw_{cj}=1$, which says how characteristic the item is of the cluster. A word can be typical of several topics, and most words are typical of none.
+
+The two kinds of weight meet in the \emph{aggregation degree} of a cluster,
+\begin{equation}
+\sum_i\sum_j u_{ci}\,w_{cj}\,r_{ij},
+\end{equation}
+where $r_{ij}$ is the normalised co-occurrence of object $i$ and item $j$. It is large when the objects of the cluster co-occur with the typical items of the cluster. Maximising it alone would give crisp memberships and put all typicality on one item; the methods differ in the regulariser that keeps the solution fuzzy.
+
+\section{FCCM and Fuzzy CoDoK}\label{sec:fuzzy:fccm}
+
+Oh, Honda and Ichihashi proposed fuzzy clustering for co-occurrence matrices (FCCM) with entropy regularisation \cite{oh:2001}:
+\begin{equation}\label{eq:fuzzy:fccm}
+\max_{U,W}\ \sum_c\sum_{i,j}u_{ci}w_{cj}r_{ij}-\lambda_u\sum_{c,i}u_{ci}\log u_{ci}-\lambda_w\sum_{c,j}w_{cj}\log w_{cj}.
+\end{equation}
+The Lagrangian conditions give closed-form updates of softmax type,
+\begin{equation}
+u_{ci}=\frac{\exp\bigl(\tfrac1{\lambda_u}\sum_jw_{cj}r_{ij}\bigr)}{\sum_{c'}\exp\bigl(\tfrac1{\lambda_u}\sum_jw_{c'j}r_{ij}\bigr)},\qquad
+w_{cj}=\frac{\exp\bigl(\tfrac1{\lambda_w}\sum_iu_{ci}r_{ij}\bigr)}{\sum_{j'}\exp\bigl(\tfrac1{\lambda_w}\sum_iu_{ci}r_{ij'}\bigr)},
+\end{equation}
+which are applied in turn. The parameters $\lambda_u$ and $\lambda_w$ set the fuzziness: as they approach zero the memberships become crisp, as they grow they become uniform. Kummamuru, Dhawale and Krishnapuram's Fuzzy CoDoK uses a quadratic (Gini) regulariser instead of the entropy \cite{kummamuru:2003}; its updates are linear in the aggregation and are clipped at zero, so it can give an item a typicality of exactly zero.
+
+Honda, Suzuki, Ubukata and Notsu generalised both methods to three-mode data, for example customers $\times$ products $\times$ time \cite{honda:2017}: the first mode is partitioned, and each further mode gets its own typicalities, so the aggregation degree becomes $\sum u_{ci}w^{(2)}_{cj}w^{(3)}_{ck}r_{ijk}$. The package implements the same model for any number of modes. Two details make the methods easier to use than their original descriptions. The regularisation weights are scale-free by default (\code{scale\_lambda=True}): they are multiplied by the spread of the aggregation degrees, so the same $\lambda$ gives similar fuzziness on data of any size. And the memberships are initialised from a k-means partition of the objects rather than at random, which avoids the poor local optima that random starts often reach in three or more modes.
+
+\section{Mixed objects}\label{sec:fuzzy:example}
+
+The first example generates a $120\times60$ count matrix with three groups of objects and three groups of items, Poisson counts of mean 1.8 where an object group meets its item group and 0.15 elsewhere. Twenty objects are \emph{mixed}: their rates are the average of their own group and the next one.
+
+\pysnippet{examples/07_fuzzy/plot_01_fuzzy.py}{fccm}
+
+FCCM with $\lambda_u=\lambda_w=0.3$ assigns all pure objects correctly (adjusted Rand index 1.0), with a mean largest membership of 0.99; the mixed objects have a mean largest membership of 0.71, so their double nature is visible in the memberships (\cref{fig:07_fuzzy/plot_01_fuzzy_1}, left). A crisp co-clustering would have assigned them to one group without a trace of doubt.
+
+\pysnippet{examples/07_fuzzy/plot_01_fuzzy.py}{three}
+
+On a three-mode array of $60\times30\times12$ counts with three planted co-clusters, Fuzzy CoDoK recovers the groups of the objects and of the second mode exactly; FCCM recovers the second mode exactly and the objects with an adjusted Rand index of 0.85.
+
+\section{Fuzzy MDMBC}\label{sec:fuzzy:fmdmbc}
+
+FCCM and Fuzzy CoDoK partition the objects, so they inherit the limits of a partition: every object belongs to the clusters with a total membership of one, and blocks of the background cannot be left out. Fuzzy MDMBC, a method of this package, starts from the other end, from the overlapping blocks of MDMBC (\cref{ch:mdmbc}). MDMBC admits a category $i$ of dimension $d$ into a block when the share of ones in the slice of the block at $i$ reaches a purity threshold. Fuzzy MDMBC makes this decision graded. For a block with memberships $u_{d'}$ in every dimension, the \emph{weighted slice density} of category $i$ of dimension $d$ is
+\begin{equation}
+p_{di}=\frac{\sum w\,x}{\sum w},\qquad w=\prod_{d'\ne d}u_{d'},
+\end{equation}
+where the sums run over the cells of the slice $i$ of dimension $d$ and $w$ is the product of the memberships of the cell in the other dimensions. The membership of the category follows from a logistic function of the distance between this density and the purity threshold $t$,
+\begin{equation}\label{eq:fuzzy:logistic}
+u_{di}=\frac{1}{1+\exp\bigl(-(p_{di}-t)/T\bigr)},
+\end{equation}
+and the updates are iterated dimension by dimension until the memberships settle. The temperature $T$ sets the fuzziness: as $T\to0$ the logistic becomes a step function and crisp MDMBC is recovered. The method works on binary data and on intensities in $[0,1]$, for example normalised counts or the share of thresholds of a threshold stack at which a cell is one; there the memberships also express the uncertainty of the binarization.
+
+\begin{algobox}{Fuzzy MDMBC}{fuzzy:fmdmbc}
+\begin{algorithm}[H]
+\KwIn{array $\mX$ with entries in $[0,1]$, purity $t$, temperature $T$, number of seeds}
+\KwOut{fuzzy blocks}
+\ForEach{random seed core}{
+  initialise $u_d$ from the core (1 on its members, 0 elsewhere)\;
+  \Repeat{the memberships change by less than a tolerance}{
+    \For{$d\leftarrow1$ \KwTo $N$}{
+      $p_{di}\leftarrow$ weighted slice density of category $i$, weights $\prod_{d'\ne d}u_{d'}$\;
+      $u_{di}\leftarrow1/(1+\exp(-(p_{di}-t)/T))$\;
+    }
+  }
+}
+merge blocks whose fuzzy Jaccard similarity exceeds a threshold; a member is crisp if $u_{di}\ge\frac12$\;
+\end{algorithm}
+\end{algobox}
+
+The \emph{fuzzy Jaccard similarity} of two fuzzy blocks is the sum of the minima of their cell memberships over the sum of the maxima, where the membership of a cell is the product of the memberships of its indices; \code{metrics.fuzzy\_recovery} averages, over the reference blocks, the best fuzzy Jaccard match among the found blocks, in the same way as the crisp recovery of \cref{ch:bench}.
+
+\pysnippet{examples/07_fuzzy/plot_01_fuzzy.py}{fmdmbc}
+
+The generator \code{make\_fuzzy\_blocks} plants blocks with a core of membership one and a rim whose membership decays linearly with the distance from the core; the cell intensity is the largest product of memberships over the blocks, plus noise. Fuzzy MDMBC with $t=0.6$ and $T=0.08$ recovers three blocks of a $60\times40$ matrix with a fuzzy recovery of 0.69, and the memberships of the first block fall from one in the core through the rim to zero (\cref{fig:07_fuzzy/plot_01_fuzzy_1}, right), as planted. The recovery is limited by the rims: where two rims meet, the cell intensity is the larger of two small memberships, and the method cannot tell which block a rim cell belongs to.
+
+\exf{07_fuzzy/plot_01_fuzzy_1}[Fuzzy co-clustering and fuzzy MDMBC]{Left: FCCM memberships of the objects, sorted by cluster and membership; the triangles mark the mixed objects. Middle: a matrix with three fuzzy blocks. Right: the row and column memberships of the first fuzzy MDMBC block, sorted.}
+
+\begin{hintbox}{Fuzzy or crisp}
+Use FCCM or Fuzzy CoDoK when every object should belong to some group and the question is how strongly; start with $\lambda$ between 0.1 and 0.5 and look at the distribution of the largest memberships. Use fuzzy MDMBC when blocks are islands in a background and their boundaries are uncertain. A block that only becomes visible with graded memberships is worth checking with the stability analysis of \cref{ch:significance}.
+\end{hintbox}
+
+\begin{summarybox}{Fuzzy biclustering}
+\begin{itemize}
+\item Fuzzy co-clustering partitions the objects with memberships and weights the items with typicalities; the aggregation degree links them.
+\item FCCM regularises with entropy and has softmax updates; Fuzzy CoDoK regularises quadratically; both extend to any number of modes, the further modes getting typicalities.
+\item Fuzzy MDMBC turns the purity test of MDMBC into a logistic membership of the weighted slice density; the temperature controls the fuzziness, and zero temperature gives crisp MDMBC.
+\item Mixed objects and uncertain boundaries show up as intermediate memberships instead of being hidden by a crisp assignment.
+\end{itemize}
+\end{summarybox}
+
+\begin{exercises}
+\item Derive the update of $u_{ci}$ in FCCM from \eqref{eq:fuzzy:fccm} with a Lagrange multiplier for $\sum_cu_{ci}=1$.
+\item Run FCCM on the mixed-object example with $\lambda_u\in\{0.1,0.3,1,3\}$ and plot the mean largest membership of the pure and the mixed objects. Which value separates them best?
+\item Show that \eqref{eq:fuzzy:logistic} becomes the crisp purity test of MDMBC as $T\to0$. What happens at $p_{di}=t$?
+\item Apply fuzzy MDMBC to the share of levels at which each cell of a threshold stack (\cref{ch:bits}) is one. How do the memberships relate to the robust blocks?
+\end{exercises}

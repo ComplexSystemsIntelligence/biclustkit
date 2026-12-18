@@ -1,0 +1,54 @@
+% ---------------------------------------------------------------------------
+% biclustkit visual identity (the house style of the group's toolboxes): colors, display font and the logo mark.
+% Shared by the book (preamble.tex), the cover, the banner and the software
+% documentation. Colors: Pannon blue for structure, the Okabe--Ito triple
+% (blue, vermilion, bluish green) of the logo and of every data figure.
+% ---------------------------------------------------------------------------
+\definecolor{fcnavy}{HTML}{14304A}   % cover and dark backgrounds
+\definecolor{fcbrand}{HTML}{285780}  % headings, rules, links
+\definecolor{fcink}{HTML}{1F2A36}    % running text in headings
+\definecolor{fcblue}{HTML}{0072B2}
+\definecolor{fcverm}{HTML}{D55E00}
+\definecolor{fcgreen}{HTML}{009E73}
+\definecolor{fcpurple}{HTML}{CC79A7}
+\definecolor{fcorange}{HTML}{E69F00}
+\definecolor{fcsky}{HTML}{56B4E9}
+\definecolor{fcgray}{HTML}{6B7785}
+\definecolor{fcpaper}{HTML}{F4F6F8}
+\definecolor{fclight}{HTML}{9CC3E6}  % light accent on dark backgrounds
+
+% display face: Raleway (Type 1 via the raleway package). Version 1.6 of the
+% package (TeX Live 2025) renamed the families (Raleway-TLF -> Raleway-LF) and
+% the series (b -> bold, k -> black, ...); the names in use are looked up here,
+% so that the same sources build with both generations of TeX Live.
+\makeatletter
+\IfFileExists{T1Raleway-LF.fd}{\def\fc@ralfam{Raleway-LF}}{\def\fc@ralfam{Raleway-TLF}}
+\sbox\z@{\fontfamily{\fc@ralfam}\selectfont x}% loads the font definitions
+\def\fc@ralseries#1#2{\ifcsname T1/\fc@ralfam/#1/n\endcsname#1\else#2\fi}
+\edef\fc@ralreg{\fc@ralseries{regular}{m}}
+\edef\fc@ralblack{\fc@ralseries{black}{k}}
+\edef\fc@ralbold{\fc@ralseries{bold}{b}}
+\edef\fc@ralsemi{\fc@ralseries{semibold}{sb}}
+\edef\fc@ralmedium{\fc@ralseries{medium}{mb}}
+\edef\fc@rallight{\fc@ralseries{light}{l}}
+\providecommand{\fcdisplay}{\fontfamily{\fc@ralfam}\fontseries{\fc@ralreg}\selectfont}
+\providecommand{\fcblack}{\fontfamily{\fc@ralfam}\fontseries{\fc@ralblack}\selectfont}
+\providecommand{\fcbold}{\fontfamily{\fc@ralfam}\fontseries{\fc@ralbold}\selectfont}
+\providecommand{\fcsemi}{\fontfamily{\fc@ralfam}\fontseries{\fc@ralsemi}\selectfont}
+\providecommand{\fcmedium}{\fontfamily{\fc@ralfam}\fontseries{\fc@ralmedium}\selectfont}
+\providecommand{\fclightface}{\fontfamily{\fc@ralfam}\fontseries{\fc@rallight}\selectfont}
+\makeatother
+
+% logo mark of biclustkit: a 5 x 5 data matrix in which two overlapping blocks
+% light up (blue and vermilion, their shared cells bluish green), the
+% Okabe--Ito triple of the series. \fclogo[<scale>]; unit = 1cm at scale 1.
+\newcommand{\fclogo}[1][1]{\fclogoink[#1]{fcgray}}
+\newcommand{\fclogoinv}[1][1]{\fclogoink[#1]{fclight}}
+\newcommand{\fclogoink}[2][1]{%
+  \begin{tikzpicture}[scale=#1, every node/.style={transform shape}]
+    \foreach \i in {0,...,4}{\foreach \j in {0,...,4}{
+      \fill[#2!35] (0.42*\j-1.05,0.42*\i-1.05) rectangle ++(0.34,0.34);}}
+    \foreach \i/\j in {3/0,3/1,3/2,2/0,2/1,2/2,1/0,1/1}{\fill[fcblue] (0.42*\j-1.05,0.42*\i-1.05) rectangle ++(0.34,0.34);}
+    \foreach \i/\j in {1/3,1/4,0/2,0/3,0/4,2/3,2/4}{\fill[fcverm] (0.42*\j-1.05,0.42*\i-1.05) rectangle ++(0.34,0.34);}
+    \foreach \i/\j in {2/2,1/2}{\fill[fcgreen] (0.42*\j-1.05,0.42*\i-1.05) rectangle ++(0.34,0.34);}
+  \end{tikzpicture}}

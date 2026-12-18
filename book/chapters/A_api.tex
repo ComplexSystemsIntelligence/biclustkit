@@ -1,0 +1,204 @@
+\chapter{API reference}\label{app:api}
+\begin{roadmap}
+The public objects of the package, module by module, with their call signatures and the first sentence of their documentation. The complete reference with all parameters, attributes and examples is part of the online documentation.
+\end{roadmap}
+
+\section{Blocks and linked tables: \code{biclustkit.core}}
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.58\textwidth}@{}}
+\toprule Object & Purpose \\\midrule\endfirsthead\toprule Object & Purpose \\\midrule\endhead\bottomrule\endfoot
+\code{Block} {\footnotesize\color{fcgray}class} & One block (bicluster, tricluster, n-set). \\[2pt]
+\code{BlockSet} {\footnotesize\color{fcgray}class} & An ordered collection of blocks living in the same array. \\[2pt]
+\code{BaseBlockEstimator} {\footnotesize\color{fcgray}class} & Common interface. \\[2pt]
+\code{check\_array\_nd} {\footnotesize\color{fcgray}function} & Convert input to a dense ndarray and check its dimensionality. \\[2pt]
+\code{check\_random\_state} {\footnotesize\color{fcgray}function} &  \\[2pt]
+\code{labels\_of} {\footnotesize\color{fcgray}function} & Axis labels of a pandas object or xarray DataArray, else None. \\[2pt]
+\code{LinkedTables} {\footnotesize\color{fcgray}class} & Entity sets and the relations (matrices) between them. \\[2pt]
+\end{longtable}}
+
+\section{Binarization: \code{biclustkit.binarize}}
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.58\textwidth}@{}}
+\toprule Object & Purpose \\\midrule\endfirsthead\toprule Object & Purpose \\\midrule\endhead\bottomrule\endfoot
+\code{Threshold} {\footnotesize\color{fcgray}class} & Binarize by a threshold. \\[2pt]
+\code{TriState} {\footnotesize\color{fcgray}class} & Three-state coding: +1 above the upper, -1 below the lower threshold, 0 between. \\[2pt]
+\code{Discretizer} {\footnotesize\color{fcgray}class} & Equal-frequency discretization into n\_bins ordinal levels (per column). \\[2pt]
+\code{ThresholdStack} {\footnotesize\color{fcgray}class} & Binarize at several thresholds and stack the results as a new last dimension. \\[2pt]
+\code{threshold\_sensitivity} {\footnotesize\color{fcgray}function} & Refit estimator on the data binarized at each quantile. \\[2pt]
+\end{longtable}}
+
+\section{Partitional co-clustering: \code{biclustkit.models.partition}}
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.58\textwidth}@{}}
+\toprule Object & Purpose \\\midrule\endfirsthead\toprule Object & Purpose \\\midrule\endhead\bottomrule\endfoot
+\code{SpectralCoclustering} {\footnotesize\color{fcgray}class} & Dhillon (2001) spectral co-clustering (diagonal structure), via scikit-learn. \\[2pt]
+\code{SpectralBiclustering} {\footnotesize\color{fcgray}class} & Kluger et al. \\[2pt]
+\code{CoclustMod} {\footnotesize\color{fcgray}class} & Modularity-based diagonal co-clustering (Ailem, Role and Nadif 2016). \\[2pt]
+\code{CoclustInfo} {\footnotesize\color{fcgray}class} & Information-theoretic co-clustering (Dhillon, Mallela and Modha 2003). \\[2pt]
+\end{longtable}}
+
+\section{Model-based co-clustering: \code{biclustkit.models.model\_based}}
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.58\textwidth}@{}}
+\toprule Object & Purpose \\\midrule\endfirsthead\toprule Object & Purpose \\\midrule\endhead\bottomrule\endfoot
+\code{LatentBlockModel} {\footnotesize\color{fcgray}class} & Latent block model estimated by variational EM. \\[2pt]
+\code{BipartiteSBM} {\footnotesize\color{fcgray}class} & Stochastic block model of a bipartite network (the latent block model on its biadjacency matrix). \\[2pt]
+\code{SparseBiclustering} {\footnotesize\color{fcgray}class} & Sparse biclustering (Tan and Witten, 2014). \\[2pt]
+\end{longtable}}
+
+\section{Binary blocks: \code{biclustkit.models.binary}}
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.58\textwidth}@{}}
+\toprule Object & Purpose \\\midrule\endfirsthead\toprule Object & Purpose \\\midrule\endhead\bottomrule\endfoot
+\code{ClosedBiclusters} {\footnotesize\color{fcgray}class} & All maximal all-ones biclusters (formal concepts) with minimum sizes. \\[2pt]
+\code{Bimax} {\footnotesize\color{fcgray}class} & Bimax: divide-and-conquer search for inclusion-maximal all-ones biclusters. \\[2pt]
+\code{BiBit} {\footnotesize\color{fcgray}class} & BiBit: biclusters generated from the AND-pattern of every pair of rows. \\[2pt]
+\code{BitTable} {\footnotesize\color{fcgray}class} & Frequent closed itemsets / biclusters by bit-table matrix products. \\[2pt]
+\code{FCPMiner} {\footnotesize\color{fcgray}class} & Closed patterns in -1/0/1 data with oppositely changing values. \\[2pt]
+\code{IBBiG} {\footnotesize\color{fcgray}class} & Iterative binary biclustering with an entropy-weighted score. \\[2pt]
+\code{enumerate\_concepts} {\footnotesize\color{fcgray}function} & Close-by-One enumeration of the formal concepts of a binary matrix. \\[2pt]
+\end{longtable}}
+
+\section{Numeric biclusters: \code{biclustkit.models.numeric}}
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.58\textwidth}@{}}
+\toprule Object & Purpose \\\midrule\endfirsthead\toprule Object & Purpose \\\midrule\endhead\bottomrule\endfoot
+\code{ChengChurch} {\footnotesize\color{fcgray}class} & Cheng and Church (2000): biclusters with mean squared residue below delta. \\[2pt]
+\code{ISA} {\footnotesize\color{fcgray}class} & Iterative Signature Algorithm. \\[2pt]
+\code{Plaid} {\footnotesize\color{fcgray}class} & Plaid model: the data as a sum of overlapping layers mu + alpha\_i + beta\_j. \\[2pt]
+\code{XMotifs} {\footnotesize\color{fcgray}class} & xMOTIFs: rows (genes) with a conserved state over a subset of columns (samples). \\[2pt]
+\code{LAS} {\footnotesize\color{fcgray}class} & Large Average Submatrices: blocks whose average is improbably large. \\[2pt]
+\code{UniBic} {\footnotesize\color{fcgray}class} & Trend-preserving biclusters from the longest common subsequence of row orderings. \\[2pt]
+\code{QUBIC} {\footnotesize\color{fcgray}class} & Qualitative biclustering. \\[2pt]
+\end{longtable}}
+
+\section{Factor models: \code{biclustkit.models.factor}}
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.58\textwidth}@{}}
+\toprule Object & Purpose \\\midrule\endfirsthead\toprule Object & Purpose \\\midrule\endhead\bottomrule\endfoot
+\code{BooleanMF} {\footnotesize\color{fcgray}class} & Boolean matrix factorization X \textasciitilde{} A o B by GreConD. \\[2pt]
+\code{FABIA} {\footnotesize\color{fcgray}class} & Factor Analysis for Bicluster Acquisition. \\[2pt]
+\code{SSVD} {\footnotesize\color{fcgray}class} & Sparse SVD biclustering, layer by layer. \\[2pt]
+\code{BooleanCP} {\footnotesize\color{fcgray}class} & Boolean CP decomposition of a binary n-way tensor. \\[2pt]
+\code{WalkNMerge} {\footnotesize\color{fcgray}class} & Dense rank-one sub-tensors of a binary tensor by random walks and merging. \\[2pt]
+\end{longtable}}
+
+\section{Fuzzy blocks: \code{biclustkit.models.fuzzy}}
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.58\textwidth}@{}}
+\toprule Object & Purpose \\\midrule\endfirsthead\toprule Object & Purpose \\\midrule\endhead\bottomrule\endfoot
+\code{FCCM} {\footnotesize\color{fcgray}class} & Fuzzy co-clustering with entropy regularisation (FCCM / 3FCCM). \\[2pt]
+\code{FuzzyCoDoK} {\footnotesize\color{fcgray}class} & Fuzzy co-clustering with quadratic regularisation (Fuzzy CoDoK, 3Fuzzy CoDoK). \\[2pt]
+\code{FuzzyMDMBC} {\footnotesize\color{fcgray}class} & Fuzzy multidimensional multiblock clustering (new method). \\[2pt]
+\end{longtable}}
+
+\section{Multi-way blocks: \code{biclustkit.models.multiway}}
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.58\textwidth}@{}}
+\toprule Object & Purpose \\\midrule\endfirsthead\toprule Object & Purpose \\\midrule\endhead\bottomrule\endfoot
+\code{MDMBC} {\footnotesize\color{fcgray}class} & Multidimensional multiblock clustering of binary or binarized arrays. \\[2pt]
+\code{ClosedNSets} {\footnotesize\color{fcgray}class} & All closed n-sets of a binary n-way array (Data-Peeler principle). \\[2pt]
+\code{TensorBlockModel} {\footnotesize\color{fcgray}class} & Tensor block model: every mode is partitioned, the core holds block means. \\[2pt]
+\code{DeltaTrimax} {\footnotesize\color{fcgray}class} & delta-Trimax: n-clusters with mean squared residue below delta. \\[2pt]
+\code{slice\_density} {\footnotesize\color{fcgray}function} & Density of ones of every category of dimension d over the other masks. \\[2pt]
+\end{longtable}}
+
+\section{Multi-block data: \code{biclustkit.models.multiblock}}
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.58\textwidth}@{}}
+\toprule Object & Purpose \\\midrule\endfirsthead\toprule Object & Purpose \\\midrule\endhead\bottomrule\endfoot
+\code{CLUSTATIS} {\footnotesize\color{fcgray}class} & Cluster blocks of variables measured on the same objects. \\[2pt]
+\code{StatisRowClustering} {\footnotesize\color{fcgray}class} & Cluster the objects on the STATIS compromise of all blocks (Ward linkage). \\[2pt]
+\code{LinkedBlocks} {\footnotesize\color{fcgray}class} & Blocks spanning several linked tables (multi-block biclustering). \\[2pt]
+\code{rv\_coefficient} {\footnotesize\color{fcgray}function} & RV coefficient of two tables of the same objects (Escoufier 1973). \\[2pt]
+\code{statis\_compromise} {\footnotesize\color{fcgray}function} & STATIS compromise: weights = first eigenvector of the RV matrix. \\[2pt]
+\end{longtable}}
+
+\section{Selecting blocks: \code{biclustkit.select}}
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.58\textwidth}@{}}
+\toprule Object & Purpose \\\midrule\endfirsthead\toprule Object & Purpose \\\midrule\endhead\bottomrule\endfoot
+\code{remove\_contained} {\footnotesize\color{fcgray}function} &  \\[2pt]
+\code{merge\_similar} {\footnotesize\color{fcgray}function} & Greedily merge blocks whose cell Jaccard similarity is >= threshold. \\[2pt]
+\code{aggregate\_patterns} {\footnotesize\color{fcgray}function} & Merge similar patterns, then remove contained ones; score = size x purity. \\[2pt]
+\code{greedy\_tiling} {\footnotesize\color{fcgray}function} & Choose blocks one by one, each time the one adding most uncovered cells. \\[2pt]
+\code{mdl\_tiling} {\footnotesize\color{fcgray}function} & Select tiles that reduce the total description length of a binary array. \\[2pt]
+\code{filter\_blocks} {\footnotesize\color{fcgray}function} &  \\[2pt]
+\end{longtable}}
+
+\section{Measures: \code{biclustkit.metrics}}
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.58\textwidth}@{}}
+\toprule Object & Purpose \\\midrule\endfirsthead\toprule Object & Purpose \\\midrule\endhead\bottomrule\endfoot
+\code{jaccard\_matrix} {\footnotesize\color{fcgray}function} & |A| x |B| cell-level Jaccard similarities. \\[2pt]
+\code{match\_score} {\footnotesize\color{fcgray}function} & Average over the blocks of A of the best Jaccard match in B. \\[2pt]
+\code{recovery} {\footnotesize\color{fcgray}function} & How well the reference blocks are recovered by the found ones. \\[2pt]
+\code{relevance} {\footnotesize\color{fcgray}function} & How relevant the found blocks are (do they match some reference block?). \\[2pt]
+\code{consensus} {\footnotesize\color{fcgray}function} & Hungarian-matched average Jaccard; penalises extra or missing blocks. \\[2pt]
+\code{clustering\_error} {\footnotesize\color{fcgray}function} & 1 - CE: matched intersection over the union with multiplicities. \\[2pt]
+\code{rnia} {\footnotesize\color{fcgray}function} & 1 - relative non-intersecting area. \\[2pt]
+\code{cell\_precision\_recall} {\footnotesize\color{fcgray}function} & Cell-level precision, recall and F1 of the union of the blocks. \\[2pt]
+\code{fuzzy\_jaccard} {\footnotesize\color{fcgray}function} & Sum-min / sum-max similarity of the cell weights of two (fuzzy) blocks. \\[2pt]
+\code{fuzzy\_recovery} {\footnotesize\color{fcgray}function} &  \\[2pt]
+\code{external\_report} {\footnotesize\color{fcgray}function} & All external measures in one dictionary. \\[2pt]
+\code{msr} {\footnotesize\color{fcgray}function} & Mean squared residue of the additive model (0 for a perfect shift pattern). \\[2pt]
+\code{scaling\_msr} {\footnotesize\color{fcgray}function} & MSR on the log scale: 0 for a perfect multiplicative (scaling) pattern. \\[2pt]
+\code{variance} {\footnotesize\color{fcgray}function} &  \\[2pt]
+\code{purity} {\footnotesize\color{fcgray}function} & Share of block cells equal to value (binary data: density of ones). \\[2pt]
+\code{entropy} {\footnotesize\color{fcgray}function} & Shannon entropy (bits) of the cell values of a discrete block. \\[2pt]
+\code{order\_score} {\footnotesize\color{fcgray}function} & Average Kendall-type agreement of row orderings with the consensus order (2-D). \\[2pt]
+\code{coverage} {\footnotesize\color{fcgray}function} &  \\[2pt]
+\code{internal\_report} {\footnotesize\color{fcgray}function} & DataFrame of internal measures, one row per block. \\[2pt]
+\end{longtable}}
+
+\section{Significance and stability: \code{biclustkit.significance}}
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.58\textwidth}@{}}
+\toprule Object & Purpose \\\midrule\endfirsthead\toprule Object & Purpose \\\midrule\endhead\bottomrule\endfoot
+\code{dimension\_tests} {\footnotesize\color{fcgray}function} & Dimension-wise t- and F-tests of every block. \\[2pt]
+\code{permutation\_test} {\footnotesize\color{fcgray}function} & Permutation p-value of a block statistic. \\[2pt]
+\code{bootstrap\_stability} {\footnotesize\color{fcgray}function} & Average best Jaccard match of every block across refits on subsamples. \\[2pt]
+\code{adjust\_pvalues} {\footnotesize\color{fcgray}function} & Bonferroni or Benjamini-Hochberg adjusted p-values. \\[2pt]
+\end{longtable}}
+
+\section{Benchmarks: \code{biclustkit.benchmark}}
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.58\textwidth}@{}}
+\toprule Object & Purpose \\\midrule\endfirsthead\toprule Object & Purpose \\\midrule\endhead\bottomrule\endfoot
+\code{run\_benchmark} {\footnotesize\color{fcgray}function} & Fit every estimator on every data set. \\[2pt]
+\code{srd} {\footnotesize\color{fcgray}function} & Sum of ranking differences. \\[2pt]
+\code{srd\_ranking} {\footnotesize\color{fcgray}function} & SRD ranking of the methods from a run\_benchmark table. \\[2pt]
+\code{benchmark\_suite} {\footnotesize\color{fcgray}function} & A list of (name, X, truth) synthetic data sets with planted blocks. \\[2pt]
+\end{longtable}}
+
+\section{Data: \code{biclustkit.datasets}}
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.58\textwidth}@{}}
+\toprule Object & Purpose \\\midrule\endfirsthead\toprule Object & Purpose \\\midrule\endhead\bottomrule\endfoot
+\code{make\_planted\_blocks} {\footnotesize\color{fcgray}function} & Plant n\_blocks blocks in an array of the given shape. \\[2pt]
+\code{make\_fuzzy\_blocks} {\footnotesize\color{fcgray}function} & Blocks with graded memberships. \\[2pt]
+\code{make\_linked\_tables} {\footnotesize\color{fcgray}function} & Binary linked tables with planted blocks spanning several relations. \\[2pt]
+\code{make\_toy} {\footnotesize\color{fcgray}function} & The 8 x 6 binary teaching example of the book: two overlapping blocks. \\[2pt]
+\code{load\_southern\_women} {\footnotesize\color{fcgray}function} & Davis' Southern Women: 18 women x 14 social events (binary). \\[2pt]
+\code{load\_les\_miserables} {\footnotesize\color{fcgray}function} & Co-appearance weights of the characters of Les Miserables (77 x 77). \\[2pt]
+\code{long\_to\_tensor} {\footnotesize\color{fcgray}function} & Pivot a long table into an n-dimensional array. \\[2pt]
+\code{load\_leiden} {\footnotesize\color{fcgray}function} & Leiden Ranking as an institution x indicator x field x period tensor. \\[2pt]
+\code{load\_erasmus} {\footnotesize\color{fcgray}function} & Erasmus mobility network (Scientific Data, 2020) as a sender x receiver x period tensor. \\[2pt]
+\code{load\_event\_log} {\footnotesize\color{fcgray}function} & Case x event occurrence matrix from an event log (alarm, click-stream). \\[2pt]
+\code{data\_home} {\footnotesize\color{fcgray}function} & Folder of the download cache (\$BICLUSTKIT\_DATA or \textasciitilde{}/biclustkit\_data). \\[2pt]
+\code{load\_yeast\_tavazoie} {\footnotesize\color{fcgray}function} & Yeast cell-cycle expression data of Tavazoie et al. \\[2pt]
+\code{load\_cancer\_benchmark} {\footnotesize\color{fcgray}function} & One of the 35 cancer expression sets of de Souto et al. \\[2pt]
+\code{CANCER\_BENCHMARK} {\footnotesize\color{fcgray}constant} &  \\[2pt]
+\code{load\_leiden\_2026} {\footnotesize\color{fcgray}function} & CWTS Leiden Ranking Open Edition 2026, bundled extract (CC0). \\[2pt]
+\code{LEIDEN\_INDICATORS} {\footnotesize\color{fcgray}constant} &  \\[2pt]
+\end{longtable}}
+
+\section{Figures: \code{biclustkit.viz}}
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.58\textwidth}@{}}
+\toprule Object & Purpose \\\midrule\endfirsthead\toprule Object & Purpose \\\midrule\endhead\bottomrule\endfoot
+\code{block\_order} {\footnotesize\color{fcgray}function} & Orders of the categories that bring block members next to each other. \\[2pt]
+\code{plot\_blocks} {\footnotesize\color{fcgray}function} & Heatmap of a matrix with the blocks overlaid in colour (overlaps blend). \\[2pt]
+\code{plot\_profiles} {\footnotesize\color{fcgray}function} & Parallel-coordinate profiles of the block rows over all columns (block columns shaded). \\[2pt]
+\code{plot\_memberships} {\footnotesize\color{fcgray}function} & Bar charts of the (fuzzy) memberships of a block, one panel per dimension. \\[2pt]
+\code{plot\_overlap} {\footnotesize\color{fcgray}function} & Heatmap of the pairwise cell-level Jaccard similarities of the blocks. \\[2pt]
+\code{plot\_tensor\_block} {\footnotesize\color{fcgray}function} & Show an n-way block: the sub-matrix of two dimensions averaged over the others. \\[2pt]
+\code{to\_hypergraph} {\footnotesize\color{fcgray}function} & Blocks as hyperedges over the categories of dimension dim. \\[2pt]
+\code{plot\_lattice} {\footnotesize\color{fcgray}function} & Hasse diagram of the containment order of the blocks (concept lattice for closed patterns). \\[2pt]
+\end{longtable}}
+
+\section{Input and output: \code{biclustkit.io}}
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.58\textwidth}@{}}
+\toprule Object & Purpose \\\midrule\endfirsthead\toprule Object & Purpose \\\midrule\endhead\bottomrule\endfoot
+\code{write\_biclust} {\footnotesize\color{fcgray}function} &  \\[2pt]
+\code{read\_biclust} {\footnotesize\color{fcgray}function} &  \\[2pt]
+\code{write\_fimi} {\footnotesize\color{fcgray}function} &  \\[2pt]
+\code{read\_fimi} {\footnotesize\color{fcgray}function} &  \\[2pt]
+\code{blocks\_to\_json} {\footnotesize\color{fcgray}function} &  \\[2pt]
+\code{blocks\_from\_json} {\footnotesize\color{fcgray}function} &  \\[2pt]
+\code{blocks\_to\_frame} {\footnotesize\color{fcgray}function} & Long table: one row per (block, dimension, member). \\[2pt]
+\end{longtable}}

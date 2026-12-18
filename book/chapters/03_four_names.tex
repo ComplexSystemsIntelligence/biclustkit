@@ -1,0 +1,115 @@
+\chapter{One rectangle, four names}\label{ch:fourviews}
+\begin{roadmap}
+A binary matrix is a relation between rows and columns, and its maximal rectangles of ones have been studied under four names: biclusters, closed itemsets, formal concepts and Boolean factors. This chapter shows that the four are the same object, derives the closure operator that makes them enumerable, and draws the lattice that orders them. The equivalence is the foundation of the exact methods of \cref{ch:enum,ch:nsets} and of the selection methods of \cref{ch:factors}.
+\end{roadmap}
+
+\taskcard{A binary matrix: objects and their attributes, transactions and items, samples and the genes active in them}
+{Which groups of rows share which groups of columns completely?}
+{A 0/1 matrix $\mB$}
+{All maximal all-ones blocks, ordered by containment, or a few that cover the ones}
+{\code{ClosedBiclusters}, \code{Bimax}, \code{BitTable}, \code{BooleanMF}}
+
+\section{A binary matrix is a relation}\label{sec:fourviews:relation}
+
+Let $\mB\in\{0,1\}^{n\times m}$ be a binary matrix. It can be read as a relation between the set of rows $\Is_1$ and the set of columns $\Is_2$: row $i$ is in relation with column $j$ when $b_{ij}=1$. The rows may be transactions and the columns items, the rows documents and the columns words, the rows upsets of a plant and the columns the alarms that fired in them. In all these readings, a group of rows that share a group of columns completely is an all-ones submatrix, a \emph{rectangle} of the relation.
+
+Rectangles are many. Every subset of a rectangle is again a rectangle, so a matrix with one $20\times 10$ block of ones already contains about $2^{30}$ of them. The interesting ones are the \emph{maximal} rectangles, to which no row and no column can be added. In the toy matrix of \cref{fig:local:toy} the rows 0--3 share the columns 0--2, and no other row has all three of them and no other column is one in all four rows: the block $A$ is maximal. So is $B$. The pair of rows 2 and 3 shares five columns, 0--4, and is maximal too, although it is contained in neither $A$ nor $B$ as a pair of sets: its rows are fewer, its columns more.
+
+\section{The derivation operators and closure}\label{sec:fourviews:closure}
+
+Two operators connect the rows and the columns. For a set of rows $\Rs$, let $\up{\Rs}$ be the set of columns that are one in \emph{every} row of $\Rs$; for a set of columns $\Cs$, let $\down{\Cs}$ be the set of rows that are one in every column of $\Cs$:
+\begin{equation}
+\up{\Rs}=\{j\in\Is_2 : b_{ij}=1\ \forall i\in\Rs\},\qquad
+\down{\Cs}=\{i\in\Is_1 : b_{ij}=1\ \forall j\in\Cs\}.
+\end{equation}
+The pair is a Galois connection: both operators reverse inclusion ($\Rs_1\subseteq\Rs_2$ implies $\up{\Rs_2}\subseteq\up{\Rs_1}$), and $\Cs\subseteq\up{\Rs}$ holds exactly when $\Rs\subseteq\down{\Cs}$. Applying the two operators in turn gives the closure operators $\Rs\mapsto\down{(\up{\Rs})}$ and $\Cs\mapsto\up{(\down{\Cs})}$. A pair $(\Rs,\Cs)$ is called \emph{closed} when $\up{\Rs}=\Cs$ and $\down{\Cs}=\Rs$.
+
+The closed pairs are exactly the maximal rectangles. If $(\Rs,\Cs)$ is a rectangle, then $\Cs\subseteq\up{\Rs}$ and $\Rs\subseteq\down{\Cs}$; the rectangle can be extended by a column if $\up{\Rs}$ is larger than $\Cs$, and by a row if $\down{\Cs}$ is larger than $\Rs$. It is maximal when neither is possible, that is, when the pair is closed. For the toy matrix, $\up{\{0,1\}}=\{0,1,2\}$ and $\down{\{0,1,2\}}=\{0,1,2,3\}$: the closure of the rows $\{0,1\}$ is block $A$.
+
+\section{Four names}\label{sec:fourviews:names}
+
+The same closed pair appears in four literatures, each with its own vocabulary (\cref{fig:fourviews:views}).
+
+\begin{description}
+\item[A bicluster.] In biclustering, a maximal all-ones submatrix is the inclusion-maximal bicluster of a binary matrix, the object enumerated by the Bimax algorithm of Preli\'c et al.\ \cite{prelic:2006}.
+\item[A closed itemset.] In frequent pattern mining, the columns are items and the rows transactions. The \emph{support set} of an itemset $\Cs$ is $\down{\Cs}$, the transactions that contain all its items, and its support is $|\down{\Cs}|$. An itemset is \emph{closed} if no proper superset has the same support, which is the condition $\up{(\down{\Cs})}=\Cs$ \cite{pasquier:1999,zaki:2002}. A closed itemset together with its support set is a closed pair.
+\item[A formal concept.] In formal concept analysis the rows are objects, the columns attributes, the matrix is the \emph{formal context}, and a concept is a pair of an \emph{extent} (a set of objects) and an \emph{intent} (a set of attributes) that determine each other through the derivation operators \cite{ganter:1999}. This is the definition of a closed pair.
+\item[A Boolean factor.] In Boolean matrix factorization, $\mB$ is approximated by the Boolean product $\mA\bprod\mZ$ of a binary $n\times k$ matrix $\mA$ and a binary $k\times m$ matrix $\mZ$, with $(\mA\bprod\mZ)_{ij}=\bigvee_{l}a_{il}z_{lj}$ \cite{miettinen:2008}. Each of the $k$ factors is a rank-one Boolean matrix, the outer product of a row indicator and a column indicator: a rectangle. Belohlavek and Vychodil showed that optimal factorizations can always be built from formal concepts \cite{belohlavek:2010}: an exact Boolean factorization covers the ones by closed rectangles.
+\end{description}
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm, every node/.style={font=\small}]
+\node at (0,0) {\toymatrix[A]};
+\node[data, text width=4.4cm, anchor=west] (b) at (3.0,1.7) {\textbf{bicluster}\\ rows $\{0,1,2,3\}$, columns $\{0,1,2\}$, all ones, maximal};
+\node[data, text width=4.4cm, anchor=west] (i) at (3.0,0.55) {\textbf{closed itemset}\\ items $\{0,1,2\}$, support set $\{0,1,2,3\}$};
+\node[data, text width=4.4cm, anchor=west] (c) at (3.0,-0.6) {\textbf{formal concept}\\ extent $\{0,1,2,3\}$, intent $\{0,1,2\}$};
+\node[data, text width=4.4cm, anchor=west] (f) at (3.0,-1.75) {\textbf{Boolean factor}\\ $\mathbf a=(1,1,1,1,0,0,0,0)\T$, $\mathbf z=(1,1,1,0,0,0)$};
+\end{tikzpicture}
+\caption[Four names of one rectangle]{Block $A$ of the toy matrix under its four names.}\label{fig:fourviews:views}
+\end{figure}
+
+The equivalence is not a curiosity. Each literature brings tools that the others lack. Pattern mining brings fast enumeration with support thresholds and condensed representations; formal concept analysis brings the lattice that orders the blocks and the theory of implications between attributes; Boolean factorization brings the idea of choosing a few blocks that explain the matrix; and biclustering brings the measures of quality, the significance tests and the applications. Our group used the equivalence to design the bicluster miner and the closed pattern miner FCPMiner \cite{kiraly:2012,kiraly:2014}, and its multidimensional version underlies MDMBC \cite{kosztyan:2022}.
+
+\section{The same blocks from three algorithms}\label{sec:fourviews:same}
+
+The package has three exact enumerators that come from three of the traditions: \code{Bimax}, the divide-and-conquer biclustering algorithm of Preli\'c et al.; \code{ClosedBiclusters}, the Close-by-One enumeration of formal concepts \cite{kuznetsov:2002}; and \code{BitTable}, a closed itemset miner. On the toy matrix with at least two rows and two columns all three return the same four blocks:
+
+\pysnippet{examples/01_foundations/plot_03_four_names.py}{toy}
+
+\pysnippet{examples/01_foundations/plot_03_four_names.py}{same}
+
+The four blocks are $A$ ($4\times 3$), $B$ ($4\times 3$), the two rows 2--3 with the five columns 0--4 ($2\times 5$), and the three rows 2, 3 and 7 with the columns 0 and 4 ($3\times 2$). The last one is the least obvious: row 7 has ones in columns 0 and 4 only, and rows 2 and 3 share these two columns with it. Nothing in the definition of a closed block prefers $A$ and $B$ to these two; they are all equally maximal. This is the first of many reminders that ``all blocks'' and ``the blocks a person would draw'' are different sets.
+
+\section{The concept lattice}\label{sec:fourviews:lattice}
+
+The closed pairs are ordered by the inclusion of their row sets, which is the reverse inclusion of their column sets: $(\Rs_1,\Cs_1)\le(\Rs_2,\Cs_2)$ when $\Rs_1\subseteq\Rs_2$, equivalently $\Cs_2\subseteq\Cs_1$. With this order they form a complete lattice, the \emph{concept lattice} \cite{ganter:1999}. \Cref{fig:fourviews:lattice} draws it for the toy matrix, including the concepts with a single row or a single column and the two trivial ones at the top (all rows, no common column) and the bottom (no row, all columns).
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=2.25cm,y=1.25cm, every node/.style={font=\scriptsize}]
+\tikzset{cn/.style={draw=fcbrand, fill=fcbrand!8, rounded corners=2pt, inner sep=2.5pt, align=center}}
+\node[cn] (top) at (2.5,4) {rows 0--7\\ no column};
+\node[cn] (c5) at (0.5,3) {0,1,2,3,7\\ $\{0\}$};
+\node[cn] (c4) at (1.85,3) {0--5\\ $\{2\}$};
+\node[cn] (c6) at (3.15,3) {2,3,4,5,7\\ $\{4\}$};
+\node[cn] (c7) at (4.5,3) {6\\ $\{5\}$};
+\node[cn, fill=fcblue!20, draw=fcblue] (c0) at (0.5,2) {$A$: 0--3\\ $\{0,1,2\}$};
+\node[cn] (c3) at (1.85,2) {2,3,7\\ $\{0,4\}$};
+\node[cn, fill=fcverm!20, draw=fcverm] (c1) at (3.15,2) {$B$: 2--5\\ $\{2,3,4\}$};
+\node[cn] (c2) at (1.85,1) {2,3\\ $\{0,1,2,3,4\}$};
+\node[cn] (bot) at (2.5,0) {no row\\ all columns};
+\foreach \a/\b in {top/c5,top/c4,top/c6,top/c7,c5/c0,c5/c3,c4/c0,c4/c1,c6/c3,c6/c1,c0/c2,c3/c2,c1/c2,c2/bot,c7/bot}{\draw[fcgray, thick] (\a) -- (\b);}
+\end{tikzpicture}
+\caption[The concept lattice of the toy matrix]{The concept lattice of the toy matrix: every node is a closed pair (rows above, columns below); a line joins a pair to the larger pairs that cover it. Blocks $A$ and $B$ are coloured.}\label{fig:fourviews:lattice}
+\end{figure}
+
+The lattice is read from the top down. Moving down adds columns and loses rows: the concept of column 2 alone has six rows, adding columns 0 and 1 leaves the four rows of $A$, adding columns 3 and 4 as well leaves rows 2 and 3. The meet of two concepts (their greatest common lower bound) is their common refinement: the meet of $A$ and $B$ is the pair of rows 2--3 with the columns 0--4, the rows they share with the union of their columns. Concepts in which a row or a column first appears when moving down or up --- the \emph{object} and \emph{attribute concepts} --- are the natural anchors for reading a large lattice. The function \code{viz.plot\_lattice} draws the containment order of any set of blocks, which is the lattice when the blocks are all closed pairs (\cref{fig:01_foundations/plot_03_four_names_1}, right).
+
+\section{Boolean factors: a few rectangles that cover the ones}\label{sec:fourviews:bmf}
+
+The lattice of a real matrix has thousands of concepts. A Boolean factorization asks for a few of them that cover all ones of the matrix (an exact factorization) or most of them (an approximate one). The GreConD algorithm of Belohlavek and Vychodil \cite{belohlavek:2010} builds the factors greedily: it grows a concept column by column, each time adding the column that covers the most uncovered ones, and repeats with the ones that remain. \code{BooleanMF} implements it; with \code{coverage=1.0} it stops when all ones are covered.
+
+\pysnippet{examples/01_foundations/plot_03_four_names.py}{bmf}
+
+Four factors reconstruct the toy matrix exactly (\cref{fig:01_foundations/plot_03_four_names_1}, left): $A$, $B$, the $3\times 2$ concept that covers the ones of row 7, and the single cell of row 6. The two cells shared by $A$ and $B$ are covered twice, which the Boolean sum allows ($1\bor 1=1$); in an ordinary sum they would be counted twice. This is the difference between a Boolean factorization and the numeric factor models of \cref{ch:factors}.
+
+\exf{01_foundations/plot_03_four_names_1}[Boolean factors and the containment order]{Left: the four Boolean factors that reconstruct the toy matrix. Right: the containment order of all its closed biclusters, as drawn by \code{viz.plot\_lattice}.}
+
+\begin{hintbox}{Which view to use}
+Use the biclustering view when you want blocks and their quality; the itemset view when the matrix is large and sparse and you need support thresholds; the lattice when you want to understand how blocks nest and which attributes imply others; and Boolean factors when you want a short summary that covers the data.
+\end{hintbox}
+
+\begin{summarybox}{Four names}
+\begin{itemize}
+\item The derivation operators $\up{\Rs}$ and $\down{\Cs}$ form a Galois connection; a pair is closed when each set is the image of the other.
+\item The closed pairs are exactly the maximal all-ones submatrices: the inclusion-maximal biclusters, the closed itemsets with their support sets, the formal concepts and the building blocks of optimal Boolean factorizations.
+\item The closed pairs form the concept lattice; its order is the containment of the blocks.
+\item Enumeration returns all closed pairs, many of which overlap; Boolean factorization selects a few that cover the ones.
+\end{itemize}
+\end{summarybox}
+
+\begin{exercises}
+\item Verify the Galois property $\Cs\subseteq\up{\Rs}\Leftrightarrow\Rs\subseteq\down{\Cs}$ for the toy matrix and $\Rs=\{2,3\}$, $\Cs=\{0,4\}$.
+\item Add a ninth row $(1,1,1,1,1,0)$ to the toy matrix. Which concepts change, and how does the lattice of \cref{fig:fourviews:lattice} change?
+\item Show that the number of closed pairs is at most $\min(2^n,2^m)$, and construct a matrix that reaches the bound. (Hint: the complement of the identity matrix.)
+\item Run \code{BooleanMF(coverage=0.8)} on the toy matrix. Which ones remain uncovered, and why are they the last to be covered?
+\end{exercises}

@@ -1,8 +1,9 @@
 """Seeing blocks: reordering, heatmaps, profiles, memberships, hypergraphs.
 
-The reordering uses the seriation of *cocross* when it is installed
-(crossing minimisation, Chapter 19 of the book); otherwise a block-aware
-lexicographic ordering is used.  :func:`to_hypergraph` hands the blocks to
+Given blocks, the categories are ordered lexicographically by their
+membership pattern, so that the members of every block are contiguous as far
+as the overlaps allow; without blocks, the barycentric seriation of *cocross*
+reorders the raw matrix when it is installed (Chapter 19 of the book).  :func:`to_hypergraph` hands the blocks to
 *hatvis* as hyperedges.
 """
 from __future__ import annotations
@@ -47,7 +48,19 @@ def plot_blocks(X, blocks: BlockSet, ax=None, reorder=True, labels=None, cmap="G
         raise ValueError("plot_blocks draws matrices; use plot_tensor_block for n-way blocks")
     ro, co = block_order(X, blocks[:max_blocks]) if reorder else (np.arange(X.shape[0]), np.arange(X.shape[1]))
     ax = ax or plt.subplots(figsize=(6, 5))[1]
-    ax.imshow(X[np.ix_(ro, co)], cmap=cmap, aspect="auto", interpolation="nearest")
+    Xo = X[np.ix_(ro, co)]
+    binary = np.isin(Xo[~np.isnan(Xo)], (0, 1)).all()
+    if binary and cmap == "Greys":
+        # ones in a mid grey, so that the block colours stay readable on them
+        ax.imshow(Xo, cmap=cmap, vmin=0, vmax=2.4, aspect="auto", interpolation="nearest")
+        alpha = max(alpha, 0.6)
+    else:
+        ax.imshow(Xo, cmap=cmap, aspect="auto", interpolation="nearest")
+    if max(X.shape) <= 40:
+        ax.set_xticks(np.arange(-0.5, len(co)), minor=True)
+        ax.set_yticks(np.arange(-0.5, len(ro)), minor=True)
+        ax.grid(which="minor", color="white", lw=0.8)
+        ax.tick_params(which="minor", length=0)
     for k, b in enumerate(list(blocks)[:max_blocks]):
         mask = np.outer(b.masks[0][ro], b.masks[1][co])
         rgba = np.zeros(mask.shape + (4,))

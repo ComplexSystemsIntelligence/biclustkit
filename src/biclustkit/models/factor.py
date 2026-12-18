@@ -188,11 +188,17 @@ def _soft(x, t):
     return np.sign(x) * np.maximum(np.abs(x) - t, 0.0)
 
 
-def _sparse_vec(Xu, w, n_other, sigma2, n_grid=30):
-    """Adaptive-lasso update of one singular vector with the lambda chosen by BIC."""
-    cands = np.unique(np.abs(Xu) / np.maximum(w, 1e-12))
+def _sparse_vec(Xu, w, n_other, sigma2, n_grid=300):
+    """Adaptive-lasso update of one singular vector with the lambda chosen by BIC.
+
+    The candidate penalties are the points at which one more entry becomes
+    zero (``2|Xu_i|/w_i``), so that the BIC is evaluated at every distinct
+    sparsity pattern (a grid of ``n_grid`` of them for long vectors).
+    """
+    zero_at = np.unique(2 * np.abs(Xu) / np.maximum(w, 1e-12))
+    cands = np.concatenate([[0.0], zero_at[:-1] * (1 + 1e-9)])
     if len(cands) > n_grid:
-        cands = np.quantile(cands, np.linspace(0, 0.99, n_grid))
+        cands = cands[np.unique(np.linspace(0, len(cands) - 1, n_grid).astype(int))]
     best = None
     for lam in cands:
         v = _soft(Xu, lam * w / 2)

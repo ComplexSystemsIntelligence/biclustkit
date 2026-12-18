@@ -1,0 +1,110 @@
+\chapter{Multidimensional multiblock clustering}\label{ch:mdmbc}
+\begin{roadmap}
+MDMBC, the multidimensional multiblock clustering of Kosztyán, Telcs and Abonyi, finds overlapping blocks in binary arrays of any order that are dense rather than complete. This chapter presents its compact representation of a block by one binary vector per dimension, the hill-climbing search with a purity constraint, the merging of similar blocks and the dimension-wise statistical tests of the original paper, and then the extensions of the package: a population-based memetic search, an acceptance rule that lets an expert or a constraint shape the blocks, and the fuzzy, linked and threshold-robust variants developed in other chapters.
+\end{roadmap}
+
+\taskcard{A high-dimensional, sparse binary or binarized array}
+{Which dense blocks does the array contain, and is every dimension of each block significant?}
+{A 0/1 array, a minimum purity, minimum sizes}
+{Overlapping blocks with their purity, and a test of every dimension}
+{\code{MDMBC}, \code{significance.dimension\_tests}, \code{slice\_density}}
+
+\section{The idea}\label{sec:mdmbc:idea}
+
+The exact methods of \cref{ch:enum,ch:nsets} look for complete blocks and break down when a block has a few zeros; the factorization of \cref{ch:boolean} needs the number of blocks and explains the whole array. MDMBC takes a third route \cite{kosztyan:2022}. A block is any sub-array whose share of ones, its \emph{purity}, is high enough; blocks may overlap; their number is not given in advance but found by a randomised search from many starting points; and every block is then checked statistically, dimension by dimension. The method was designed for high-dimensional, sparse binary data, where both enumeration and factorization become impractical: data of many categories in several dimensions, of which only a small share are ones.
+
+The key to the method is its representation. A block of an $N$-way array $\mB\in\{0,1\}^{n_1\times\dots\times n_N}$ is coded by $N$ binary vectors $\mathbf v_d\in\{0,1\}^{n_d}$, one per dimension, with $v_{di}=1$ when category $i$ of dimension $d$ belongs to the block (\cref{fig:mdmbc:code}). The block is their outer product, $\mathbf v_1\circ\dots\circ\mathbf v_N$, so it takes $\sum_dn_d$ bits to describe a block of up to $\prod_dn_d$ cells, and the search moves in the space of these vectors rather than in the space of cells.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=4.6mm,y=4.6mm, every node/.style={font=\scriptsize\sffamily}]
+\newcommand{\vcell}[4]{\ifnum#3=1\relax\node[cell, fill=#4, text=white] at (#1,#2) {1};\else\node[cell, text=fcgray] at (#1,#2) {0};\fi}
+\foreach \v [count=\i from 0] in {1,1,0,1,0,0,1,0}{\vcell{0}{-\i}{\v}{fcblue}}
+\node[font=\small\sffamily, text=fcink] at (0,1.2) {$\mathbf v_1$};
+\node[lbl] at (0,-8.3) {rows};
+\foreach \v [count=\j from 0] in {0,1,1,0,1,0}{\vcell{2+\j}{1}{\v}{fcverm}}
+\node[font=\small\sffamily, text=fcink, anchor=west] at (7.6,1) {$\mathbf v_2$\ columns};
+\foreach \v [count=\k from 0] in {1,0,1,1}{\vcell{2+\k}{-9.4}{\v}{fcgreen}}
+\node[font=\small\sffamily, text=fcink, anchor=west] at (5.6,-9.4) {$\mathbf v_3$\ slices};
+\foreach \row [count=\i from 0] in {1,1,0,1,0,0,1,0}{\foreach \col [count=\j from 0] in {0,1,1,0,1,0}{
+  \pgfmathtruncatemacro{\on}{\row*\col}
+  \ifnum\on=1\relax\node[cell, fill=fcbrand!70] at (2+\j,-\i) {};\else\node[cell] at (2+\j,-\i) {};\fi}}
+\node[note, anchor=west, text width=4.2cm] at (9.6,-3.5) {the block is the outer product $\mathbf v_1\circ\mathbf v_2\circ\mathbf v_3$: here 4 rows $\times$ 3 columns in each of 3 slices, coded by $8+6+4=18$ bits};
+\end{tikzpicture}
+\caption[The compact representation of an MDMBC block]{The compact representation of a three-way block: one binary vector per dimension; the block is their outer product (shown for one slice).}\label{fig:mdmbc:code}
+\end{figure}
+
+\section{Hill climbing under a purity constraint}\label{sec:mdmbc:climb}
+
+The search starts from a \emph{core}, a single one of the array chosen at random, and grows it into a block by re-estimating the vectors one dimension at a time. For dimension $d$, every category $i$ is judged by its \emph{slice density}: the share of ones in the slice of the block at $i$, that is, in the cells whose coordinate $d$ is $i$ and whose other coordinates are in the block,
+\begin{equation}\label{eq:mdmbc:slice}
+p_{di}=\frac{1}{\prod_{d'\ne d}|\Ms_{d'}|}\sum_{\substack{i_{d'}\in\Ms_{d'}\\ d'\ne d}}\mB[i_1,\dots,i_{d-1},i,i_{d+1},\dots,i_N].
+\end{equation}
+Category $i$ is in the block when $p_{di}\ge t_r$, the minimum purity. The dimensions are visited in random order, each vector is replaced by the set of categories that pass the test, and the visits repeat until no vector changes. The result is a block in which every slice, in every dimension, has at least the share $t_r$ of ones; the purity of the whole block is then at least $t_r$ as well. Blocks with too few categories in a dimension, or too few cells, are discarded as noise.
+
+\begin{algobox}{MDMBC: hill climbing from random cores}{mdmbc:climb}
+\begin{algorithm}[H]
+\KwIn{binary array $\mB$, minimum purity $t_r$, number of cores, minimum sizes, merge threshold}
+\KwOut{dense, possibly overlapping blocks}
+\ForEach{random core (a one of $\mB$ at $(c_1,\dots,c_N)$)}{
+  $\mathbf v_d\leftarrow\mathbf e_{c_d}$ for every dimension $d$\;
+  \Repeat{no vector changes}{
+    \ForEach{dimension $d$ in random order}{
+      $p_{di}\leftarrow$ slice density \eqref{eq:mdmbc:slice} of every category $i$\;
+      $\mathbf v_d\leftarrow[\,p_{di}\ge t_r\,]_i$\;
+    }
+  }
+  keep the block if it meets the minimum sizes and the purity $t_r$\;
+}
+merge blocks with cell Jaccard similarity above the threshold whose union is still pure\;
+\end{algorithm}
+\end{algobox}
+
+Starting from a single cell may look naive, but the slice test makes the growth fast. In the first visit of the first dimension, every category that has a one at the other coordinates of the core passes; the block jumps to a line of the array, then to a plane, and settles within a few visits at a dense block around the core, or vanishes if the core was a stray one of the background. Many cores give many blocks, and each real block is found from many of its own cells. The final step merges blocks whose cell Jaccard similarity exceeds \code{merge\_threshold} when their union still has the minimum purity, which collapses the many copies of the same block into one.
+
+\section{Population search}\label{sec:mdmbc:population}
+
+Hill climbing from random cores finds a block only if some core falls into it and climbs to the whole of it rather than to a part. Small blocks and blocks that overlap with larger ones are found rarely. The package adds a population-based, memetic search \code{search="population"}. A population of blocks, each the result of a climb, evolves for a number of generations: the better half (by size, for valid blocks) are parents; a child takes, in every dimension independently, the vector of one parent, the other, or their union; a few bits are mutated; and every child is refined by hill climbing. An \emph{archive} keeps every valid block met during the search, so that blocks found in early generations are not lost when the population converges to the largest ones. The archive is merged at the end exactly as the blocks of the hill climbing.
+
+\pysnippet{examples/08_multiway/plot_03_mdmbc.py}{fit}
+
+On an $80\times40\times10$ array with three planted blocks of 5\% noise and background density 0.05, the hill climbing of the paper finds two of the three (recovery 0.65, relevance 0.97: what it finds is right, but it misses one); the population search finds all three (recovery 0.98). The price is time: on this array the hill climbing takes about a hundredth of a second and the population search, with its default 30 blocks and 30 generations, about a third of a second.
+
+\section{The purity threshold}\label{sec:mdmbc:purity}
+
+The purity $t_r$ is the one parameter that matters most. It trades completeness against size: a low purity admits categories whose slices are half empty and merges blocks with their surroundings; a high purity cuts noisy blocks into pieces.
+
+\pysnippet{examples/08_multiway/plot_03_mdmbc.py}{purity}
+
+Between 0.6 and 0.8 the three planted blocks are recovered almost perfectly; at 0.9 the recovery falls to 0.90 because rows with more than one zero among their block cells drop out; at 0.95 the blocks break into six pieces. The planted noise of 5\% sets the scale: a purity well below $1-\text{noise}$ keeps the blocks whole, and a purity that is too low would start to admit background, which here is sparse enough not to matter. \Cref{fig:08_multiway/plot_03_mdmbc_1} shows the slice densities of the first block in its three dimensions: the members are far above the threshold, the other categories far below.
+
+\exf{08_multiway/plot_03_mdmbc_1}[Slice densities of an MDMBC block]{Slice densities of the first block in its three dimensions; members of the block are blue, the dashed line is the purity threshold 0.85.}
+
+\section{Testing every dimension}\label{sec:mdmbc:tests}
+
+A dense block is not necessarily a meaningful one. Its rows may be dense on its columns because they are dense everywhere, in which case the column set adds nothing. Kosztyán et al.\ therefore tested every dimension of a block against its \emph{dimensional negation}: for dimension $d$, the cells of the block are compared with the cells that have the same coordinates in all other dimensions but a coordinate \emph{outside} the block in dimension $d$ \cite{kosztyan:2022}. If the rows of the block are dense only because the block's columns are dense, the negation in the row dimension (other rows, same columns and slices) is dense too, and the test fails. The comparison uses a two-sample $t$-test of the means and an $F$-test of the variances; with many blocks the $p$-values are adjusted for multiple testing, by default with the false discovery rate of Benjamini and Hochberg \cite{benjamini:1995}.
+
+\pysnippet{examples/08_multiway/plot_03_mdmbc.py}{tests}
+
+All three blocks are significant in all three dimensions: inside them about 95\% of the cells are ones, in each of their negations 4--8\%. A dimension in which a block contains every category has no negation and cannot be tested; \code{dimension\_tests} marks it as not testable and decides on the other dimensions. Note that the tests are computed on the same data that the search used to find the block. They answer whether each dimension contributes to the block's density, not whether the block would be found again in new data; \cref{ch:significance} discusses the difference and the stability analysis that answers the second question.
+
+\section{Shaping the blocks}\label{sec:mdmbc:shaping}
+
+The search of MDMBC can be guided. The argument \code{accept} takes a function that receives a candidate block and returns whether it may be kept. It lets an expert, or a rule that encodes domain knowledge, reject blocks during the search rather than after it, in the spirit of interactive evolutionary computation. In the case study of \cref{ch:alarms} a rule requires every block to contain at least one alarm and at least one operator action, so that the blocks describe situations together with the responses to them. Because the rule acts inside the search, the effort goes to the blocks that are wanted instead of being spent on blocks that would be filtered out.
+
+The idea of MDMBC also underlies three methods developed elsewhere in the book: the fuzzy MDMBC of \cref{ch:fuzzy}, which makes the slice test graded; the linked blocks of \cref{ch:multiblock}, which apply the slice test to several tables that share a dimension; and the threshold stack of \cref{ch:bits}, which makes any binary method, MDMBC included, robust to the binarization.
+
+\begin{summarybox}{MDMBC}
+\begin{itemize}
+\item A block is coded by one binary vector per dimension; the block is their outer product.
+\item Hill climbing from a random one re-estimates the vectors dimension by dimension: a category enters when its slice density reaches the purity $t_r$. Similar pure blocks are merged.
+\item The population search of the package recombines blocks per dimension, refines children by hill climbing and archives all valid blocks; it finds blocks that hill climbing misses.
+\item Every dimension of a block is tested against its dimensional negation with $t$- and $F$-tests and FDR control; an acceptance rule can shape the blocks during the search.
+\end{itemize}
+\end{summarybox}
+
+\begin{exercises}
+\item Show that a block whose every slice has density at least $t_r$ has an overall purity of at least $t_r$. Is the converse true?
+\item Plant a block of $5\times5\times3$ cells together with two large blocks and compare how often hill climbing and the population search find it over ten random seeds.
+\item Plant a block whose rows are dense on all columns (a ``dense rows'' artefact). Which dimension fails the test of \cref{sec:mdmbc:tests}?
+\item Write an \code{accept} rule that rejects blocks with more than ten categories in the first dimension, and compare the blocks with and without it.
+\end{exercises}

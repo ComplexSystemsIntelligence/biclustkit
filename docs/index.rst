@@ -12,4 +12,5 @@ Data: Biclustering, Multi-Way and Multi-Block Clustering in Python*.
    methods
    validation
    auto_examples/index
+   book
    api

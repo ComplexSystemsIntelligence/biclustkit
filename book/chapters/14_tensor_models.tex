@@ -1,0 +1,70 @@
+\chapter{Triclustering and tensor block models}\label{ch:tensor}
+\begin{roadmap}
+Numeric arrays with three or more dimensions have their own methods. This chapter presents the tensor block model, which partitions every mode and gives every combination of groups its own mean, with the numbers of groups chosen by BIC, and the triclustering method $\delta$-Trimax, which carries the residue of Cheng and Church into three dimensions. The two inherit the strengths and the weaknesses of their two-way ancestors, and the examples show both.
+\end{roadmap}
+
+\taskcard{A numeric array: genes $\times$ samples $\times$ time, indicators measured over units and periods}
+{How does every mode fall into groups, and which sub-arrays follow an additive pattern?}
+{A real array $\mX\in\R^{n_1\times\dots\times n_N}$}
+{Groups of every mode with block means; or coherent sub-arrays}
+{\code{TensorBlockModel}, \code{DeltaTrimax}, \code{metrics.msr}}
+
+\section{The tensor block model}\label{sec:tensor:tbm}
+
+The checkerboard of \cref{ch:spectral,ch:model} extends directly to arrays. Every mode $d$ is partitioned into $K_d$ groups by labels $z^{(d)}$, and every cell has the mean of its combination of groups:
+\begin{equation}\label{eq:tensor:tbm}
+x_{i_1\dots i_N}=c_{z^{(1)}_{i_1}\dots z^{(N)}_{i_N}}+\varepsilon_{i_1\dots i_N},
+\end{equation}
+where $\mathbf C\in\R^{K_1\times\dots\times K_N}$ is the \emph{core} of block means. Wang and Zeng studied this \emph{tensor block model}, proved that its least-squares estimator recovers the groups consistently, and added a lasso penalty on the core so that only the combinations whose mean differs from zero count as blocks \cite{wang:2019}. The estimator alternates: with the labels fixed, the core entries are the block means, soft-thresholded by the penalty $\lambda$; with the core and the labels of the other modes fixed, each category of mode $d$ is reassigned to the group that minimises its squared error, which is a k-means step on the slices. Several random initialisations, by k-means of the unfoldings, guard against local optima.
+
+The number of groups per mode is chosen by the Bayesian information criterion \cite{schwarz:1978},
+\begin{equation}
+\mathrm{BIC}=N_c\log\frac{\mathrm{RSS}}{N_c}+\mathrm{df}\,\log N_c ,
+\end{equation}
+where $N_c$ is the number of cells, RSS the residual sum of squares and df the number of non-zero core entries. When \code{n\_clusters} is a list of candidates per mode, \code{TensorBlockModel} fits every combination and keeps the one with the smallest BIC.
+
+\pysnippet{examples/08_multiway/plot_04_tensor_models.py}{data}
+
+\pysnippet{examples/08_multiway/plot_04_tensor_models.py}{fit}
+
+The example generates a $60\times40\times12$ array with $4\times3\times2$ groups, normally distributed core means of standard deviation 2 and unit noise, and searches 3--5, 2--4 and 2--3 groups per mode. BIC chooses $(4,3,2)$, the planted numbers, and the labels of every mode are recovered exactly (adjusted Rand index 1.0). The next best choices, five or four groups in one mode more, are 30--60 BIC units worse; models with too few groups are worse by thousands (\cref{fig:08_multiway/plot_04_tensor_models_1}). The asymmetry is typical: too few groups merge blocks with different means and pay in the residual, too many split a block and pay only the penalty.
+
+\exf{08_multiway/plot_04_tensor_models_1}[The tensor block model]{Left: BIC of the eight best numbers of groups, relative to the minimum at $(4,3,2)$. Right: one slice of the array with its rows and columns ordered by the fitted groups.}
+
+\section{\texorpdfstring{$\delta$}{delta}-Trimax}\label{sec:tensor:trimax}
+
+Bhar et al.\ extended the $\delta$-biclusters of Cheng and Church to three dimensions \cite{bhar:2012}, building on the triclustering of gene expression time series by Zhao and Zaki's TriCluster \cite{zhao:2005}. The residue of a cell is that of the additive model with an effect of every mode,
+\begin{equation}
+r_{ijk}=x_{ijk}-x_{i\Cs\mathcal T}-x_{\Rs j\mathcal T}-x_{\Rs\Cs k}+2x_{\Rs\Cs\mathcal T},
+\end{equation}
+where a set in place of an index means the mean over it; the mean squared residue is generalised in the same way to any number of modes (\cref{ch:taxonomy}). The search is that of Cheng and Church in every mode: multiple deletion of rows, columns and slices whose mean residue exceeds $\lambda H$, single deletion until $H\le\delta$, and addition of elements that do not increase the residue. Found triclusters are masked with random values before the next search.
+
+The method inherits the weakness of its ancestor that \cref{ch:numeric} demonstrated: the deletion removes first the elements with the largest residue, which are the members of strong blocks, so it finds blocks only when they dominate the residue of the array.
+
+\pysnippet{examples/08_multiway/plot_04_tensor_models.py}{trimax}
+
+A single additive block that takes half of every mode, $30\times20\times6$ cells of a $60\times40\times12$ array, is found exactly, with a residue of 0.039. A block of 40\% of every mode, $24\times16\times4$ cells, is not: the search ends in a $2\times3\times3$ region of the noise with a residue of 0.041. With 30\% the same happens. The threshold between success and failure is sharp, because the deletion phase either starts in a matrix dominated by the block or in one dominated by noise. The tensor block model, which fits all groups at once, has no such threshold.
+
+\begin{hintbox}{Choosing a numeric multi-way method}
+If every element of every mode belongs to some group, fit a tensor block model and choose the groups by BIC; add the penalty $\lambda$ when many combinations of groups should be background. If the array holds a few coherent sub-arrays in a large background, binarize it (or stack thresholds) and use MDMBC or Boolean factorization. Use $\delta$-Trimax for coherent patterns that dominate the array, as in time-course data restricted to responsive genes.
+\end{hintbox}
+
+\section{A note on other tensor methods}\label{sec:tensor:others}
+
+The tensor literature offers further routes to multi-way blocks \cite{kolda:2009,henriques:2018}. A non-negative or sparse CP decomposition gives overlapping multiplicative blocks, the $N$-way counterpart of FABIA and the sparse SVD of \cref{ch:factors}; a Tucker decomposition with a sparse core is close to the penalised tensor block model; and pattern-based triclustering enumerates coherent sub-arrays after discretization, as the methods of \cref{ch:nsets,ch:mdmbc} do for binary data. The package covers the partition-based and the residue-based views directly and the pattern-based view through binarization; the others are a natural extension.
+
+\begin{summarybox}{Numeric multi-way blocks}
+\begin{itemize}
+\item The tensor block model partitions every mode and gives each combination of groups a mean; a lasso on the core keeps only the informative blocks; BIC chooses the groups per mode.
+\item $\delta$-Trimax carries the residue and the deletion and addition of Cheng and Church to any number of modes.
+\item The residue-based search finds blocks only when they dominate the residue of the array; the threshold between success and failure is sharp.
+\item For islands in a background, binarize and use the binary multi-way methods.
+\end{itemize}
+\end{summarybox}
+
+\begin{exercises}
+\item Show that the residue of $\delta$-Trimax is zero for every cell of a block $x_{ijk}=\mu+\alpha_i+\beta_j+\gamma_k$.
+\item Fit the tensor block model of the example with $\lambda>0$. From which penalty on do core entries become zero, and which?
+\item Repeat the $\delta$-Trimax experiment with the noise inside the block reduced to 0.05. Does the threshold move?
+\item Generate an array with two disjoint additive blocks of 40\% of every mode each. Does $\delta$-Trimax find one, both or neither, and why?
+\end{exercises}

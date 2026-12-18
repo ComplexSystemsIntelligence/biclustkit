@@ -1,0 +1,56 @@
+\chapter{Alarms and operator actions}\label{ch:alarms}
+\begin{roadmap}
+The alarm and event log of a chemical plant records what went wrong and what the operators did about it. This chapter turns the log of an industrial alkylation plant into a matrix of traces and events, removes the routine, and uses MDMBC with an acceptance rule to find blocks that pair a situation --- a group of alarms --- with the response to it --- a group of operator actions. A randomisation test checks that the blocks are anchored in the plant sections.
+\end{roadmap}
+
+\taskcard{An alarm and operator-action log: 28,536 events in 3,956 traces}
+{Which alarms and which operator actions recur together?}
+{A trace $\times$ event occurrence matrix}
+{Blocks of traces with the alarms and actions they share}
+{\code{alarmkit.datasets.load\_alkylation}, \code{MDMBC(accept=...)}}
+
+\section{The log}\label{sec:alarms:log}
+
+The alarm system of a process plant warns the operators of abnormal conditions, and the operators respond by actions on the control system: changing set points, switching equipment, acknowledging. Both are recorded in the event log of the distributed control system. The log analysed here comes from an HF alkylation plant and was published, anonymised, with the work of Bántay and Abonyi on the visualisation of frequent event sequences \cite{bantay:2024}; the \code{alarmkit} toolbox of our group loads it as an \code{AlarmLog}. It holds 28,536 events from September to December 2020: alarms (event codes 100--499, named \code{A<code>}) and operator actions (codes above 1000, named \code{O<code>}), each with the plant section it belongs to (its \code{tag}) and the \emph{trace} it is part of. A trace groups the events that belong to one episode of operation, so the 3,956 traces are the natural rows of a matrix.
+
+\pysnippet{examples/12_cases/plot_02_alarms.py}{data}
+
+The trace $\times$ event matrix records whether an event occurred in a trace. Three filters make it informative. Traces with fewer than five events are dropped: they are routine and carry no pattern. Events that occur in fewer than 20 traces are dropped as too rare to form a block, and events that occur in a fifth of the traces or more are dropped as routine: an action that the operators take in most episodes would join every block and explain nothing. What remains is a binary matrix of 726 traces and 98 events, 16 alarms and 82 actions, with a density of 0.066. Without the filter on routine events, MDMBC finds blocks made of a handful of frequent actions only, present in hundreds of traces; they describe the routine of the control room, which is not the question.
+
+\section{Situations and responses}\label{sec:alarms:blocks}
+
+A block of the matrix is a group of traces in which the same events occur. The interesting blocks contain both alarms and actions: a situation and the response to it. Blocks of actions only describe procedures, such as start-ups, that do not involve alarms; blocks of alarms only describe alarm floods without a response. MDMBC can be told to keep only the blocks of interest, through its \code{accept} argument (\cref{ch:mdmbc}). The rule below accepts a block if its events include at least one alarm and at least one action; because it acts inside the search, the effort of the search goes to such blocks.
+
+\pysnippet{examples/12_cases/plot_02_alarms.py}{fit}
+
+MDMBC with a minimum purity of 0.75 finds 34 such blocks. The largest pairs the alarms A235 and A240 with the action O1150, all in plant section CH, in 18 traces; the second pairs the alarm A223 with the actions O1036 and O1118, all in section U1, in 17 traces. Several blocks share the alarm A235 with different actions (O1150, O1086 with O1149, O1150 with O1237): the same alarm is answered in different ways in different traces, which is worth a look by the engineers of the plant, because consistent responses to an alarm are a goal of alarm management. One block of four traces combines the alarm A309 with nine actions in three sections; it is a larger episode in which the response to one alarm involved several units. \Cref{fig:12_cases/plot_02_alarms_1} (left) shows six blocks on the traces they cover.
+
+\section{Do the blocks follow the plant?}\label{sec:alarms:sections}
+
+The search knew nothing about the plant sections. If the blocks reflect real situations, their events should tend to come from one section, because an alarm is usually answered by an action on the same unit. The share of the events of a block that belong to its most frequent section measures this, and a randomisation test compares it with blocks of the same sizes made of random events:
+
+\pysnippet{examples/12_cases/plot_02_alarms.py}{sections}
+
+On average 72\% of the events of a block come from its main section, against 57\% for random event sets of the same sizes; none of 500 random sets reached 0.72 ($p=0.002$, \cref{fig:12_cases/plot_02_alarms_1}, right). The blocks follow the structure of the plant, which the search did not see. This is the kind of external evidence that a real application needs in place of a ground truth: a property of the blocks that the method could not have optimised.
+
+\exf{12_cases/plot_02_alarms_1}[Situation--response blocks of the alkylation plant]{Left: six blocks of traces (rows) with alarms and operator actions (columns), on the traces of the blocks. Right: the mean share of the events of a block in its main plant section, against 500 random event sets of the same sizes.}
+
+\section{From blocks to alarm management}\label{sec:alarms:use}
+
+The blocks are candidates, not findings; their use is in the review of the alarm system. A block in which an alarm is always followed by the same action suggests that the action could be automated or the alarm redesigned. A block in which the same alarm is followed by different actions in different traces suggests that the response procedure is unclear. A block of alarms in several sections that recur together suggests a common cause upstream. In every case the next step is the event sequence: in which order the alarms and actions came, and how long after each other, which is the subject of sequence mining in \code{alarmkit} \cite{bantay:2024}. The block tells where to look.
+
+\begin{summarybox}{Alarms and operator actions}
+\begin{itemize}
+\item The trace $\times$ event matrix of the alkylation log is filtered to remove short traces, rare events and routine events present in a fifth of the traces or more.
+\item MDMBC with an acceptance rule that requires an alarm and an action in every block finds 34 situation--response blocks.
+\item The events of a block come mostly from one plant section, far more than for random event sets ($p=0.002$), although the search did not use the sections.
+\item The blocks point the review of the alarm system to consistent responses, inconsistent responses and common causes.
+\end{itemize}
+\end{summarybox}
+
+\begin{exercises}
+\item Lower the routine threshold from 0.2 to 0.1. How do the blocks change, and which actions disappear from them?
+\item Replace the acceptance rule by one that requires at least two alarms. What kind of blocks does MDMBC find now?
+\item Build the linked tables trace $\times$ alarm and trace $\times$ action and run \code{LinkedBlocks}. Compare the linked blocks with the blocks of this chapter.
+\item Compute the stability of the five largest blocks with subsamples of the traces.
+\end{exercises}

@@ -1,0 +1,56 @@
+\documentclass[11pt,a4paper,twoside,openright]{book}
+\input{preamble}
+\newcommand{\fcversion}{0.1}
+\newcommand{\fcdate}{December 2026}
+\addbibresource{references.bib}
+\hypersetup{pdftitle={Finding Blocks in Data: Biclustering, Multi-Way and Multi-Block Clustering in Python},pdfauthor={J\'anos Abonyi},pdfsubject={The biclustkit toolbox},pdfkeywords={biclustering, co-clustering, triclustering, multi-way clustering, MDMBC, closed patterns, formal concept analysis, Boolean matrix factorization, fuzzy co-clustering, Python}}
+\begin{document}
+\pagenumbering{alph}
+\includepdf[pages=1,pagecommand={\thispagestyle{empty}}]{cover/cover.pdf}
+\cleardoublepage
+\frontmatter
+\input{titlepage}
+\cleardoublepage
+\input{chapters/00_preface}
+\cleardoublepage
+\tableofcontents
+\cleardoublepage
+\listoffigures
+\mainmatter
+\part{Foundations}\label{part:foundations}
+\input{chapters/01_local}
+\input{chapters/02_taxonomy}
+\input{chapters/03_four_names}
+\input{chapters/04_bits}
+\part{Biclustering a matrix}\label{part:matrix}
+\input{chapters/05_spectral}
+\input{chapters/06_model_based}
+\input{chapters/07_enumeration}
+\input{chapters/08_numeric}
+\input{chapters/09_factors}
+\input{chapters/10_fuzzy}
+\part{Beyond two dimensions}\label{part:multi}
+\input{chapters/11_nsets}
+\input{chapters/12_boolean_tensors}
+\input{chapters/13_mdmbc}
+\input{chapters/14_tensor_models}
+\input{chapters/15_multiblock}
+\part{Evaluation}\label{part:evaluation}
+\input{chapters/16_benchmarks}
+\input{chapters/17_evaluation}
+\input{chapters/18_significance}
+\input{chapters/19_seeing}
+\part{Case studies}\label{part:cases}
+\input{chapters/20_yeast}
+\input{chapters/21_alarms}
+\input{chapters/22_leiden}
+\input{chapters/23_cancer}
+\appendix
+\input{chapters/A_api}
+\input{chapters/B_examples}
+\backmatter
+\printbibliography[heading=bibintoc]
+\clearpage
+\ifodd\value{page}\null\thispagestyle{empty}\newpage\fi
+\includepdf[pages=2,pagecommand={\thispagestyle{empty}}]{cover/cover.pdf}
+\end{document}

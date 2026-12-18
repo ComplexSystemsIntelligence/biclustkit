@@ -1,6 +1,6 @@
 Gallery
 =======
 
-Runnable examples that follow the chapters of the book: the four views of a
-binary block, MDMBC on tensors, benchmarking with SRD, fuzzy blocks, linked
-tables, threshold-robust blocks and a classic two-mode data set.
+Runnable examples in the order of the chapters of the book *Finding Blocks in
+Data*. Every figure of the book is produced by one of these scripts; the code
+shown in the book is cut from them, between ``# [snippet:name]`` markers.

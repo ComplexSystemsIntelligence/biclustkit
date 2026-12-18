@@ -63,8 +63,10 @@ def dimension_tests(blocks, X, alpha=0.05, correction="fdr_bh", alternative="two
     -------
     table : DataFrame with one row per (block, dimension): sizes, means,
         t statistic, F statistic, raw and adjusted p-values.
-    significant : BlockSet of the blocks significant in every dimension
-        (each block gets ``info['p_values']``).
+    significant : BlockSet of the blocks significant in every testable
+        dimension (each block gets ``info['p_values']``). A dimension in which
+        the block contains every category has no negation and is not tested
+        (``testable`` is False in the table).
     """
     import pandas as pd
 
@@ -96,9 +98,12 @@ def dimension_tests(blocks, X, alpha=0.05, correction="fdr_bh", alternative="two
         df["p_t_adj"] = np.nan
         df.loc[ok, "p_t_adj"] = adjust_pvalues(df.loc[ok, "p_t"].values, correction)
         df["significant"] = df["p_t_adj"] < alpha
+        # a dimension in which the block takes every category has no negation
+        # and cannot be tested; it neither supports nor rejects the block
+        df["testable"] = df["n_out"] > 1
     sig = []
     for k, b in enumerate(blocks):
-        sub = df[df["block"] == k] if len(df) else df
+        sub = df[(df["block"] == k) & df["testable"]] if len(df) else df
         if len(sub) and bool(sub["significant"].all()):
             sig.append(Block(b.masks, b.memberships, b.score,
                              {**b.info, "p_values": sub["p_t_adj"].values}))

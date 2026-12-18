@@ -1,0 +1,79 @@
+\chapter{Boolean tensor factorization}\label{ch:boolean}
+\begin{roadmap}
+When the blocks of a binary array are noisy, exact enumeration returns thousands of fragments. A Boolean tensor factorization takes the opposite view: it explains the array as the Boolean sum of a few rank-one blocks and counts the cells it gets wrong. This chapter presents the Boolean CP decomposition, the Walk'n'Merge algorithm that finds dense blocks by random walks and serves as its starting point, and the choice of the rank.
+\end{roadmap}
+
+\taskcard{A noisy binary array of three or more dimensions}
+{Which few blocks explain most of the ones?}
+{A 0/1 array and a rank}
+{Rank-one Boolean components (blocks) and the number of cells in error}
+{\code{BooleanCP}, \code{WalkNMerge}}
+
+\section{The Boolean CP decomposition}\label{sec:boolean:cp}
+
+The CP decomposition writes a real tensor as a sum of rank-one tensors, each the outer product of one vector per dimension \cite{kolda:2009}. Its Boolean counterpart replaces the vectors by binary indicators and the sum by the logical OR \cite{miettinen:2011}:
+\begin{equation}\label{eq:boolean:cp}
+\mB\approx\bigvee_{r=1}^{R}\mathbf a_r\circ\mathbf b_r\circ\mathbf c_r ,\qquad
+\Bigl(\bigvee_r\mathbf a_r\circ\mathbf b_r\circ\mathbf c_r\Bigr)_{ijk}=\bigvee_r a_{ir}\,b_{jr}\,c_{kr},
+\end{equation}
+for three dimensions and analogously for more. Each rank-one component $\mathbf a_r\circ\mathbf b_r\circ\mathbf c_r$ is the indicator of a block: the rows with $a_{ir}=1$, the columns with $b_{jr}=1$ and the slices with $c_{kr}=1$. The quality of the decomposition is the number of cells in which the two sides of \eqref{eq:boolean:cp} differ. A one of the data outside every block costs as much as a zero inside a block, so the model tolerates noise in both directions: it does not need complete blocks, only blocks that are worth more than they cost.
+
+Finding the best decomposition is NP-hard even for two dimensions \cite{miettinen:2008,miettinen:2011}. The package uses Boolean alternating least squares: the factor matrices are updated one entry at a time, and an entry is flipped whenever the flip lowers the number of disagreements, until no flip helps. The result depends on the starting point, which is where Walk'n'Merge comes in.
+
+\section{Walk'n'Merge}\label{sec:boolean:walk}
+
+Erdős and Miettinen observed that a dense block of a binary tensor is a dense region of a graph \cite{erdos:2013}. The nodes of the graph are the ones of the tensor, and two ones are adjacent when they differ in exactly one coordinate. Inside a dense block every one has many neighbours, all inside the block, so a random walk that starts there tends to stay there. Walk'n'Merge starts many short random walks from random ones, takes the coordinates visited by each walk as a candidate block, trims the candidate to a sub-block whose density is at least \code{min\_density}, and finally merges candidates as long as the merged block stays dense enough. The output is a set of dense blocks, typically more than needed and partly overlapping, which \code{BooleanCP(init="walk")} uses as its initial components.
+
+\begin{algobox}{Boolean CP initialised by Walk'n'Merge}{boolean:cp}
+\begin{algorithm}[H]
+\KwIn{binary array $\mB$, rank $R$, walks $W$, walk length $\ell$, density $\theta$}
+\KwOut{$R$ blocks and the number of cells in error}
+\For{$w\leftarrow1$ \KwTo $W$}{
+  walk $\ell$ steps from a random one, moving to a one that differs in one coordinate\;
+  candidate $\leftarrow$ the visited coordinates; trim it to density $\ge\theta$\;
+}
+merge candidates while the merged block has density $\ge\theta$\;
+initialise the $R$ components with the $R$ largest blocks\;
+\Repeat{no flip lowers the error}{
+  \ForEach{entry of every factor matrix}{flip it if the number of cells where $\mB$ and $\bigvee_r\mathbf a_r\circ\mathbf b_r\circ\mathbf c_r$ differ decreases}
+}
+\end{algorithm}
+\end{algobox}
+
+\section{Ten per cent noise}\label{sec:boolean:example}
+
+The example uses the array of \cref{ch:nsets} with 10\% of the block cells flipped to zero, where the enumeration returned more than 1800 closed 3-sets with a recovery of 0.22.
+
+\pysnippet{examples/08_multiway/plot_02_boolean_tensor.py}{fit}
+
+Walk'n'Merge finds 55 dense blocks; they cover the planted blocks well (recovery 0.86) but most of them are pieces or variants (relevance 0.27). The Boolean CP decomposition of rank 3, started from the three largest of them, finds the three planted blocks exactly: recovery and relevance 1.00 (\cref{fig:08_multiway/plot_02_boolean_tensor_1}, right). It leaves 530 cells in error: the zeros inside the blocks that the noise created and the ones of the background, which no block of reasonable size can explain.
+
+\section{Choosing the rank}\label{sec:boolean:rank}
+
+The number of cells in error can only decrease with the rank, so it cannot choose the rank by its minimum. Its shape can:
+
+\pysnippet{examples/08_multiway/plot_02_boolean_tensor.py}{rank}
+
+From rank 1 to 3 every component removes about 300 errors; from rank 3 to 6 the error stays at 530, apart from a single cell. The elbow at 3 is the planted rank (\cref{fig:08_multiway/plot_02_boolean_tensor_1}, left). A more formal choice uses the minimum description length of \cref{ch:factors}: a component is worth adding when the bits saved on the error cells exceed the bits needed to describe it. Because the further components here save nothing, the two criteria agree.
+
+\exf{08_multiway/plot_02_boolean_tensor_1}[Boolean CP decomposition]{Left: the number of cells in error of the Boolean CP model by rank. Right: the Jaccard similarity of the three rank-3 components with the three planted blocks.}
+
+\section{Factorization or enumeration}\label{sec:boolean:compare}
+
+The two approaches answer different questions. Enumeration answers ``which complete blocks exist?'', and it answers it exactly; its output is large and has to be summarised. Factorization answers ``which few blocks explain the data best?'', and it answers it approximately; its output is small but depends on the rank and on the starting point. For noisy data the second question is usually the better one, and the Walk'n'Merge start makes the answer reproducible enough for practice. For clean or carefully binarized data the first question gives guarantees that a factorization cannot.
+
+\begin{summarybox}{Boolean tensor factorization}
+\begin{itemize}
+\item The Boolean CP decomposition explains a binary array as the OR of $R$ rank-one blocks; its error counts the cells that disagree, in both directions.
+\item Walk'n'Merge finds dense blocks by random walks on the graph of the ones and merges them; it is a good starting point for Boolean alternating least squares.
+\item The error decreases with the rank; its elbow, or a description-length criterion, chooses the rank.
+\item With 10\% noise, where enumeration returns 1800 fragments, a rank-3 decomposition finds the three planted blocks exactly.
+\end{itemize}
+\end{summarybox}
+
+\begin{exercises}
+\item Show that the Boolean rank of a binary matrix can be smaller than its real rank. (Hint: the $3\times3$ matrix of ones with zeros in the top right and the bottom left corner.)
+\item Run \code{BooleanCP} with \code{init="random"} ten times on the example. How often does it find the planted blocks?
+\item Increase the noise to 20\% and repeat the rank analysis. Where is the elbow now?
+\item Implement the description-length choice of the rank for the example, with the costs of \code{mdl\_tiling}.
+\end{exercises}

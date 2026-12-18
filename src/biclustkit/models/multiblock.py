@@ -30,8 +30,21 @@ def _config(Xb, scale=False):
     return W / (np.linalg.norm(W) + 1e-12)
 
 
+def _as_config(A):
+    A = np.asarray(A, float)
+    if A.ndim == 2 and A.shape[0] == A.shape[1] and np.allclose(A, A.T):
+        return A
+    return _config(A)
+
+
 def rv_coefficient(W1, W2):
-    """RV coefficient of two (normalised) configuration matrices."""
+    """RV coefficient of two tables of the same objects (Escoufier 1973).
+
+    Either argument may be a data table (objects x variables), which is
+    centred and turned into its configuration matrix ``X X^T``, or a
+    configuration matrix itself.
+    """
+    W1, W2 = _as_config(W1), _as_config(W2)
     return float(np.sum(W1 * W2) / (np.linalg.norm(W1) * np.linalg.norm(W2) + 1e-12))
 
 

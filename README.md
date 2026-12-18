@@ -13,6 +13,16 @@ Multi-Way and Multi-Block Clustering in Python* (J. Abonyi, CC BY 4.0) and belon
 toolbox family of the [AbonyiLab](https://www.abonyilab.com) research group
 ([ComplexSystemsIntelligence](https://complexsystemsintelligence.github.io)).
 
+## The book
+
+The book is in [`book/`](book): 23 chapters in five parts (foundations, biclustering a
+matrix, beyond two dimensions, evaluation, case studies), with every figure produced by an
+example script of [`examples/`](examples) and every code listing cut from them. Case studies
+use the yeast cell-cycle data, the alarm and operator-action log of an alkylation plant
+(via *alarmkit*), the CWTS Leiden Ranking Open Edition 2026 (bundled, CC0) and the 35 cancer
+data sets of de Souto et al. Build it with `book/build.sh` (PDF), `book/epub/make_epub.py`
+(EPUB) and `book/web/make_web.py` (web edition).
+
 ## Why
 
 On a 0/1 matrix an all-ones bicluster that cannot be extended is at the same time a closed
@@ -27,7 +37,7 @@ scikit-learn compatible.
 ```bash
 pip install biclustkit                 # core
 pip install "biclustkit[graphs]"       # + networkx loaders and lattice plots
-pip install "biclustkit[toolboxes]"    # + cocross, hatvis, srdkit, fuzzyclust, easyiec, coclust
+pip install "biclustkit[toolboxes]"    # + cocross, hatvis, srdkit, fuzzyclust, easyiec
 ```
 
 ## Quick start
@@ -55,7 +65,7 @@ Two-way estimators also expose `rows_` and `columns_`, so
 | --- | --- | --- |
 | Binary, two-way | `ClosedBiclusters`, `Bimax`, `BiBit`, `BitTable`, `FCPMiner`, `IBBiG` | Prelić et al. 2006 (R *biclust*); Rodriguez-Baena et al. 2011; Király, Gyenesei, Abonyi 2014 (MATLAB); Király, Laiho, Abonyi, Gyenesei 2014 (Java); Gusenleitner et al. 2012 (R *iBBiG*) |
 | Numeric, two-way | `ChengChurch`, `ISA`, `Plaid`, `XMotifs`, `LAS`, `UniBic`, `QUBIC` | Cheng & Church 2000; Bergmann et al. 2003; Lazzeroni & Owen 2002, Turner et al. 2005; Murali & Kasif 2003; Shabalin et al. 2009; Wang et al. 2016 (R *runibic*); Li et al. 2009 (R *QUBIC*) |
-| Partitional | `SpectralCoclustering`, `SpectralBiclustering`, `CoclustMod`, `CoclustInfo` | scikit-learn and CoClust wrappers |
+| Partitional | `SpectralCoclustering`, `SpectralBiclustering`, `CoclustMod`, `CoclustInfo` | scikit-learn wrappers; native modularity and information-theoretic co-clustering |
 | Model based | `LatentBlockModel`, `BipartiteSBM`, `SparseBiclustering` | Govaert & Nadif 2003 (R *blockcluster*, *blockmodels*); Tan & Witten 2014 (R *sparseBC*) |
 | Factor models | `BooleanMF`, `FABIA`, `SSVD`, `BooleanCP`, `WalkNMerge` | Bělohlávek & Vychodil 2010; Hochreiter et al. 2010 (Bioconductor *fabia*); Lee et al. 2010, Sill et al. 2011 (R *s4vd*); Miettinen 2011; Erdős & Miettinen 2013 |
 | Multi-way | `MDMBC`, `ClosedNSets`, `TensorBlockModel`, `DeltaTrimax` | Kosztyán, Telcs, Abonyi 2022 (MATLAB); Cerf et al. 2009 (C++ *d-peeler*); Wang & Zeng 2019 (R *tensorsparse*); Bhar et al. 2012 |

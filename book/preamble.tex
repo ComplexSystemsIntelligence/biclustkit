@@ -1,0 +1,396 @@
+% ---------------------------------------------------------------------------
+% biclustkit book — shared preamble and macros (house style of the toolbox series)
+% Every chapter uses ONLY these macros for algorithms, code and figures so
+% that the book stays uniform. See book/README.md for the conventions.
+% Visual identity (colors, display face, logo): cover/brand.tex.
+% ---------------------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+
+% Unicode characters that appear in docstrings, captions and listings
+\DeclareUnicodeCharacter{2192}{\ensuremath{\rightarrow}}
+\DeclareUnicodeCharacter{21D2}{\ensuremath{\Rightarrow}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+\DeclareUnicodeCharacter{2205}{\ensuremath{\emptyset}}
+\DeclareUnicodeCharacter{2248}{\ensuremath{\approx}}
+\DeclareUnicodeCharacter{00B0}{\ensuremath{^\circ}}
+\DeclareUnicodeCharacter{25B6}{\ensuremath{\blacktriangleright}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2265}{\ensuremath{\ge}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{03C3}{\ensuremath{\sigma}}
+\DeclareUnicodeCharacter{03C6}{\ensuremath{\varphi}}
+\DeclareUnicodeCharacter{2212}{\ensuremath{-}}
+\usepackage[english]{babel}
+% --- type: Libertinus Serif and Libertinus Math for text and formulas,
+%     Raleway for display, IBM Plex Mono for code ----------------------------
+\usepackage{amsmath,amsthm}
+\usepackage[lining]{libertinus}
+\usepackage{libertinust1math}
+\usepackage{bm,mathtools}
+\usepackage[type1,lining]{raleway}
+\usepackage[scale=0.86]{plex-mono}
+\usepackage[letterspace=120]{microtype}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs,tabularx,array,multirow,longtable,float}
+\usepackage{enumitem}
+\usepackage{caption,subcaption}
+\usepackage{tikz}
+\usepackage{adjustbox}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit,backgrounds,decorations.pathreplacing,matrix,fadings,bending}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[plain,vlined,linesnumbered]{algorithm2e}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{pdfpages}
+\usepackage{titlesec,titletoc}
+\usepackage{fancyhdr,emptypage}
+\usepackage{needspace}
+\usepackage{xstring}
+\usepackage{makeidx}
+\input{cover/brand}
+\usepackage[colorlinks=true,linktoc=page,linkcolor=fcbrand,citecolor=fcgreen!80!black,urlcolor=fcbrand]{hyperref}
+\usepackage{cleveref}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=numeric,sorting=none,sortcites=true,maxbibnames=6,doi=true,url=false,isbn=false,eprint=false]{biblatex}
+\usepackage[noautomatic]{imakeidx}
+\makeindex[columns=2]
+\renewcommand*{\bibfont}{\small\raggedright}
+\setcounter{biburlnumpenalty}{100}
+\setcounter{biburllcpenalty}{100}
+\setcounter{biburlucpenalty}{100}
+
+% --- page layout ---------------------------------------------------------------
+% text block of the standard book class (360 pt measure, which the TikZ figures
+% are drawn for); raggedbottom keeps the interline spacing constant
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=3000
+\setlength{\parskip}{3pt plus 1pt}
+\setlength{\emergencystretch}{1.5em}
+
+% --- chapter and section headings ---------------------------------------------
+\titleformat{\chapter}[display]
+  {\raggedright\color{fcink}}
+  {\fcsemi\footnotesize\color{fcgray}\textls[200]{\MakeUppercase{\chaptertitlename}}\\[2pt]%
+   {\fcblack\fontsize{58}{58}\selectfont\color{fcbrand}\thechapter}\hfill\raisebox{2pt}{\fclogo[0.21]}}
+  {10pt}
+  {\fcbold\fontsize{25}{30}\selectfont}
+  [\vspace{10pt}{\color{fcverm}\rule[0.25pt]{1.6cm}{2.2pt}}{\color{fcbrand!45}\rule[1.2pt]{\dimexpr\linewidth-1.6cm\relax}{0.5pt}}]
+\titleformat{name=\chapter,numberless}[display]
+  {\raggedright\color{fcink}}
+  {}
+  {0pt}
+  {\fcbold\fontsize{25}{30}\selectfont}
+  [\vspace{10pt}{\color{fcverm}\rule[0.25pt]{1.6cm}{2.2pt}}{\color{fcbrand!45}\rule[1.2pt]{\dimexpr\linewidth-1.6cm\relax}{0.5pt}}]
+\titlespacing*{\chapter}{0pt}{0pt}{30pt}
+% part pages: the part number small, the title large, a vermilion rule
+\titleformat{\part}[display]
+  {\centering\color{fcink}}
+  {\fcsemi\large\color{fcgray}\textls[200]{\MakeUppercase{\partname}}\enspace{\color{fcbrand}\thepart}}
+  {16pt}
+  {\fcblack\fontsize{32}{38}\selectfont}
+  [\vspace{14pt}{\color{fcverm}\rule{1.6cm}{2.2pt}}]
+\titlecontents{part}[0pt]
+  {\addvspace{14pt}\fcblack\color{fcbrand}}
+  {\partname\ \thecontentslabel\quad}
+  {}
+  {\hfill\contentspage}
+\titleformat{\section}
+  {\fcbold\Large\color{fcink}\raggedright}
+  {\color{fcbrand}\thesection}{0.75em}{}
+\titleformat{\subsection}
+  {\fcbold\large\color{fcink}\raggedright}
+  {\color{fcbrand}\thesubsection}{0.7em}{}
+\titleformat{\subsubsection}
+  {\fcsemi\normalsize\color{fcink}\raggedright}
+  {\thesubsubsection}{0.6em}{}
+\titleformat{\paragraph}[runin]
+  {\fcsemi\normalsize\color{fcink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{18pt plus 4pt minus 2pt}{8pt plus 2pt}
+\titlespacing*{\subsection}{0pt}{14pt plus 3pt minus 2pt}{6pt plus 2pt}
+\titlespacing*{\subsubsection}{0pt}{10pt plus 3pt minus 2pt}{4pt plus 1pt}
+\titlespacing*{\paragraph}{0pt}{6pt plus 2pt minus 1pt}{0.6em}
+% a heading keeps at least three lines of text below it on its page (\Needspace
+% measures the page exactly; \needspace misbehaves with \raggedbottom)
+\preto\section{\Needspace{9\baselineskip}}
+\preto\subsection{\Needspace{4\baselineskip}}
+
+% --- table of contents and lists of figures and tables -------------------------
+\setcounter{tocdepth}{1}
+\contentsmargin{2.55em}
+\titlecontents{chapter}[2.2em]
+  {\addvspace{9pt}\fcbold\color{fcink}}
+  {\contentslabel[\color{fcbrand}\thecontentslabel]{2.2em}}
+  {\hspace*{-2.2em}}
+  {\hfill\color{fcbrand}\contentspage}
+\titlecontents{section}[5.0em]
+  {\small}
+  {\contentslabel[\color{fcgray}\thecontentslabel]{2.8em}}
+  {\hspace*{-2.8em}}
+  {\titlerule*[0.7pc]{\color{fcgray!60}.}\contentspage}
+\titlecontents{figure}[2.8em]
+  {\small}
+  {\contentslabel[\color{fcbrand}\thecontentslabel]{2.8em}}
+  {\hspace*{-2.8em}}
+  {\titlerule*[0.7pc]{\color{fcgray!60}.}\contentspage}
+\titlecontents{table}[2.8em]
+  {\small}
+  {\contentslabel[\color{fcbrand}\thecontentslabel]{2.8em}}
+  {\hspace*{-2.8em}}
+  {\titlerule*[0.7pc]{\color{fcgray!60}.}\contentspage}
+
+% --- running heads -------------------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE]{\fcsemi\footnotesize{\color{fcbrand}\thepage}\hspace{1.2em}{\color{fcgray}\leftmark}}
+\fancyhead[RO]{\fcsemi\footnotesize{\color{fcgray}\rightmark}\hspace{1.2em}{\color{fcbrand}\thepage}}
+\renewcommand{\headrulewidth}{0pt}
+\makeatletter
+\renewcommand{\chaptermark}[1]{\markboth{\ifnum\c@secnumdepth>\m@ne\if@mainmatter\@chapapp\ \thechapter\hspace{0.6em}\fi\fi #1}{\ifnum\c@secnumdepth>\m@ne\if@mainmatter\@chapapp\ \thechapter\hspace{0.6em}\fi\fi #1}}
+\makeatother
+\renewcommand{\sectionmark}[1]{\markright{\thesection\hspace{0.6em}#1}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\fcsemi\footnotesize\color{fcgray}\thepage}}
+
+% --- captions ------------------------------------------------------------------
+\DeclareCaptionFont{fclabel}{\fcbold\color{fcbrand}}
+\captionsetup{font=small,labelfont=fclabel,labelsep=period,skip=6pt}
+\captionsetup[table]{position=top}
+
+% --- notation macros (DESIGN.md, section 1) ---------------------------------
+\newcommand{\mX}{\mathbf{X}}             % data matrix or array
+\newcommand{\mB}{\mathbf{B}}             % binary (binarized) data
+\newcommand{\mA}{\mathbf{A}}             % factor matrix
+\newcommand{\mU}{\mathbf{U}}             % membership matrix
+\newcommand{\mW}{\mathbf{W}}             % typicality / weight matrix
+\newcommand{\mZ}{\mathbf{Z}}
+\newcommand{\mS}{\mathbf{S}}
+\newcommand{\mI}{\mathbf{I}}
+\newcommand{\Bk}{\mathcal{B}}            % a block (bicluster, n-set)
+\newcommand{\Bs}{\mathbb{B}}             % a set of blocks
+\newcommand{\Rs}{\mathcal{R}}            % row set of a bicluster
+\newcommand{\Cs}{\mathcal{C}}            % column set of a bicluster
+\newcommand{\Is}{\mathcal{I}}            % index set of one dimension
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\Ds}{\mathcal{D}}
+\newcommand{\Ms}{\mathcal{M}}
+\newcommand{\supp}{\operatorname{supp}}  % support of an itemset
+\newcommand{\MSR}{\operatorname{MSR}}
+\newcommand{\RNIA}{\operatorname{RNIA}}
+\newcommand{\CE}{\operatorname{CE}}
+\newcommand{\SRD}{\operatorname{SRD}}
+\newcommand{\ICL}{\operatorname{ICL}}
+\newcommand{\RV}{\operatorname{RV}}
+\newcommand{\purity}{\operatorname{pur}}
+\newcommand{\J}{\operatorname{J}}        % Jaccard similarity
+\newcommand{\up}[1]{#1^{\uparrow}}       % derivation operators of formal concept analysis
+\newcommand{\down}[1]{#1^{\downarrow}}
+\newcommand{\bor}{\vee}                  % Boolean sum
+\newcommand{\bprod}{\circ}               % Boolean product
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\T}{^{\mathsf{T}}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\abs}[1]{\left\lvert #1 \right\rvert}
+\DeclareMathOperator{\argmin}{arg\,min}
+\DeclareMathOperator{\argmax}{arg\,max}
+% \code: typewriter identifiers; a line may break after an underscore (long
+% snake_case names would otherwise produce overfull lines in the narrow measure)
+\makeatletter
+% break after an underscore only when more of the name follows (a trailing
+% underscore, as in cluster_centers_, must not be followed by a line break)
+\def\fc@us{\textunderscore\futurelet\fc@next\fc@usbreak}
+\def\fc@usbreak{\ifx\fc@next\egroup\else\allowbreak\fi}
+\DeclareRobustCommand{\code}[1]{{\ttfamily\let\_\fc@us#1}}
+\makeatother
+\pdfstringdefDisableCommands{\def\code#1{#1}} % plain text in PDF bookmarks
+\newcommand{\py}[1]{\lstinline[language=Python]|#1|}
+
+% --- theorem-like environments ----------------------------------------------
+\newtheoremstyle{fcdef}{8pt}{8pt}{\normalfont}{}{\fcbold\color{fcbrand}}{.}{0.5em}{}
+\newtheoremstyle{fcrem}{8pt}{8pt}{\normalfont}{}{\fcsemi\color{fcink}}{.}{0.5em}{}
+\theoremstyle{fcdef}
+\newtheorem{definition}{Definition}[chapter]
+\newtheorem{example}{Example}[chapter]
+\newtheorem{proposition}{Proposition}[chapter]
+\theoremstyle{fcrem}
+\newtheorem{remark}{Remark}[chapter]
+
+% --- listings ----------------------------------------------------------------
+\lstdefinestyle{fcpython}{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{fcbrand}\bfseries,
+  stringstyle=\color{fcgreen!85!black},
+  commentstyle=\color{fcgray}\itshape,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  keepspaces=true,
+  frame=leftline,
+  framerule=1.6pt,
+  rulecolor=\color{fcbrand!65},
+  framesep=6pt,
+  backgroundcolor=\color{fcpaper},
+  xleftmargin=8pt, xrightmargin=0pt,
+  aboveskip=8pt, belowskip=8pt,
+  rangebeginprefix=\#\ [snippet:,
+  rangebeginsuffix=],
+  rangeendprefix=\#\ [/snippet:,
+  rangeendsuffix=],
+  includerangemarker=false,
+  morekeywords={self,None,True,False},
+  literate={→}{{$\rightarrow$}}1 {⇒}{{$\Rightarrow$}}1 {⟨}{{$\langle$}}1 {⟩}{{$\rangle$}}1
+           {∅}{{$\emptyset$}}1 {▶}{{$\blacktriangleright$}}1 {–}{{--}}1 {—}{{---}}1 {×}{{$\times$}}1
+           {é}{{\'e}}1 {á}{{\'a}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ö}{{\"o}}1 {ő}{{\H{o}}}1 {ú}{{\'u}}1 {ü}{{\"u}}1,
+}
+\lstset{style=fcpython}
+
+% \pysnippet{examples/01_basics/plot_02_maximum_matching.py}{matching}
+%   -> code between "# [snippet:fit]" and "# [/snippet:fit]" in that script
+% a listing never starts with fewer than four lines at the foot of a page
+\newcommand{\pysnippet}[2]{\Needspace{5\baselineskip}\lstinputlisting[linerange=#2-#2]{../#1}\snippetlink{#1}}
+% link from a snippet to the page of its example in the gallery and to its notebook in Colab
+\newcommand{\fcdocs}{https://complexsystemsintelligence.github.io/biclustkit}
+\newcommand{\fccolab}{https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples}
+\newcommand{\snippetlink}[1]{%
+  \StrBehind{#1}{examples/}[\fcexname]\StrBefore{\fcexname}{.py}[\fcexname]%
+  \par\nopagebreak\vspace{-0.45\baselineskip}%
+  {\raggedleft\scriptsize\color{fcgray}Example \texttt{\detokenize\expandafter{\fcexname}}:
+   \href{\fcdocs/auto_examples/\fcexname.html}{gallery}\enspace$\cdot$\enspace
+   \href{\fccolab/\fcexname.ipynb}{Colab}\par}\vspace{0.25\baselineskip}}
+% \exlink{06_patterns/plot_01_multitemporal} -> name of an example with links to its gallery page and its notebook
+\newcommand{\exlink}[1]{\texttt{\detokenize{#1}} (\href{\fcdocs/auto_examples/#1.html}{gallery}, \href{\fccolab/#1.ipynb}{Colab})}
+% task card at the head of a chapter: the data, the question and the tools
+% \taskcard{data structure}{question}{input}{result}{estimators}
+\newcommand{\taskcard}[5]{%
+  \par\medskip\noindent{\small
+  \begin{tabularx}{\linewidth}{@{}>{\fcbold\color{fcbrand}\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}X@{}}
+  \toprule
+  Data & #1 \\\addlinespace[2pt]
+  Question & #2 \\\addlinespace[2pt]
+  Input & #3 \\\addlinespace[2pt]
+  Result & #4 \\\addlinespace[2pt]
+  In biclustkit & #5 \\
+  \bottomrule
+  \end{tabularx}}\par\medskip}
+% exercises at the end of a chapter
+\newenvironment{exercises}{\section*{Exercises}\addcontentsline{toc}{section}{Exercises}\begin{enumerate}[leftmargin=*,itemsep=3pt]}{\end{enumerate}}
+% \pyfile{examples/...py} -> whole script (used in the example appendix)
+\newcommand{\pyfile}[1]{\Needspace{5\baselineskip}\lstinputlisting{../#1}}
+\AtBeginEnvironment{lstlisting}{\Needspace{5\baselineskip}}
+
+% --- figures from the example scripts ----------------------------------------
+% \exfig[width]{01_basics/plot_02_maximum_matching_1}{caption}{label}
+% Files are produced by book/build_figures.py into book/figures/<section>/<script>_<n>.pdf
+% \exfig[width]{path}[short caption]{caption}{label}; the short caption goes to the list of figures
+\NewDocumentCommand{\exfig}{O{\textwidth} m o m m}{%
+  \begin{figure}[htbp]\centering
+    \includegraphics[width=#1]{figures/#2.pdf}
+    \IfNoValueTF{#3}{\caption{#4}}{\caption[{#3}]{#4}}\label{fig:#5}
+  \end{figure}}
+% \exf[width]{section/script_n}[short caption]{caption}: the label is fig:section/script_n
+\NewDocumentCommand{\exf}{O{\textwidth} m o m}{%
+  \begin{figure}[htbp]\centering
+    \includegraphics[width=#1]{figures/#2.pdf}
+    \IfNoValueTF{#3}{\caption{#4}}{\caption[{#3}]{#4}}\label{fig:#2}
+  \end{figure}}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.12}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{2}
+\setcounter{totalnumber}{3}
+
+% --- boxes --------------------------------------------------------------------
+% One geometry for every box: a colored rule on the left, a light tint, the
+% title in the display face. Only the color changes with the kind of box.
+\tcbset{
+  fcbase/.style={enhanced, breakable, sharp corners, frame hidden, boxrule=0pt,
+    borderline west={2.2pt}{0pt}{#1}, colback=#1!6!white,
+    left=9pt, right=8pt, top=6pt, bottom=6pt, before skip=10pt, after skip=10pt,
+    detach title, before upper={\tcbtitle\par\vspace{3pt}}, lines before break=4,
+    fonttitle=\fcbold\small, coltitle=#1!75!black},
+}
+% algorithm box: \begin{algobox}{Title}{label} <algorithm2e body> \end{algobox}
+% (a float: an algorithm that does not fit moves to the next page and the text
+% continues instead of leaving the foot of the page empty)
+% numbered per chapter, so that \cref{alg:...} prints "algorithm 3.2"
+\newtcolorbox[auto counter, number within=chapter, crefname={algorithm}{algorithms},
+  Crefname={Algorithm}{Algorithms}]{algobox}[2]{fcbase=fcbrand, unbreakable, float=tbp,
+  title={Algorithm \thetcbcounter\enspace\textcolor{fcink}{#1}}, label={alg:#2}}
+% summary box at the end of a theory section
+% (a float like the algorithm boxes, in whose order it stays: the text flows on
+% instead of leaving the foot of a page empty)
+\newtcolorbox{summarybox}[1]{fcbase=fcgreen, unbreakable, float=tbp,
+  title={In a nutshell\enspace\textcolor{fcink}{#1}}}
+% practical hints
+\newtcolorbox{hintbox}[1]{fcbase=fcorange, unbreakable,
+  title={#1}}
+% roadmap at the beginning of every chapter
+\newtcolorbox{roadmap}{enhanced, sharp corners, frame hidden, boxrule=0pt,
+  borderline west={2.2pt}{0pt}{fcverm}, colback=fcpaper,
+  left=10pt, right=10pt, top=7pt, bottom=7pt, before skip=0pt, after skip=14pt,
+  fontupper=\small\color{fcink}}
+% API box: parameters of an estimator
+\newtcolorbox{apibox}[1]{fcbase=fcsky!80!fcbrand,
+  title={\code{#1}}, fonttitle=\small\bfseries\ttfamily,
+  before upper={\tcbtitle\par\vspace{3pt}\emergencystretch=2.5em\hbadness=10000}}
+
+% --- TikZ styles for concept figures -----------------------------------------
+\tikzset{
+  block/.style={draw=fcbrand, fill=fcbrand!7, rounded corners=2pt, thick, minimum height=8mm, minimum width=22mm, align=center, font=\small},
+  data/.style={draw=fcgreen!70!black, fill=fcgreen!8, rounded corners=2pt, thick, minimum height=8mm, align=center, font=\small},
+  result/.style={draw=fcverm!70!black, fill=fcverm!8, rounded corners=2pt, thick, minimum height=8mm, align=center, font=\small},
+  note/.style={font=\footnotesize\itshape, text=fcgray, align=center},
+  arrow/.style={-{Latex[length=2mm]}, thick, fcgray!80!black},
+  every node/.append style={execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+}
+
+\tikzset{
+  itm/.style={rectangle, rounded corners=1.2pt, minimum width=6.4mm, minimum height=5.2mm, inner sep=1pt, font=\scriptsize\sffamily\bfseries\color{white}},
+  i1/.style={itm, fill=fcblue}, i2/.style={itm, fill=fcverm}, i3/.style={itm, fill=fcgreen},
+  i4/.style={itm, fill=fcorange}, i5/.style={itm, fill=fcpurple}, i6/.style={itm, fill=fcsky},
+  i7/.style={itm, fill=fcgray!70},
+  pn/.style={circle, draw=white, line width=0.6pt, minimum size=6mm, inner sep=0pt, font=\scriptsize\sffamily\bfseries\color{white}},
+  ed/.style={-{Stealth[length=2.2mm,width=1.8mm]}, fcgray, thick},
+  wed/.style={-{Stealth[length=2.4mm,width=2mm]}, fcbrand!80, line width=#1},
+  wed/.default=1.2pt,
+  dimq/.style={font=\scriptsize\itshape, text=fcgray},
+}
+
+\tikzset{
+  cell/.style={draw=white, line width=0.5pt, minimum size=5mm, inner sep=0pt, fill=fcgray!12, font=\scriptsize\sffamily},
+  one/.style={cell, fill=fcgray!55, text=white},
+  bA/.style={cell, fill=fcblue, text=white}, bB/.style={cell, fill=fcverm, text=white}, bAB/.style={cell, fill=fcgreen, text=white},
+  lbl/.style={font=\scriptsize\sffamily, text=fcgray},
+}
+% the toy matrix of the book (datasets.make_toy): 8 rows, 6 columns, block A =
+% rows 0-3 x columns 0-2 (blue), block B = rows 2-5 x columns 2-4 (vermilion),
+% their two shared cells green. \toymatrix[<A|B|AB|none>] colours the blocks.
+\newcommand{\toyrows}{{1,1,1,0,0,0},{1,1,1,0,0,0},{1,1,1,1,1,0},{1,1,1,1,1,0},{0,0,1,1,1,0},{0,0,1,1,1,0},{0,0,0,0,0,1},{1,0,0,0,1,0}}
+\NewDocumentCommand{\toymatrix}{O{AB}}{%
+  \begin{tikzpicture}[x=5.6mm,y=-5.6mm]
+    \def\toyA{0}\def\toyB{0}%
+    \IfSubStr{#1}{A}{\def\toyA{1}}{}%
+    \IfSubStr{#1}{B}{\def\toyB{1}}{}%
+    \foreach \row [count=\i from 0] in \toyrows {
+      \foreach \v [count=\j from 0] in \row {
+        \pgfmathsetmacro{\inA}{(\toyA==1)&&(\i<=3)&&(\j<=2)}
+        \pgfmathsetmacro{\inB}{(\toyB==1)&&(\i>=2)&&(\i<=5)&&(\j>=2)&&(\j<=4)}
+        \ifnum\v=1
+          \ifdim\inA pt>0.5pt \ifdim\inB pt>0.5pt \node[bAB] at (\j,\i) {1};\else \node[bA] at (\j,\i) {1};\fi
+          \else\ifdim\inB pt>0.5pt \node[bB] at (\j,\i) {1};\else \node[one] at (\j,\i) {1};\fi\fi
+        \else \node[cell, text=fcgray] at (\j,\i) {0};\fi
+      }
+      \node[lbl, anchor=east] at (-0.6,\i) {\i};
+    }
+    \foreach \j in {0,...,5}{\node[lbl] at (\j,-0.95) {\j};}
+  \end{tikzpicture}}
+\graphicspath{{figures/}}
+\captionsetup{font=small}
+\setlist{nosep}

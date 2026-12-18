@@ -62,3 +62,11 @@ def test_linked_tables():
     lt, truth = bk.datasets.make_linked_tables(random_state=0)
     assert set(lt.entities) == {"alarm", "unit", "action"}
     assert lt.stacked("alarm").shape == (60, 55)
+
+
+def test_leiden_bundled():
+    X, labels = bk.datasets.load_leiden_2026(min_publications=100)
+    assert X.shape == (812, 10, 5, 3)
+    assert labels[1] == bk.datasets.LEIDEN_INDICATORS
+    df = bk.datasets.load_leiden_2026(as_frame=True)
+    assert {"University", "Country", "Field", "Period", "P"} <= set(df.columns)

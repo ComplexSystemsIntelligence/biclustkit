@@ -1,0 +1,70 @@
+\chapter{The Leiden Ranking in four dimensions}\label{ch:leiden}
+\begin{roadmap}
+A university ranking reduces many indicators, fields and periods to one number per university. This chapter keeps the dimensions: it arranges the CWTS Leiden Ranking Open Edition 2026 as a four-way array of universities, indicators, fields and periods, binarizes every indicator within its field and period, and lets MDMBC find groups of universities that stand out together on some indicators in some fields and periods. The blocks show profiles --- impact, international collaboration, open access --- and the countries that share them, which no single ranking shows.
+\end{roadmap}
+
+\taskcard{812 universities $\times$ 10 indicators $\times$ 5 main fields $\times$ 3 periods}
+{Which universities excel together, on which indicators, in which fields and periods?}
+{The array binarized at the upper quartile of every indicator, field and period}
+{Four-way blocks with their members and the countries of their universities}
+{\code{datasets.load\_leiden\_2026}, \code{Threshold}, \code{MDMBC}, \code{significance.dimension\_tests}}
+
+\section{The data}\label{sec:leiden:data}
+
+The CWTS Leiden Ranking measures the scientific performance of universities from their publications in the Web of Science \cite{waltman:2012}. Its Open Edition, based on open bibliographic data, is published with all indicators under a CC0 licence \cite{cwts:2026}. The package bundles an extract of the 2026 edition: 3049 universities, the five main fields (biomedical and health sciences; life and earth sciences; mathematics and computer science; physical sciences and engineering; social sciences and humanities), three non-overlapping four-year periods (2009--2012, 2015--2018, 2021--2024) and ten indicators, all computed with full counting of core publications:
+\begin{itemize}
+\item \emph{impact}: the mean normalised citation score (MNCS) and the shares of publications among the top 1\% and the top 10\% most cited of their field and year (PP\_top\_1, PP\_top\_10);
+\item \emph{collaboration}: the shares of publications co-authored with another institution, with another country, with industry, and over a long distance (PP\_collab, PP\_int\_collab, PP\_industry\_collab, PP\_long\_dist\_collab);
+\item \emph{open access}: the shares of open access publications in total, gold and green (PP\_OA, PP\_gold\_OA, PP\_green\_OA).
+\end{itemize}
+Indicators computed from few publications are unstable, so the analysis keeps the 812 universities with at least 100 publications in every field and period; the loader returns the array and the labels of its four dimensions.
+
+\pysnippet{examples/12_cases/plot_03_leiden.py}{data}
+
+The indicators are on different scales and differ between fields, so they are binarized within every combination of indicator, field and period: a university gets a one where it is among the top quarter of the 812 universities. The array has a density of 0.25 by construction, and a block of it is a group of universities that are in the top quarter together on a set of indicators, in a set of fields, in a set of periods.
+
+\section{Blocks of excellence}\label{sec:leiden:blocks}
+
+\pysnippet{examples/12_cases/plot_03_leiden.py}{fit}
+
+MDMBC with a purity of 0.8 finds 32 blocks (the table shows the first eight, with the fields abbreviated by their initials). They fall into three families.
+
+The first family is \emph{citation impact}. The largest block contains 88 universities that are in the top quarter on all three impact indicators in all five fields and all three periods; 49 of them are in the United States, 13 in the United Kingdom and 7 in Switzerland. Related blocks restrict the fields: 89 universities with high impact in the life and earth sciences and the social sciences (45 in the United States, 22 in the United Kingdom), 58 with high impact together with long-distance collaboration in the life and physical sciences (35 in the United States, 4 in Australia).
+
+The second family combines \emph{impact with international collaboration and open access}. A block of 42 universities is in the top quarter on impact, international collaboration and open access in all fields and periods; 21 are in the United Kingdom, 9 in the Netherlands, 7 in Switzerland, and only a handful in the United States. Without the impact indicators, the profile of international collaboration and open access is shared by 83 universities, again led by the United Kingdom (31), the Netherlands (10) and Switzerland (9), with Sweden and Belgium following.
+
+The third family is \emph{open access} alone, especially green open access through repositories (63 universities, United Kingdom, Netherlands, Switzerland, the United States and Australia), with variants in some fields and periods.
+
+The two first families separate two profiles of research excellence that a single ranking merges. The universities of the impact block, mostly North American, combine very high citation impact with a share of international co-authorship that is not in the top quarter, which is consistent with a large national science system in which strong partners are found at home. The universities of the second family, mostly Western European, combine high impact with intense international collaboration and a high share of open access, which is consistent with smaller national systems and with funders that have required open access for many years. Such explanations are hypotheses that the blocks suggest, not conclusions they prove. \Cref{fig:12_cases/plot_03_leiden_1} shows the profiles of the first two blocks over all indicators and fields, and the countries of the first four blocks.
+
+\exf{12_cases/plot_03_leiden_1}[Blocks of the Leiden Ranking]{Left and middle: the share of the universities of block 0 and block 1 in the top quarter, for every indicator and field (all periods pooled); the cells of the block are framed. Right: the countries of the universities of the first four blocks.}
+
+\section{Change over time}\label{sec:leiden:time}
+
+Most blocks span all three periods: excellence is persistent. Nine of the 32 blocks hold in two periods only, and they describe change. A block of 50 universities is in the top quarter on impact, international and long-distance collaboration in mathematics and the physical sciences in 2015--2018 and 2021--2024 but not in 2009--2012; 19 of them are in the United Kingdom and 15 in Australia. Two open-access blocks hold in the two earlier periods or in the two later ones, with different members, which is how the spread of open access over the period shows in the data. A four-way analysis finds such changes without being asked: the period is a dimension of the block like any other.
+
+\section{Testing the blocks}\label{sec:leiden:tests}
+
+\pysnippet{examples/12_cases/plot_03_leiden.py}{tests}
+
+All 32 blocks are significant in every testable dimension: the universities, indicators, fields and periods of a block are each in the top quarter more often inside the block than in its dimensional negation. A dimension in which a block contains every category, such as the periods of the largest block, has no negation and is not tested (\cref{ch:mdmbc}). As \cref{ch:significance} explains, the tests describe the blocks rather than confirm them, because they use the data that selected the blocks; the persistence of the blocks over periods, which were not used to define them, and their clear geographical pattern, which the search did not see, are stronger evidence.
+
+\section{Using the blocks}\label{sec:leiden:use}
+
+The blocks are profiles, not ranks. For a university they answer the question with whom it shares its strengths, on what and since when: a university in the impact block but not in the collaboration block has a different profile from one in both, whatever their positions in a ranking. For a research policy, the blocks show which combinations of strengths occur and where, and which change. For a smaller university that does not reach 100 publications in every field, the same analysis can be repeated with a lower threshold or with fewer fields: the University of Pannonia, for instance, is in the data, but not in every main field with enough publications to enter this analysis. The bundled extract makes such analyses a few lines of code.
+
+\begin{summarybox}{The Leiden Ranking}
+\begin{itemize}
+\item The Leiden Ranking Open Edition 2026 forms a four-way array of universities, indicators, fields and periods; binarizing each indicator within its field and period at the upper quartile makes the scales comparable.
+\item MDMBC finds 32 blocks in three families: citation impact (led by the United States), impact with international collaboration and open access (led by the United Kingdom, the Netherlands and Switzerland), and open access.
+\item Blocks that hold in two of three periods describe change, such as the rise of a group of universities in mathematics and the physical sciences.
+\item The blocks are profiles of shared strengths, a complement to rankings by a single number.
+\end{itemize}
+\end{summarybox}
+
+\begin{exercises}
+\item Binarize at the upper tenth instead of the upper quarter. Which blocks survive, and which countries lead them?
+\item Run fuzzy MDMBC (\cref{ch:fuzzy}) on the shares of the five binarization levels 0.5, 0.6, 0.7, 0.8 and 0.9 at which a university is above the threshold. Which universities have intermediate memberships in the impact block?
+\item Repeat the analysis with the universities of one country and compare their blocks with the international ones.
+\item Lower \code{min\_publications} to 50 and find the blocks that contain Central European universities.
+\end{exercises}

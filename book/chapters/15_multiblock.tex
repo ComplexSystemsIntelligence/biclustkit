@@ -1,0 +1,75 @@
+\chapter{Multi-block data and linked tables}\label{ch:multiblock}
+\begin{roadmap}
+Data often come in several tables. The same products are scored by several panels of assessors; the same universities are described by indicators in several fields; alarms are linked to plant units in one table and to operator actions in another. This chapter covers two situations. When several tables describe the same objects, CLUSTATIS groups the tables whose views of the objects agree. When tables share some of their entities, linked blocks select members of every entity set so that all tables are dense on them, a multi-block extension of MDMBC developed for the package.
+\end{roadmap}
+
+\taskcard{Several tables of the same objects; or tables that share entity sets}
+{Which tables agree? Which members of the linked entity sets go together in every table?}
+{A list of object $\times$ variable tables; or a \code{LinkedTables} object}
+{Clusters of tables with their compromises; linked blocks}
+{\code{CLUSTATIS}, \code{StatisRowClustering}, \code{rv\_coefficient}, \code{LinkedTables}, \code{LinkedBlocks}}
+
+\section{Tables of the same objects}\label{sec:multiblock:same}
+
+Let $\mX_1,\dots,\mX_B$ be $B$ tables with the same $n$ rows (objects) and $p_1,\dots,p_B$ columns (variables), for example the scores of $B$ assessors for the same $n$ products. Each table gives its own view of the objects, and the question is whether the views agree. The tables cannot be compared column by column, because their variables differ; they can be compared through the configurations of the objects they induce. The \emph{configuration matrix} of a column-centred table is $\mW_b=\mX_b\mX_b\T$, an $n\times n$ matrix of scalar products between the objects. Two tables that place the objects in the same relative positions have proportional configuration matrices, whatever their variables.
+
+The \emph{RV coefficient} of Escoufier measures this agreement \cite{escoufier:1973}:
+\begin{equation}
+\RV(\mX_a,\mX_b)=\frac{\operatorname{tr}(\mW_a\mW_b)}{\sqrt{\operatorname{tr}(\mW_a^2)\,\operatorname{tr}(\mW_b^2)}}\in[0,1].
+\end{equation}
+It is a correlation coefficient between configurations: one when the configurations are proportional, near zero when they are unrelated. STATIS combines the tables into a \emph{compromise}, a weighted sum of the normalised configuration matrices with weights from the first eigenvector of the matrix of RV coefficients, so that tables that agree with the others weigh more \cite{lavit:1994}. \code{statis\_compromise} computes it; \code{StatisRowClustering} clusters the objects on the principal coordinates of the compromise.
+
+\section{CLUSTATIS: clusters of tables}\label{sec:multiblock:clustatis}
+
+When the tables do not all agree, a single compromise is a poor summary. Llobell, Cariou, Vigneau, Labenne and Qannari proposed CLUSTATIS, which groups the tables and gives every group its own compromise \cite{llobell:2020}. The loss of a group $G$ with compromise $\mathbf C_G$ (normalised to unit norm) is
+\begin{equation}\label{eq:multiblock:loss}
+L(G)=\sum_{b\in G}\bigl\lVert\mW_b-\alpha_b\mathbf C_G\bigr\rVert^2,\qquad \alpha_b=\operatorname{tr}(\mW_b\mathbf C_G),
+\end{equation}
+the part of each configuration that the compromise does not explain. The method is agglomerative: starting from single tables, it merges the two groups whose merger increases the total loss the least, records the increase, and continues until one group remains. The number of groups is read from the history: the increase jumps when groups that do not belong together are forced into one. A consolidation step then reassigns every table to the compromise with which it has the largest RV coefficient, as k-means does after a hierarchical clustering. Tables whose RV with their compromise stays below \code{noise\_threshold} go to a \emph{noise cluster}, labelled $-1$: an assessor who scores at random should not distort the compromise of any group.
+
+\pysnippet{examples/09_multiblock/plot_01_clustatis.py}{data}
+
+The example generates 30 objects and three latent two-dimensional configurations; five tables of 3--6 variables derive from each configuration by a random linear map and noise, and three more tables are pure noise.
+
+\pysnippet{examples/09_multiblock/plot_01_clustatis.py}{fit}
+
+CLUSTATIS finds the three groups and the three noise tables exactly. The RV coefficients of the tables with their compromises are 0.77--0.97, those of the noise tables 0.16--0.19. \Cref{fig:09_multiblock/plot_01_clustatis_1} shows the matrix of RV coefficients, whose block structure is the result, and the agglomeration history, whose jump at three clusters is the choice of their number.
+
+\exf{09_multiblock/plot_01_clustatis_1}[CLUSTATIS]{Left: RV coefficients between the 18 tables, three groups of five and three noise tables. Right: the increase of the CLUSTATIS loss in the agglomeration; the jump marks three clusters.}
+
+\section{Linked tables}\label{sec:multiblock:linked}
+
+The second situation is different. The tables do not describe the same objects; they \emph{share} some of their entity sets. In the event data of a plant, the alarms are linked to the plant units they belong to by one binary table and to the operator actions that follow them by another; the two tables share the alarms. In a scientometric data set, authors are linked to papers and papers to keywords; the two tables share the papers. A \code{LinkedTables} object holds such data: named entity sets with their labels, and binary relations between pairs of them.
+
+A \emph{linked block} selects a set of members $\Ms_e$ from every entity set $e$ such that every relation between two selected sets is dense on the selected members: the share of ones of the relation $(e,f)$ on $\Ms_e\times\Ms_f$ is at least a minimum purity. A linked block of the plant data is a group of alarms together with the units they belong to and the actions that respond to them. No bicluster of one table alone can express it, and the concatenation of the tables side by side, a common workaround, mixes the units and the actions into one set of columns and loses the requirement that the alarms be dense in both.
+
+\code{LinkedBlocks} carries the search of MDMBC (\cref{ch:mdmbc}) to linked tables. A random one of a random relation is the core. The member vector of every entity set is re-estimated in turn: a member of $e$ enters the block when, in every relation that involves $e$ and another selected entity set, its slice over the selected members of the other set has at least the minimum purity. The re-estimation repeats until no vector changes; entity sets with fewer than \code{min\_members} selected members are dropped from the block; similar blocks are merged. The purity of a linked block is the smallest purity over its relations, so that a block cannot be dense in one table and sparse in the other.
+
+\pysnippet{examples/09_multiblock/plot_02_linked_tables.py}{fit}
+
+The generator links 60 alarms to 30 units and to 25 actions and plants two linked blocks of 12 alarms, 6 units and 5 actions in a sparse background. The two largest linked blocks match them with Jaccard similarities of 1.00 and 0.96:
+
+\pysnippet{examples/09_multiblock/plot_02_linked_tables.py}{match}
+
+The third block, 13 alarms with 2 units and no actions, has a purity of 1.0 but spans one table only. It is a dense pattern of the alarm--unit table that has no counterpart among the actions; whether it is interesting depends on the question, and the entity sets in a block's \code{masks} tell which tables support it. \Cref{fig:09_multiblock/plot_02_linked_tables_1} shows the two linked blocks in both tables.
+
+\exf{09_multiblock/plot_02_linked_tables_1}[Linked blocks]{The two largest linked blocks in the alarm $\times$ unit and the alarm $\times$ action tables, rows and columns reordered by the blocks. The same alarms are dense in both tables.}
+
+\begin{hintbox}{Multi-block or linked}
+Use CLUSTATIS when the tables describe the same objects with different variables and the question is which tables agree. Use linked blocks when the tables share entity sets and the question is which members of all sets go together. If the tables describe the same objects with the same variables, stack them into an array and use the multi-way methods of \cref{ch:nsets,ch:mdmbc,ch:tensor}.
+\end{hintbox}
+
+\begin{summarybox}{Multi-block and linked data}
+\begin{itemize}
+\item Tables of the same objects are compared through their configuration matrices; the RV coefficient is the correlation of two configurations, and STATIS combines tables into a compromise.
+\item CLUSTATIS groups the tables agglomeratively by the loss of the group compromises, chooses the number of groups at the jump of the loss, consolidates, and sends disagreeing tables to a noise cluster.
+\item A linked block selects members of several entity sets so that every relation between them is dense; \code{LinkedBlocks} grows such blocks with the slice test of MDMBC.
+\end{itemize}
+\end{summarybox}
+
+\begin{exercises}
+\item Show that the RV coefficient of a table with itself after a rotation of its variables is one.
+\item Lower the noise of the CLUSTATIS example until the noise tables are no longer recognised. At what RV with the compromise should the noise threshold be set?
+\item Concatenate the alarm--unit and alarm--action tables side by side and run \code{MDMBC} on the result. Compare its blocks with the linked blocks.
+\item Add a third relation, units $\times$ actions, to the linked tables of the example. How does the search change, and when does a block need all three relations to be dense?
+\end{exercises}

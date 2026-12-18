@@ -1,0 +1,59 @@
+\chapter{Choosing a method on 35 cancer data sets}\label{ch:cancer}
+\begin{roadmap}
+The last case study turns the evaluation methods of \cref{part:evaluation} on real data. The 35 cancer gene-expression data sets of de Souto et al.\ come with known tissue classes, a partial truth for the samples. Five co-clustering methods are compared by how well their sample groups match the classes, two biclustering methods by how well the samples of their blocks do, and the sum of ranking differences ranks the methods over all data sets. The most useful result is not the ranking but the observation of which data sets no method can solve.
+\end{roadmap}
+
+\taskcard{35 gene-expression data sets, 22--248 samples, 2--14 tissue classes each}
+{Which co-clustering method recovers the tissue classes best across data sets?}
+{The 500 most variable genes of every data set, log-scaled and standardised per gene}
+{Adjusted Rand indices per method and data set; an SRD ranking}
+{\code{datasets.load\_cancer\_benchmark}, five co-clustering estimators, \code{Plaid}, \code{FABIA}, \code{benchmark.srd\_ranking}}
+
+\section{The benchmark}\label{sec:cancer:data}
+
+De Souto, Costa, de Araujo, Ludermir and Schliep collected 35 publicly available cancer gene-expression data sets, each with a known class for every sample --- tumour types, subtypes, or tumour and normal tissue --- and used them to compare clustering methods \cite{desouto:2008}. The collection covers two microarray technologies, between 22 and 248 samples and between 2 and 14 classes, and it has become a standard test bed. The package downloads the data sets from the biclustlib repository \cite{padilha:2017} and caches them; \code{load\_cancer\_benchmark(name)} returns the expression matrix (genes $\times$ samples) and the class labels, and \code{CANCER\_BENCHMARK} lists the 35 names.
+
+The classes concern the samples only. A co-clustering whose sample groups match the classes has found the main structure of the data; its gene groups cannot be checked against a truth. This is a typical situation with real data: the truth is partial, and the measures computed against it are lower bounds of quality (\cref{ch:bench}).
+
+\pysnippet{examples/12_cases/plot_04_cancer.py}{prepare}
+
+Every data set is prepared in the same way: raw intensities are log-scaled, the 500 genes with the largest variance are kept, and every gene is standardised. The samples become the rows of the matrix, the genes its columns.
+
+\section{Five co-clustering methods and two biclustering methods}\label{sec:cancer:methods}
+
+The five partitional methods receive the number of classes as the number of row groups: k-means on the samples, as the baseline that clusters only one dimension; spectral biclustering and spectral co-clustering (\cref{ch:spectral}), on data shifted to be positive; the Gaussian latent block model with three gene groups (\cref{ch:model}); and sparse biclustering with three gene groups. Each is scored by the adjusted Rand index between its sample groups and the classes \cite{hubert:1985}. Plaid and FABIA, which return overlapping blocks rather than a partition, are scored by the \emph{class match}: for every class, the best Jaccard similarity between the samples of the class and the samples of a block, averaged over the classes.
+
+\pysnippet{examples/12_cases/plot_04_cancer.py}{partitional}
+
+The mean adjusted Rand indices are close together: 0.30 for k-means and spectral co-clustering, 0.28 for spectral biclustering, 0.27 for sparse biclustering and 0.24 for the latent block model. The biclustering methods match the classes with 0.28 (Plaid) and 0.32 (FABIA) on average, on a different scale. The means hide a wide spread (\cref{fig:12_cases/plot_04_cancer_1}, left). On six data sets the best method reaches an adjusted Rand index above 0.7 --- among them the leukaemia data of Golub et al.\ and the lymphoma data of Alizadeh et al., which are known to be easy --- while on four, the best method stays below 0.1: no method recovers those classes at all.
+
+\exf{12_cases/plot_04_cancer_1}[Five methods on 35 cancer data sets]{Left: adjusted Rand index of the sample groups of five methods with the tissue classes, data sets sorted by the result of k-means. Right: the best index of the five methods against the number of samples of the data set.}
+
+\section{Ranking the methods}\label{sec:cancer:srd}
+
+\pysnippet{examples/12_cases/plot_04_cancer.py}{srd}
+
+With the row maximum as reference, spectral co-clustering ($\SRD\%=19.9$) and k-means (20.3) rank first, then the latent block model (25.8), sparse biclustering (27.5) and spectral biclustering (29.7). All five are significantly closer to the reference than random rankings, which says that they all find the difficulty of the data sets: they succeed and fail on the same ones. The differences between the methods are smaller than the differences between the data sets, and no method is best on more than about a third of them. For this kind of data --- standardised expression of the most variable genes, sample classes that differ in many genes at once --- the co-clustering methods do not beat a k-means clustering of the samples; their gain is the gene groups that come with the sample groups, which k-means does not provide.
+
+\section{When no method helps}\label{sec:cancer:none}
+
+The four data sets on which every method fails are the most instructive part of the result. In them the tissue classes are not the main source of variation of the 500 most variable genes: other differences between the samples --- patients, batches, cell composition, subtypes not recorded as classes --- dominate, and every unsupervised method finds those instead. \Cref{fig:12_cases/plot_04_cancer_1} (right) shows that the number of samples does not explain the failures: some large data sets are among them. An unsupervised method answers the question of what structure the data contain; when that structure is not the one of interest, no choice of method, and no tuning, will change the answer. A supervised selection of genes, or a biclustering method that looks for blocks among many small patterns rather than for the dominant structure, is then the better tool.
+
+\begin{hintbox}{Benchmarks on real data}
+Report the spread across data sets, not only the mean; identify the data sets that no method solves and treat them separately; and remember that a real-data benchmark with a partial truth ranks methods by their ability to find that particular truth, which may not be the structure that the data hold most strongly.
+\end{hintbox}
+
+\begin{summarybox}{The cancer benchmark}
+\begin{itemize}
+\item On 35 cancer data sets with known tissue classes, five co-clustering methods recover the classes with mean adjusted Rand indices of 0.24--0.30; biclustering blocks match them to a similar degree.
+\item SRD ranks spectral co-clustering and k-means first; all methods succeed and fail on the same data sets, and differences between data sets dominate.
+\item On a few data sets no method finds the classes, because they are not the dominant structure of the data.
+\end{itemize}
+\end{summarybox}
+
+\begin{exercises}
+\item Repeat the comparison with the 100 and the 2000 most variable genes. How do the results change, and for which data sets?
+\item Add \code{CoclustInfo} on the data shifted to be positive. Where does it rank?
+\item For one of the data sets where all methods fail, run a principal component analysis and colour the samples by class. Which component separates the classes, if any?
+\item Use the row average instead of the row maximum as the reference of SRD. Does the ranking change?
+\end{exercises}

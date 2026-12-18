@@ -31,9 +31,10 @@ dependencies = [
 [project.optional-dependencies]
 fast = ["numba>=0.57"]
 graphs = ["networkx>=3.0"]
-toolboxes = ["fuzzyclust", "cocross", "hatvis", "srdkit", "easyiec", "coclust"]
+toolboxes = ["fuzzyclust", "cocross", "hatvis", "srdkit", "easyiec"]
 dev = ["pytest>=7", "networkx>=3.0"]
 docs = ["sphinx>=7", "sphinx-gallery", "pydata-sphinx-theme"]
+book = ["networkx>=3.0", "cocross", "hatvis", "srdkit", "alarmkit", "beautifulsoup4"]
 
 [project.urls]
 Homepage = "https://complexsystemsintelligence.github.io/biclustkit/"
@@ -44,7 +45,7 @@ Group = "https://www.abonyilab.com"
 where = ["src"]
 
 [tool.setuptools.package-data]
-biclustkit = ["datasets/data/*.csv"]
+biclustkit = ["datasets/data/*.csv", "datasets/data/*.csv.gz"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

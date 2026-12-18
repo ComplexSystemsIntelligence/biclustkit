@@ -1,0 +1,101 @@
+\chapter{Local structure}\label{ch:local}
+\begin{roadmap}
+Clusters that hold on every variable are the exception in real data; groups that hold on some variables only are the rule. This chapter shows why a clustering of the rows misses such groups, defines the block of a matrix, an array and a set of linked tables, and introduces the three decisions that every method of the book makes: what a block looks like, how blocks may relate to each other, and how they are searched for.
+\end{roadmap}
+
+\taskcard{A matrix of objects and variables, or an array with more dimensions}
+{Which objects are alike, and on which variables?}
+{A numeric or binary matrix $\mX$}
+{Blocks: subsets of rows together with subsets of columns}
+{\code{Block}, \code{BlockSet}, the common estimator interface}
+
+\section{Groups that hold on some variables only}\label{sec:local:groups}
+
+A clustering of the rows of a matrix compares rows over all of their columns. Two rows end up in the same cluster when they are close in the full space of the variables. This works when the variables that make the rows alike are also the majority of the variables. It fails, quietly, when they are not.
+
+Three examples show how common the second case is. In a gene-expression experiment the rows are genes, the columns are samples or time points, and a group of genes that is regulated by the same transcription factor responds together under the conditions in which the factor is active. Under the other conditions the same genes follow other programmes, so their profiles over all conditions need not be similar at all \cite{cheng:2000,madeira:2004}. In a university ranking the rows are universities and the columns are indicators in fields and periods; a group of universities may share a strong international collaboration profile in the life sciences without sharing anything in mathematics. In the event log of a chemical plant the rows are upsets of the process and the columns are alarms and operator actions; a few alarms and the response of the operators to them recur together in some upsets, among dozens of unrelated events. In all three cases the object of interest is a \emph{group of rows together with a group of columns}.
+
+The idea is old. Hartigan proposed the \emph{direct clustering} of a data matrix in 1972: a search for submatrices whose values are nearly constant \cite{hartigan:1972}. Cheng and Church coined the word \emph{biclustering} in 2000, when they applied a similar search to gene expression \cite{cheng:2000}, and the term stuck in bioinformatics \cite{madeira:2004,prelic:2006,pontes:2015}. The same goal was pursued under other names: two-mode clustering in psychometrics \cite{vanmechelen:2004}, co-clustering in text mining \cite{dhillon:2001,dhillon:2003,govaert:2013}, frequent closed itemsets in data mining \cite{agrawal:1993,pasquier:1999}, formal concepts in lattice theory \cite{ganter:1999}, and Boolean matrix factorization in the study of binary data \cite{miettinen:2008}. Each community developed its own algorithms and its own measures of success. One of the purposes of this book is to show that they solve closely related problems.
+
+\section{Why a clustering of the rows misses them}\label{sec:local:global}
+
+A simple experiment shows the difference. A matrix of 120 rows and 200 columns is filled with standard normal noise, and three blocks are planted in it: in each block a group of 23--30 rows has the mean 1.5 on a group of 8--11 columns. Outside its block a row is pure noise.
+
+\pysnippet{examples/01_foundations/plot_01_local_structure.py}{data}
+
+The rows of a block differ from the other rows on about one twentieth of the columns. In the Euclidean distance between two rows of the same block, the 10 shared columns contribute a signal, while the 190 other columns contribute only noise, which is larger. A k-means clustering of the rows into four groups (three blocks and the rest) therefore finds the blocks only partly: the adjusted Rand index between its row groups and the planted row groups is 0.54.
+
+\pysnippet{examples/01_foundations/plot_01_local_structure.py}{kmeans}
+
+A biclustering method searches for rows and columns at the same time. The plaid model of \cref{ch:numeric}, run with three layers, finds the three blocks with a recovery of 0.89 (the measure is defined in \cref{ch:bench}; 1 means that every planted block is found exactly):
+
+\pysnippet{examples/01_foundations/plot_01_local_structure.py}{plaid}
+
+\Cref{fig:01_foundations/plot_01_local_structure_1} shows the three views. In the data as recorded nothing is visible. Ordering the rows by the k-means clusters does not help, because the columns are still in their original order and the clusters are mixed. Ordering the rows and the columns by the blocks found by Plaid brings the three blocks to the top left corner, where they are obvious.
+
+\exf{01_foundations/plot_01_local_structure_1}[Global clusters and local blocks]{The same matrix with three planted blocks: as recorded (left), with the rows ordered by a k-means clustering (middle), and with the rows and columns ordered by the blocks of the plaid model (right).}
+
+The lesson is not that k-means is a poor method. It answers a different question: which rows are alike on all columns. When the answer to that question is ``none of them, really'', the right question is which rows are alike on which columns. A second lesson follows from the experiment: the difficulty grows with the number of irrelevant columns. In data with thousands of variables, which is typical of genomics, text and event logs, almost every group is local.
+
+\section{Blocks of a matrix, an array and linked tables}\label{sec:local:blocks}
+
+Let $\mX\in\R^{n\times m}$ be a data matrix with rows $\Is_1=\{0,\dots,n-1\}$ and columns $\Is_2=\{0,\dots,m-1\}$. A \emph{bicluster} or \emph{block} is a pair $\Bk=(\Rs,\Cs)$ of a row set $\Rs\subseteq\Is_1$ and a column set $\Cs\subseteq\Is_2$, and $\mX_{\Rs\Cs}$ is the submatrix of its cells. What makes a pair a good block is the subject of the next chapter; for now it suffices that its cells follow a pattern that the rest of the matrix does not.
+
+The definition extends to arrays with more dimensions. An $N$-way array $\mX\in\R^{n_1\times\dots\times n_N}$ has one index set $\Is_d$ per dimension, and an $N$-way block is a tuple $\Bk=(\Ms_1,\dots,\Ms_N)$ with $\Ms_d\subseteq\Is_d$. The Leiden Ranking of \cref{ch:leiden} is a four-way array of universities, indicators, fields and periods, and a block selects a group of universities together with the indicators, fields and periods on which they stand out. For three dimensions the literature speaks of \emph{triclusters} \cite{zhao:2005,henriques:2018}.
+
+A third generalisation concerns data held in several tables. The alarms of a plant are linked to plant units in one table and to operator actions in another; the two tables share the alarms. A \emph{linked block} selects members of every entity set, alarms, units and actions, such that every table is dense on the selected members (\cref{ch:multiblock}). Finally, a block may be fuzzy: instead of a set of rows it has a membership $u_i\in[0,1]$ for every row, and similarly for every other dimension (\cref{ch:fuzzy}).
+
+\Cref{fig:local:toy} shows the small binary matrix that serves as the running example of the book. Its eight rows and six columns contain two overlapping blocks of ones, $A=(\{0,1,2,3\},\{0,1,2\})$ and $B=(\{2,3,4,5\},\{2,3,4\})$, which share the two cells of rows 2--3 in column 2, and a few isolated ones. Indices start at zero, as in Python, so that the text and the code use the same numbers.
+
+\begin{figure}[htbp]\centering
+\toymatrix
+\caption[The toy matrix of the book]{The toy matrix of the book (\code{bk.datasets.make\_toy()}): block $A$ in blue, block $B$ in vermilion, their shared cells in green, other ones in grey.}\label{fig:local:toy}
+\end{figure}
+
+In the package a block is a \code{Block}: a tuple of Boolean masks, one per dimension, with optional memberships, a score and a dictionary of further information. A \code{BlockSet} holds the blocks found in one data set together with the shape of the data. The two classes are the common currency of all methods: every estimator returns a \code{BlockSet}, every measure takes one, every plot draws one.
+
+\begin{lstlisting}
+import biclustkit as bk
+X, truth = bk.datasets.make_toy()
+A = truth[0]
+A.shape, A.indices()          # (4, 3), (array([0, 1, 2, 3]), array([0, 1, 2]))
+A.submatrix(X)                # the 4 x 3 submatrix of ones
+truth.coverage()              # share of the cells covered by the blocks
+\end{lstlisting}
+
+\section{Three decisions}\label{sec:local:decisions}
+
+The search space is enormous: a matrix with $n$ rows and $m$ columns has $2^{n+m}$ candidate blocks. Many formulations of the problem are NP-hard, for example finding the largest all-ones submatrix of a binary matrix \cite{madeira:2004}, so every method restricts the problem in three ways.
+
+The first decision is the \emph{model of a block}: what the values inside it look like. The simplest model is a submatrix of ones in binary data; in numeric data the values may be constant, may follow additive or multiplicative row and column effects, or may only preserve an order. \Cref{ch:taxonomy} sets out these models and the measures that go with them.
+
+The second decision is the \emph{structure of the block set}. Partitional co-clustering cuts the rows and the columns into groups, so that the blocks form a checkerboard or a block diagonal and every cell belongs to exactly one block. Biclustering in the narrow sense lets blocks overlap and leaves most cells outside any block. Factor models are in between: every cell is explained by the sum of the blocks that cover it.
+
+The third decision is the \emph{search strategy}. Exact enumeration lists all blocks of a given kind, which is possible for binary blocks thanks to closure (\cref{ch:enum}). Greedy and iterative searches grow or shrink one block at a time (\cref{ch:numeric}). Model-based methods fit a probabilistic model and read the blocks from its parameters (\cref{ch:model}). Population-based searches keep a set of candidates and recombine them (\cref{ch:mdmbc}).
+
+The three decisions are not independent. Exact enumeration needs a model with a closure property; a checkerboard can be fitted by likelihood but not enumerated; overlapping blocks need either a sum model or a search that tolerates them. The taxonomy of the next chapter is organised by these decisions, and every method of the book is placed in it.
+
+\section{The package and its companions}\label{sec:local:package}
+
+\code{biclustkit} follows the conventions of scikit-learn \cite{pedregosa:2011}. An estimator is configured in its constructor, learns from the data in \code{fit}, and exposes the result in attributes that end with an underscore. Every estimator has \code{blocks\_}, a \code{BlockSet}; the two-way estimators also have the attributes \code{rows\_}, \code{columns\_} and \code{biclusters\_} of the scikit-learn bicluster interface, so that they can be used wherever a scikit-learn biclustering can.
+
+\begin{apibox}{Estimator(...).fit(X).blocks\_}
+\code{fit(X)}: learns the blocks of the array \code{X} (a NumPy array or a pandas DataFrame; two-way estimators require a matrix). \code{blocks\_}: a \code{BlockSet}, usually sorted by the score of the method. \code{rows\_}, \code{columns\_}: Boolean indicator matrices with one row per block (two-way estimators). \code{get\_indices(k)}: row and column indices of block \code{k}. \code{describe(labels)}: the blocks with the labels of their members.
+\end{apibox}
+
+Around the estimators the package provides what is needed to use them: binarizers (\cref{ch:bits}), selection of a few blocks from many (\cref{ch:factors}), external and internal measures (\cref{ch:bench}), significance tests and stability (\cref{ch:significance}), benchmarks and the ranking of methods (\cref{ch:evaluation}), and pictures (\cref{ch:seeing}). Where a toolbox of the group does a job better, the package uses it: \code{cocross} reorders matrices, \code{hatvis} draws blocks as hypergraphs, \code{srdkit} ranks methods by the sum of ranking differences, \code{fuzzyclust} supplies fuzzy clustering, and \code{alarmkit} the industrial alarm log.
+
+\begin{summarybox}{Local structure}
+\begin{itemize}
+\item A block is a subset of rows together with a subset of columns, and in $N$-way data a subset of every dimension; a linked block spans several tables.
+\item A clustering of the rows misses groups that hold on a small share of the columns, because the irrelevant columns dominate the distances.
+\item Every method makes three decisions: the model of a block, the structure of the set of blocks, and the search strategy.
+\item In \code{biclustkit} every estimator returns a \code{BlockSet}, which all measures, tests and plots accept.
+\end{itemize}
+\end{summarybox}
+
+\begin{exercises}
+\item Repeat the experiment of \cref{sec:local:global} with 60, 100, 200 and 500 columns. At which number of columns does the adjusted Rand index of k-means fall below 0.5, and how does the recovery of Plaid change?
+\item In the toy matrix of \cref{fig:local:toy}, list all pairs of row and column sets of at least two rows and two columns whose cells are all ones. Which of them can be extended by a row or a column? (\Cref{ch:fourviews} gives the answer.)
+\item Think of a data set from your own work. What are the rows, the columns and possible further dimensions, and what would a block mean there?
+\end{exercises}

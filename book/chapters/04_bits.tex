@@ -1,0 +1,92 @@
+\chapter{From numbers to bits}\label{ch:bits}
+\begin{roadmap}
+The exact methods of the book work on binary data, but most data are numeric. This chapter discusses how to turn numbers into bits: thresholds per column, per row or for the whole matrix, three-state coding of up and down, and discretization into a few levels. It shows how strongly the blocks depend on the threshold, and it introduces the threshold stack, a method of the package that turns the threshold into a third dimension and keeps the blocks that do not depend on it.
+\end{roadmap}
+
+\taskcard{A numeric matrix whose blocks are expected to have high (or low) values}
+{Which binarization keeps the blocks, and which blocks survive any reasonable binarization?}
+{A numeric matrix $\mX$}
+{A binary matrix, or a stack of binary matrices, one per threshold}
+{\code{Threshold}, \code{TriState}, \code{Discretizer}, \code{ThresholdStack}, \code{threshold\_sensitivity}}
+
+\section{Why binarize}\label{sec:bits:why}
+
+Binarization throws information away, and it is fair to ask why one would do it. There are three good reasons. The first is that the question is often binary to begin with: an alarm is active or not, a gene is up-regulated or not, a university is among the best quarter or not. The second is that binary blocks can be enumerated exactly, with the guarantees of \cref{ch:fourviews}, while numeric blocks can only be searched for. The third is robustness: a binary block does not care whether a value is 3 or 30 standard deviations above the threshold, so a few extreme values cannot dominate it, and blocks from data on different scales become comparable.
+
+The price is the choice of the threshold. A threshold that is too low fills the matrix with ones and merges blocks with the background; one that is too high cuts the blocks into fragments. Biclustering studies have long noted that the result of binary methods depends strongly on the discretization \cite{prelic:2006,henriques:2015}, and \cref{sec:bits:sensitivity} measures how strongly.
+
+\section{Thresholds, states and levels}\label{sec:bits:coding}
+
+A threshold can be set for the whole matrix, for each column or for each row. A \emph{global} threshold treats all values alike, which is right when they are measured on the same scale, for example log ratios of expression. A \emph{column-wise} threshold puts every column on an equal footing: with the column median, half of every column is one, whatever its scale; with the 0.8-quantile, the top fifth of every column. It is the right choice when the columns are different variables, such as the indicators of a ranking. A \emph{row-wise} threshold does the same for the rows, for example for genes with very different baseline expression. \code{Threshold} supports all three through its \code{axis} argument, with the methods \code{"median"}, \code{"mean"}, \code{"quantile"} and \code{"absolute"}.
+
+\emph{Three-state coding} distinguishes the high values, the low values and the rest: $+1$ above an upper threshold, $-1$ below a lower one, 0 between. It is the coding of up- and down-regulation in expression data, and the coding used by our closed pattern miner to find groups of rows that change in opposite directions \cite{kiraly:2014}. \code{TriState} produces the coding, and its \code{split} method gives the two binary matrices of the up and the down states, which can be mined separately or side by side. \emph{Discretization} into a few ordinal levels, by equal-frequency bins per column, is the input of the conserved-state methods xMotifs and QUBIC of \cref{ch:numeric} \cite{murali:2003,li:2009:qubic}; \code{Discretizer} provides it.
+
+\pysnippet{examples/02_binarization/plot_01_thresholds.py}{data}
+
+\pysnippet{examples/02_binarization/plot_01_thresholds.py}{three}
+
+The example plants three blocks of 8--20 rows and 4--10 columns with the mean 2 in a $80\times 40$ matrix of standard normal noise, with noise of standard deviation 0.6 inside the blocks. The column median produces a matrix with density 0.5 in which the blocks are barely visible; the 0.8-quantile produces density 0.2, and the blocks stand out (\cref{fig:02_binarization/plot_01_thresholds_1}). The upper and lower states of the three-state coding with the quantiles 0.2 and 0.8 each have density 0.2; the blocks are all in the upper state.
+
+\section{How much the threshold matters}\label{sec:bits:sensitivity}
+
+The function \code{threshold\_sensitivity} binarizes the data at a list of quantiles, runs an estimator on each binary matrix and reports the number of blocks, their coverage and, if a ground truth is given, the recovery of the planted blocks. With Bimax, which enumerates all maximal blocks of at least five rows and four columns (\cref{ch:enum}), and a cap of 300 blocks:
+
+\pysnippet{examples/02_binarization/plot_01_thresholds.py}{sensitivity}
+
+\exf{02_binarization/plot_01_thresholds_1}[Binarization and its effect on the blocks]{A numeric matrix with three planted blocks, its binarizations at the column median and at the column 0.8-quantile, and the effect of the quantile on the blocks found by Bimax: the coverage of the blocks, their agreement with the planted blocks (recovery) and the density of the binary matrix.}
+
+The numbers tell a clear story. At the median and at the 0.6-quantile the background is so dense that random rectangles of five rows and four columns abound, and the cap of 300 blocks is reached; the planted blocks are among them but drowned. At the 0.7-quantile the number of blocks falls to 171 and the recovery peaks at 0.70. At the 0.8-quantile only eight blocks remain and the recovery drops to 0.37, because the threshold now cuts into the blocks themselves: a block occupies 10--25\% of a column, so the top fifth of a column cannot contain all of its rows. At the 0.9-quantile nothing of five by four survives. The useful window is narrow, and where it lies depends on the size of the blocks, which is unknown.
+
+\begin{hintbox}{Choosing a threshold}
+Start from the meaning of the data: a quantile that matches the expected share of ones in a block column, or a value with a physical meaning (a log ratio of 1, an alarm being active). Then check with \code{threshold\_sensitivity} that the result does not change abruptly around the chosen value. If it does, use the threshold stack of the next section.
+\end{hintbox}
+
+\section{Blocks that do not depend on the threshold}\label{sec:bits:stack}
+
+Instead of choosing one threshold, \code{ThresholdStack} binarizes the data at several and stacks the binary matrices along a new last dimension. The result is a binary $n\times m\times L$ array whose third dimension is the threshold level. A three-way block of this array selects rows, columns and threshold levels such that all its cells are one: the rows are above the threshold on the columns \emph{at every selected level}. A block that spans several levels does not depend on the exact threshold; a block that exists at a single level is an artefact of that level. The idea turns the choice of a parameter into a dimension of the data, and it lets the exact $N$-way enumeration of \cref{ch:nsets} do the robustness analysis.
+
+\begin{algobox}{Threshold-robust blocks}{bits:stack}
+\begin{algorithm}[H]
+\KwIn{numeric matrix $\mX$, quantiles $q_1<\dots<q_L$, minimum sizes $(r,c,\ell)$, merge threshold $\tau$}
+\KwOut{blocks of $\mX$ present at no fewer than $\ell$ threshold levels}
+\For{$k\leftarrow 1$ \KwTo $L$}{$\mB_{::k}\leftarrow[\,x_{ij}\ge Q_{q_k}(\mX_{:j})\,]$\tcp*{column-wise quantile}}
+$\Bs\leftarrow$ all closed 3-sets of $\mB$ with at least $r$ rows, $c$ columns and $\ell$ levels\;
+project every block of $\Bs$ to its rows and columns; remove the projections contained in others\;
+merge projections whose Jaccard similarity is at least $\tau$\;
+\Return the merged blocks\;
+\end{algorithm}
+\end{algobox}
+
+Because the levels are nested --- a cell that is one at a high threshold is one at every lower one --- a block present at levels $k_1<k_2$ is present at all levels between them, and the enumeration of closed 3-sets with at least $\ell$ levels returns exactly the blocks that are one at $\ell$ consecutive levels or more.
+
+\pysnippet{examples/02_binarization/plot_02_robust_blocks.py}{stack}
+
+The example uses noisier blocks than before (noise standard deviation 0.4 around the mean 2.5, $60\times 30$ matrix) and the quantiles 0.6, 0.7, 0.8 and 0.9 (\cref{fig:02_binarization/plot_02_robust_blocks_1}). Forty closed 3-sets of at least five rows, four columns and three levels are found. Their projections recover the planted blocks only with 0.44, because they are fragments: a block cell that falls below the threshold at one level breaks the all-ones condition, and each fragment avoids a different set of such cells. Merging fragments that overlap restores the blocks:
+
+\pysnippet{examples/02_binarization/plot_02_robust_blocks.py}{merge}
+
+Five merged blocks remain, with recovery 0.82 and relevance 0.72 (\cref{fig:02_binarization/plot_02_robust_blocks_2}). Two of the five are pieces of planted blocks that the merge kept separate; the relevance measures exactly this. The selection and merging of blocks is a topic in its own right, taken up in \cref{ch:factors}.
+
+\exf{02_binarization/plot_02_robust_blocks_1}[The threshold stack]{The four levels of the threshold stack: the same matrix binarized at the column 0.6-, 0.7-, 0.8- and 0.9-quantiles.}
+
+\exf[0.55\textwidth]{02_binarization/plot_02_robust_blocks_2}[Robust blocks]{The merged blocks that are present at three or more threshold levels, on the numeric data.}
+
+\section{Graded instead of binary}\label{sec:bits:graded}
+
+A threshold makes a sharp decision where the data are uncertain: a value just below it counts as zero, a value just above as one. Two alternatives keep the uncertainty. The threshold stack keeps it as a dimension, as above. Fuzzy methods keep it as a membership: the fuzzy MDMBC of \cref{ch:fuzzy} works on intensities in $[0,1]$ and gives every row and column of a block a graded membership, and the fuzzy co-clustering methods of the same chapter work on counts directly. For count data, the latent block model with a Poisson distribution (\cref{ch:model}) avoids binarization altogether.
+
+\begin{summarybox}{Binarization}
+\begin{itemize}
+\item Thresholds can be global, per column or per row; per-column quantiles put variables on different scales on an equal footing.
+\item Three-state coding separates up and down; discretization into levels feeds the conserved-state methods.
+\item Binary blocks depend strongly on the threshold: too low drowns them in background, too high fragments them. \code{threshold\_sensitivity} shows the window.
+\item \code{ThresholdStack} turns the threshold into a dimension; closed 3-sets spanning several levels give blocks that do not depend on the threshold, after merging their fragments.
+\end{itemize}
+\end{summarybox}
+
+\begin{exercises}
+\item Repeat the sensitivity analysis with blocks of 20--30 rows. How does the best quantile move, and why?
+\item Binarize the example matrix row-wise instead of column-wise. Which blocks survive?
+\item Show that the levels of a threshold stack are nested, and explain why a closed 3-set of the stack has a contiguous set of levels.
+\item Use the two halves of a \code{TriState} coding as two slices of a binary array. What does a block that spans both slices mean?
+\end{exercises}
