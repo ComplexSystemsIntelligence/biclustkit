@@ -41,7 +41,10 @@ class LatentBlockModel(BaseBlockEstimator):
     n_row_clusters, n_col_clusters : int or sequence of int
         Numbers of clusters; sequences are searched and the pair with the
         highest ICL is kept.
-    family : {'bernoulli', 'poisson', 'gaussian'}
+    family : {'auto', 'bernoulli', 'poisson', 'gaussian'}
+        ``'auto'`` (default) chooses Bernoulli for 0/1 data, Poisson for
+        non-negative integers and Gaussian otherwise; the choice is stored in
+        ``family_``.
     n_init : int
         Random initialisations per (K, L) pair.
     max_iter, tol : int, float
@@ -56,7 +59,7 @@ class LatentBlockModel(BaseBlockEstimator):
     blocks_ : one block per (row cluster, column cluster), sorted by parameter.
     """
 
-    def __init__(self, n_row_clusters=3, n_col_clusters=3, family="bernoulli", n_init=10,
+    def __init__(self, n_row_clusters=3, n_col_clusters=3, family="auto", n_init=10,
                  max_iter=200, tol=1e-6, random_state=None):
         self.n_row_clusters = n_row_clusters
         self.n_col_clusters = n_col_clusters
@@ -69,7 +72,7 @@ class LatentBlockModel(BaseBlockEstimator):
     # log-densities as matrices: logp(x | theta_kl) summed through the posteriors
     def _loglik_terms(self, X, theta, sigma2):
         """Return functions of the sufficient statistics for the E-step."""
-        f = self.family
+        f = self.family_
         if f == "bernoulli":
             a = np.clip(theta, _EPS, 1 - _EPS)
             return np.log(a), np.log(1 - a)
@@ -81,7 +84,7 @@ class LatentBlockModel(BaseBlockEstimator):
         raise ValueError(f"unknown family {f!r}")
 
     def _row_logpost(self, X, nu, theta, sigma2, logpi):
-        f = self.family
+        f = self.family_
         if f == "bernoulli":
             la, l1a = self._loglik_terms(X, theta, sigma2)
             return logpi + X @ nu @ la.T + (1 - X) @ nu @ l1a.T
@@ -97,11 +100,11 @@ class LatentBlockModel(BaseBlockEstimator):
         S = tau.T @ X @ nu
         theta = S / np.outer(nk, nl)
         sigma2 = 1.0
-        if self.family == "gaussian":
+        if self.family_ == "gaussian":
             fitted = tau @ theta @ nu.T
             sigma2 = max(float(np.mean(X ** 2) - 2 * np.mean(X * fitted)
                                + np.mean(tau @ (theta ** 2) @ nu.T)), 1e-8)
-        if self.family == "bernoulli":
+        if self.family_ == "bernoulli":
             theta = np.clip(theta, _EPS, 1 - _EPS)
         return np.log(nk / nk.sum()), np.log(nl / nl.sum()), theta, sigma2
 
@@ -109,10 +112,10 @@ class LatentBlockModel(BaseBlockEstimator):
         K, L = theta.shape
         R, C = _onehot(zr, K), _onehot(zc, L)
         T = R @ theta @ C.T
-        if self.family == "bernoulli":
+        if self.family_ == "bernoulli":
             T = np.clip(T, _EPS, 1 - _EPS)
             ll = np.sum(X * np.log(T) + (1 - X) * np.log(1 - T))
-        elif self.family == "poisson":
+        elif self.family_ == "poisson":
             T = np.clip(T, _EPS, None)
             ll = np.sum(X * np.log(T) - T - gammaln(X + 1))
         else:
@@ -145,15 +148,26 @@ class LatentBlockModel(BaseBlockEstimator):
                 best = (crit, tau, nu, theta, sigma2)
         crit, tau, nu, theta, sigma2 = best
         zr, zc = tau.argmax(1), nu.argmax(1)
-        n_par = K * L * (1 if self.family != "gaussian" else 1) + (1 if self.family == "gaussian" else 0)
+        n_par = K * L * (1 if self.family_ != "gaussian" else 1) + (1 if self.family_ == "gaussian" else 0)
         icl = (self._complete_loglik(X, zr, zc, theta, sigma2) - (K - 1) / 2 * np.log(n)
                - (L - 1) / 2 * np.log(m) - n_par / 2 * np.log(n * m))
         return icl, tau, nu, theta, sigma2
 
     def fit(self, X, y=None):
         X = self._validate(X)
-        if self.family in ("bernoulli",) and not np.isin(X, [0, 1]).all():
+        fam = self.family
+        if fam == "auto":
+            if np.isin(X, [0, 1]).all():
+                fam = "bernoulli"
+            elif (X >= 0).all() and np.allclose(X, np.round(X)):
+                fam = "poisson"
+            else:
+                fam = "gaussian"
+        self.family_ = fam
+        if fam == "bernoulli" and not np.isin(X, [0, 1]).all():
             raise ValueError("family='bernoulli' needs 0/1 data")
+        if fam == "poisson" and (X < 0).any():
+            raise ValueError("family='poisson' needs non-negative counts")
         rng = check_random_state(self.random_state)
         Ks = np.atleast_1d(self.n_row_clusters)
         Ls = np.atleast_1d(self.n_col_clusters)
@@ -231,7 +245,7 @@ class SparseBiclustering(BaseBlockEstimator):
         rng = check_random_state(self.random_state)
         from sklearn.cluster import KMeans
 
-        K, R = self.n_row_clusters, self.n_col_clusters
+        K, R = self._cap(self.n_row_clusters, X.shape[0]), self._cap(self.n_col_clusters, X.shape[1])
         best = None
         for it in range(self.n_init):
             seed = int(rng.integers(1 << 30))

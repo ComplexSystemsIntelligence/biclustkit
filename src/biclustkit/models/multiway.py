@@ -338,13 +338,14 @@ class TensorBlockModel(BaseBlockEstimator):
     ``X = C x_1 M_1 x_2 M_2 ... + noise`` with membership matrices ``M_d``
     (after Wang and Zeng, 2019).  Estimated by alternating assignment: each
     mode is reassigned given the others, block means are recomputed and
-    soft-thresholded by ``lam`` (sparse core).  ``n_clusters`` per mode may be
+    soft-thresholded by ``lam`` (sparse core).  ``n_clusters`` may be one
+    number for every mode, or per mode a number or
     a list of candidates; the combination with the lowest BIC is kept.
     """
 
     _ndim = None
 
-    def __init__(self, n_clusters=(3, 3, 3), lam=0.0, n_init=5, max_iter=50, center=True,
+    def __init__(self, n_clusters=3, lam=0.0, n_init=5, max_iter=50, center=True,
                  random_state=None):
         self.n_clusters = n_clusters
         self.lam = lam
@@ -414,8 +415,11 @@ class TensorBlockModel(BaseBlockEstimator):
         if self.center:
             X = X - X.mean()
         rng = check_random_state(self.random_state)
-        opts = [np.atleast_1d(k) for k in self.n_clusters]
-        if len(opts) != X.ndim:
+        nc = self.n_clusters
+        if np.isscalar(nc):
+            nc = [nc] * X.ndim
+        opts = [np.minimum(np.atleast_1d(k), n) for k, n in zip(nc, X.shape)]
+        if len(nc) != X.ndim:
             raise ValueError("n_clusters needs one entry per dimension")
         best = None
         table = []

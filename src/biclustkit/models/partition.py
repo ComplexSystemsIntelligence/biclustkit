@@ -11,11 +11,18 @@ import numpy as np
 from ..core.base import BaseBlockEstimator, check_random_state
 from ..core.block import Block, BlockSet
 
-__all__ = ["SpectralCoclustering", "SpectralBiclustering", "CoclustMod", "CoclustInfo"]
+__all__ = ["SpectralCoclustering", "SpectralBiclustering", "CoclustMod", "CoclustInfo",
+           "SeriationCoclustering"]
 
 
 class SpectralCoclustering(BaseBlockEstimator):
-    """Dhillon (2001) spectral co-clustering (diagonal structure), via scikit-learn."""
+    """Dhillon (2001) spectral co-clustering (diagonal structure), via scikit-learn.
+
+    Needs non-negative data; rows and columns without weight are assigned to
+    the group of their nearest neighbour after the fit.
+    """
+
+    _positive_only = True
 
     def __init__(self, n_clusters=3, svd_method="randomized", random_state=None):
         self.n_clusters = n_clusters
@@ -26,8 +33,16 @@ class SpectralCoclustering(BaseBlockEstimator):
         from sklearn.cluster import SpectralCoclustering as _SC
 
         X = self._validate(X)
-        m = _SC(n_clusters=self.n_clusters, svd_method=self.svd_method,
-                random_state=self.random_state).fit(X)
+        k = self._cap(self.n_clusters, min(X.shape))
+        # empty rows or columns have no degree; a tiny uniform weight keeps them
+        if (X.sum(0) == 0).any() or (X.sum(1) == 0).any():
+            X = X + 1e-9 * max(X.max(), 1.0)
+        if k == 1:
+            self.row_labels_ = np.zeros(X.shape[0], int)
+            self.column_labels_ = np.zeros(X.shape[1], int)
+            full = Block((np.ones(X.shape[0], bool), np.ones(X.shape[1], bool)), score=float(X.mean()))
+            return self._set_blocks(BlockSet([full], X.shape))
+        m = _SC(n_clusters=k, svd_method=self.svd_method, random_state=self.random_state).fit(X)
         self.row_labels_, self.column_labels_ = m.row_labels_, m.column_labels_
         blocks = [Block((r, c), score=float(X[np.ix_(r, c)].mean()))
                   for r, c in zip(m.rows_, m.columns_) if r.any() and c.any()]
@@ -46,7 +61,13 @@ class SpectralBiclustering(BaseBlockEstimator):
         from sklearn.cluster import SpectralBiclustering as _SB
 
         X = self._validate(X)
-        m = _SB(n_clusters=self.n_clusters, method=self.method, random_state=self.random_state).fit(X)
+        nc = self.n_clusters
+        nc = (nc, nc) if np.isscalar(nc) else tuple(nc)
+        nc = (self._cap(nc[0], X.shape[0]), self._cap(nc[1], X.shape[1]))
+        # scikit-learn shifts the data to be non-negative for "log" and "bistochastic"
+        if self.method != "log" and ((np.abs(X).sum(0) == 0).any() or (np.abs(X).sum(1) == 0).any()):
+            X = X + 1e-9 * max(np.abs(X).max(), 1.0)     # empty rows or columns cannot be scaled
+        m = _SB(n_clusters=nc, method=self.method, random_state=self.random_state).fit(X)
         self.row_labels_, self.column_labels_ = m.row_labels_, m.column_labels_
         blocks = [Block((r, c), score=float(X[np.ix_(r, c)].mean()))
                   for r, c in zip(m.rows_, m.columns_) if r.any() and c.any()]
@@ -75,6 +96,8 @@ class CoclustMod(BaseBlockEstimator):
     modularity_ : float
     """
 
+    _positive_only = True
+
     def __init__(self, n_clusters=3, n_init=10, max_iter=100, random_state=None):
         self.n_clusters = n_clusters
         self.n_init = n_init
@@ -83,11 +106,10 @@ class CoclustMod(BaseBlockEstimator):
 
     def fit(self, X, y=None):
         X = self._validate(X)
-        if (X < 0).any():
-            raise ValueError("CoclustMod needs non-negative data")
         rng = check_random_state(self.random_state)
         g = self.n_clusters
-        N = X.sum()
+        g = self._cap(g, min(X.shape))
+        N = X.sum() if X.sum() > 0 else 1.0
         B = X - np.outer(X.sum(1), X.sum(0)) / N
         best = (-np.inf, None, None)
         for _ in range(self.n_init):
@@ -126,6 +148,8 @@ class CoclustInfo(BaseBlockEstimator):
     information_loss_ : float
     """
 
+    _positive_only = True
+
     def __init__(self, n_row_clusters=3, n_col_clusters=3, n_init=10, max_iter=50, random_state=None):
         self.n_row_clusters = n_row_clusters
         self.n_col_clusters = n_col_clusters
@@ -160,11 +184,9 @@ class CoclustInfo(BaseBlockEstimator):
 
     def fit(self, X, y=None):
         X = self._validate(X)
-        if (X < 0).any():
-            raise ValueError("CoclustInfo needs non-negative data")
         rng = check_random_state(self.random_state)
-        P = X / X.sum()
-        g, m = self.n_row_clusters, self.n_col_clusters
+        P = X / X.sum() if X.sum() > 0 else np.full(X.shape, 1.0 / X.size)
+        g, m = self._cap(self.n_row_clusters, X.shape[0]), self._cap(self.n_col_clusters, X.shape[1])
         best = (np.inf, None, None)
         for _ in range(self.n_init):
             r, c = rng.integers(0, g, X.shape[0]), rng.integers(0, m, X.shape[1])
@@ -187,3 +209,78 @@ class CoclustInfo(BaseBlockEstimator):
                 if rm.any() and cm.any():
                     blocks.append(Block((rm, cm), score=float(X[np.ix_(rm, cm)].mean())))
         return self._set_blocks(BlockSet(blocks, X.shape).sorted("score"))
+
+
+class SeriationCoclustering(BaseBlockEstimator):
+    """Co-clustering by ordering and cutting (cocross).
+
+    The rows and columns are first ordered by a cocross seriation (by default
+    ``"sifting"``: barycentric crossing minimisation refined by moving every
+    element to its best slot), so that related rows and columns
+    become neighbours; the row order is then cut into contiguous cells by
+    dynamic programming, and every column joins the cell of its strongest
+    links (``cocross.cells.segment``).  The result is a block-diagonal
+    co-clustering whose blocks are contiguous in the found orders: the
+    reordering that a reader of the matrix sees and the groups coincide.
+    This is Hartigan's and the bond energy algorithm's idea of clustering a
+    matrix through its order, with cocross doing the ordering.
+
+    Parameters
+    ----------
+    n_clusters : int or "auto"
+        Number of cells; ``"auto"`` lets the objective choose it.
+    method : str
+        cocross seriation method (``"barycenter"``, ``"spectral"``, ``"bea"``,
+        ``"roc"``, ``"olo"``, ...; see ``cocross.seriate.METHODS``).
+    objective : {"efficacy", "density", "modularity", "msr"}
+        Criterion of the cutting (cocross); grouping efficacy by default.
+    max_clusters : int
+        Largest number of cells tried with ``n_clusters="auto"``.
+
+    Attributes
+    ----------
+    row_order_, column_order_ : ndarray
+    row_labels_, column_labels_ : ndarray (-1: element without links)
+    efficacy_ : float
+        Grouping efficacy of the cells.
+    cells_ : cocross ``Cells`` object
+    """
+
+    _positive_only = True
+
+    def __init__(self, n_clusters="auto", method="sifting", objective="efficacy",
+                 max_clusters=20, random_state=None):
+        self.n_clusters = n_clusters
+        self.method = method
+        self.objective = objective
+        self.max_clusters = max_clusters
+        self.random_state = random_state
+
+    def fit(self, X, y=None):
+        from ..ordering import _need, seriate
+
+        X = self._validate(X)
+        _need()
+        from cocross.cells import segment
+
+        ro, co = seriate(X, self.method, random_state=self.random_state)
+        Xo = X[np.ix_(ro, co)]
+        k = self.n_clusters if self.n_clusters == "auto" else self._cap(self.n_clusters, X.shape[0])
+        if Xo.sum() == 0:
+            rl, cl = np.zeros(X.shape[0], int), np.zeros(X.shape[1], int)
+            self.cells_, self.efficacy_ = None, 0.0
+        else:
+            cells = segment(Xo, objective=self.objective, n_cells=k,
+                            max_cells=min(self.max_clusters, X.shape[0]))
+            rows_lab, cols_lab = cells.labels["rows"], cells.labels["cols"]
+            rl, cl = np.empty(X.shape[0], int), np.empty(X.shape[1], int)
+            rl[ro], cl[co] = rows_lab, cols_lab
+            self.cells_, self.efficacy_ = cells, float(cells.efficacy)
+        self.row_order_, self.column_order_ = np.asarray(ro), np.asarray(co)
+        self.row_labels_, self.column_labels_ = rl, cl
+        blocks = []
+        for g in np.unique(rl[rl >= 0]):
+            r, c = rl == g, cl == g
+            if r.any() and c.any():
+                blocks.append(Block((r, c), score=float(X[np.ix_(r, c)].mean()), info={"cell": int(g)}))
+        return self._set_blocks(BlockSet(blocks, X.shape))

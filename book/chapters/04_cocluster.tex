@@ -1,0 +1,219 @@
+\chapter{Co-clustering: partitions of rows and columns}\label{ch:cocluster}
+\begin{roadmap}
+Co-clustering cuts the rows and the columns into groups at the same time, so that the blocks tile the matrix. This chapter presents the four families of methods that do it: graph partitioning by spectral embedding and by modularity, compression of a joint distribution, ordering and cutting with the \code{cocross} toolbox, and a probabilistic model, the latent block model, whose fit by variational EM also chooses the numbers of groups. It closes with sparse biclustering, which keeps only the informative blocks of a checkerboard and so builds a bridge to biclustering, and with the question of when a partition is the right model.
+\end{roadmap}
+
+\taskcard{A matrix of co-occurrences, counts, intensities or measurements: documents and words, samples and genes, users and items}
+{How do the rows and the columns fall into groups that go together, and how many groups are there?}
+{A matrix $\mX$; the numbers of groups, or candidate numbers}
+{Row labels $z_i$, column labels $w_j$, block parameters, the chosen numbers of groups}
+{\code{SpectralCoclustering}, \code{SpectralBiclustering}, \code{CoclustMod}, \code{CoclustInfo}, \code{SeriationCoclustering}, \code{LatentBlockModel}, \code{BipartiteSBM}, \code{SparseBiclustering}}
+
+\section{Co-clustering as a partition}\label{sec:spectral:partition}
+
+A \emph{co-clustering} assigns every row $i$ a label $z_i\in\{1,\dots,K\}$ and every column $j$ a label $w_j\in\{1,\dots,L\}$. The blocks are the sets $\{(i,j): z_i=k,\ w_j=l\}$. Two shapes are common (\cref{fig:taxonomy:structures}). In the \emph{block diagonal} shape $K=L$ and only the $K$ blocks $k=l$ carry the signal: a group of documents goes with a group of words, a group of users with a group of items. In the \emph{checkerboard} shape every pair $(k,l)$ is a block with its own level: tumour types differ from each other on every group of genes, each pair with its own mean.
+
+Co-clustering is older than biclustering. Hartigan's direct clustering already produced a hierarchy of blocks \cite{hartigan:1972}, and Govaert and Nadif developed it into a family of methods with a probabilistic foundation \cite{govaert:2003,govaert:2013}. The methods differ in how they read the matrix.
+
+
+\Cref{fig:cocluster:families} summarises the four families by the object they see in the matrix and the criterion they optimise. The graph view reads a non-negative matrix as a weighted bipartite graph and cuts it so that heavy edges stay inside the groups; the information view reads it as a joint distribution of a row variable and a column variable and compresses it with minimal loss; the order view looks for an order of the rows and the columns in which the groups become contiguous diagonal cells; and the model view assumes that the groups are hidden variables that generated the cells.
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[node distance=4mm and 5mm, every node/.style={font=\small}]
+\node[data, minimum width=2.6cm] (X) {matrix $\mX$};
+\node[process, right=12mm of X, yshift=16mm, text width=3.4cm] (g) {\textbf{graph}: bipartite graph of rows and columns};
+\node[process, right=12mm of X, yshift=5.5mm, text width=3.4cm] (i) {\textbf{information}: joint distribution $p(x,y)$};
+\node[process, right=12mm of X, yshift=-5.5mm, text width=3.4cm] (o) {\textbf{order}: rows and columns in sequence};
+\node[process, right=12mm of X, yshift=-16mm, text width=3.4cm] (m) {\textbf{model}: hidden row and column groups};
+\node[decision, right=6mm of g, text width=4.3cm] (g2) {normalised cut (spectral embedding) or modularity};
+\node[decision, right=6mm of i, text width=4.3cm] (i2) {loss of mutual information};
+\node[decision, right=6mm of o, text width=4.3cm] (o2) {crossings of the two-layer drawing, then grouping efficacy of the cuts};
+\node[decision, right=6mm of m, text width=4.3cm] (m2) {likelihood of the latent block model, ICL};
+\node[data, right=6mm of i2, yshift=-5.5mm, text width=2.4cm, align=center] (Z) {row labels $z$\\ column labels $w$};
+\foreach \n in {g,i,o,m}{\draw[arrow] (X.east) -- (\n.west);}
+\foreach \a/\b in {g/g2,i/i2,o/o2,m/m2}{\draw[arrow] (\a) -- (\b);}
+\foreach \n in {g2,i2,o2,m2}{\draw[arrow] (\n.east) -- (Z.west);}
+\end{tikzpicture}
+\end{adjustbox}
+\caption[Four families of co-clustering methods]{Four families of co-clustering methods: what each sees in the matrix (left), what it optimises (middle), and the common result, a label for every row and every column.}\label{fig:cocluster:families}
+\end{figure}
+
+\section{Graphs and information}\label{sec:cocluster:graph}
+
+The first two families need nothing but the matrix: they read it as a bipartite graph or as a joint distribution, and partition it by linear algebra or by alternating reassignment.
+
+\subsection{Spectral co-clustering of a bipartite graph}\label{sec:spectral:dhillon}
+
+Dhillon read a non-negative matrix as the weighted adjacency of a bipartite graph between rows and columns \cite{dhillon:2001}. A block diagonal co-clustering is then a partition of the graph into $K$ parts with heavy edges inside the parts and light edges between them, and the normalised cut is the classic measure of such a partition. Minimising it exactly is hard, but its spectral relaxation is easy. With the diagonal matrices of the row sums $\mathbf D_1$ and the column sums $\mathbf D_2$, the scaled matrix
+\begin{equation}
+\mX_n=\mathbf D_1^{-1/2}\,\mX\,\mathbf D_2^{-1/2}
+\end{equation}
+has the trivial singular vectors $\mathbf D_1^{1/2}\mathbf 1$ and $\mathbf D_2^{1/2}\mathbf 1$ with singular value one. The next $\ell=\lceil\log_2 K\rceil$ left and right singular vectors, scaled back by $\mathbf D_1^{-1/2}$ and $\mathbf D_2^{-1/2}$, embed the rows and the columns in the same $\ell$-dimensional space, where k-means finds the $K$ groups of rows and columns together.
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[node distance=5mm, every node/.style={font=\small}]
+\node[data, text width=2.1cm, align=center] (a) {$\mX$, $n\times m$, non-negative};
+\node[process, right=of a, text width=2.4cm] (b) {scale by degrees $\mathbf D_1^{-1/2}\mX\mathbf D_2^{-1/2}$};
+\node[process, right=of b, text width=2.3cm] (c) {SVD: singular vectors $2,\dots,\ell+1$};
+\node[process, right=of c, text width=2.4cm] (d) {stack rows and columns in one $\ell$-dimensional space};
+\node[process, right=of d, text width=1.8cm] (e) {k-means with $K$ groups};
+\node[data, right=of e, text width=1.7cm, align=center] (f) {co-clusters $(z,w)$};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,e/f}{\draw[arrow] (\x) -- (\y);}
+\end{tikzpicture}
+\end{adjustbox}
+\caption[Spectral co-clustering step by step]{Spectral co-clustering step by step: rows and columns are embedded in one space, where a single k-means finds the co-clusters.}\label{fig:cocluster:spectralflow}
+\end{figure}
+
+\begin{algobox}{Spectral co-clustering (Dhillon 2001)}{spectral:dhillon}
+\begin{algorithm}[H]
+\KwIn{non-negative $\mX$ ($n\times m$), number of co-clusters $K$}
+\KwOut{row labels $z$, column labels $w$}
+$\mathbf D_1\leftarrow\operatorname{diag}(\mX\mathbf 1)$, $\mathbf D_2\leftarrow\operatorname{diag}(\mX\T\mathbf 1)$\;
+$\mX_n\leftarrow\mathbf D_1^{-1/2}\mX\mathbf D_2^{-1/2}$\;
+$\mathbf u_2,\dots,\mathbf u_{\ell+1}$, $\mathbf v_2,\dots,\mathbf v_{\ell+1}\leftarrow$ singular vectors of $\mX_n$ after the first, $\ell=\lceil\log_2K\rceil$\;
+$\mZ\leftarrow\begin{bmatrix}\mathbf D_1^{-1/2}\mathbf U\\ \mathbf D_2^{-1/2}\mathbf V\end{bmatrix}$\tcp*{rows and columns in one space}
+run k-means with $K$ clusters on the rows of $\mZ$; the first $n$ labels are $z$, the rest $w$\;
+\end{algorithm}
+\end{algobox}
+
+\subsection{Spectral biclustering of a checkerboard}\label{sec:spectral:kluger}
+
+Kluger, Basri, Chang and Gerstein designed spectral biclustering for gene expression with a checkerboard structure \cite{kluger:2003}. If the matrix is a checkerboard, then after a suitable normalisation its singular vectors are piecewise constant on the groups: the row vector takes one value per row group, the column vector one value per column group. The method normalises the matrix --- by independent row and column scaling, by bistochastisation (alternate scaling until all row sums and all column sums are equal), or by taking logarithms and removing the row, column and overall means --- computes a few singular vector pairs, keeps those that are best approximated by piecewise constant vectors, and clusters the rows and the columns on them. The \code{method} argument chooses the normalisation; \code{"log"} is the natural choice for positive data with multiplicative effects.
+
+\subsection{Modularity of a bipartite graph}\label{sec:spectral:modularity}
+
+Modularity measures how much heavier the edges inside the groups of a graph are than expected by chance. For a bipartite graph with weights $x_{ij}$, row sums $x_{i\cdot}$, column sums $x_{\cdot j}$ and total weight $N$, Barber defined the modularity of a pairing of row and column groups \cite{barber:2007}; for a block diagonal co-clustering it reads
+\begin{equation}\label{eq:spectral:modularity}
+Q(z,w)=\frac1N\sum_{i,j}\Bigl(x_{ij}-\frac{x_{i\cdot}x_{\cdot j}}{N}\Bigr)[z_i=w_j],
+\end{equation}
+where the bracket is one when row $i$ and column $j$ are in groups with the same index. The term in parentheses compares each weight with its expected value under independence of rows and columns. Ailem, Role and Nadif maximised $Q$ directly by alternating updates \cite{ailem:2016}: with the column labels fixed, $Q$ is a sum over rows, and each row goes to the group $k$ that maximises $\sum_j b_{ij}[w_j=k]$ with $b_{ij}$ the term in parentheses; then the columns are updated with the rows fixed. Each step cannot decrease $Q$, so the iteration converges, and several random starts guard against poor local optima. Unlike the spectral method, modularity needs no embedding and no k-means, and its value is a criterion for comparing solutions. \code{CoclustMod} is a native implementation of the method of the CoClust package \cite{role:2019}.
+
+\subsection{Information-theoretic co-clustering}\label{sec:spectral:info}
+
+Dhillon, Mallela and Modha viewed a non-negative matrix, normalised to sum to one, as the joint distribution $p(x,y)$ of a row variable and a column variable \cite{dhillon:2003}. A co-clustering into row groups $\hat x$ and column groups $\hat y$ compresses this distribution, and the best co-clustering is the one that loses the least mutual information, $I(X;Y)-I(\hat X;\hat Y)$. They showed that the loss equals the Kullback--Leibler divergence of the approximation
+\begin{equation}
+q(x,y)=p(\hat x,\hat y)\,p(x\mid\hat x)\,p(y\mid\hat y)
+\end{equation}
+from $p$, and that it decreases monotonically when the rows are reassigned, each to the row group $\hat x$ whose column profile $q(y\mid\hat x)$ is closest to the row's own profile $p(y\mid x)$ in Kullback--Leibler divergence, and then the columns in the same way. The method produces a checkerboard: every pair of a row group and a column group has its own density $p(\hat x,\hat y)$. \code{CoclustInfo} implements it natively and reports the final loss in \code{information\_loss\_}.
+
+\subsection{Four methods on two structures}\label{sec:spectral:example}
+
+The example generates two matrices. The first has a block diagonal structure: 150 rows and 80 columns in four groups each, with Poisson counts of mean 3 inside the diagonal blocks and 0.3 elsewhere. The second is a checkerboard of three by three groups with normally distributed levels and unit noise.
+
+\pysnippet{examples/03_partitional/plot_01_spectral.py}{data}
+
+\pysnippet{examples/03_partitional/plot_01_spectral.py}{fit}
+
+On the block diagonal data, modularity and information-theoretic co-clustering find the planted groups exactly (adjusted Rand index 1.00 for rows and columns); spectral co-clustering is close (0.93 and 0.97). Spectral biclustering with the log normalisation recovers the checkerboard exactly. \Cref{fig:03_partitional/plot_01_spectral_1} shows the data before and after reordering by the labels.
+
+\exf{03_partitional/plot_01_spectral_1}[Spectral co-clustering and biclustering]{A block diagonal count matrix and a checkerboard, as recorded and reordered by spectral co-clustering and spectral biclustering.}
+
+\section{Ordering and cutting}\label{sec:cocluster:order}
+
+A matrix whose rows and columns are in a good order shows its co-clusters as contiguous cells along the diagonal, and a co-clustering can be read off by cutting the two orders at the right places. The idea is as old as the field: Hartigan's direct clustering and the bond energy algorithm of McCormick, Schweitzer and White grouped matrices through their orders \cite{hartigan:1972,liiv:2010}. The \code{cocross} toolbox of our group orders a table by minimising the crossings of its two-layer drawing --- rows on one line, columns on a parallel line, every non-zero cell a link --- with the barycentric heuristic of graph drawing, which moves every row to the mean position of its columns and every column to the mean position of its rows until the crossings stop falling, and offers 14 further seriation methods, from correspondence analysis to optimal leaf ordering. Its \code{cells.segment} cuts an order into contiguous cells by dynamic programming, maximising the \emph{grouping efficacy} of Kumar and Chandrasekharan, the share of ones inside the diagonal cells discounted by the empty entries there:
+\begin{equation}
+\text{efficacy}=\frac{\text{ones inside the cells}}{\text{ones}+\text{zeros inside the cells}} .
+\end{equation}
+\code{SeriationCoclustering} chains the two steps into an estimator: it orders the rows and columns with a cocross method, cuts the row order into cells, lets every column join the cell of its strongest links, and returns the cells as a block-diagonal co-clustering. The number of cells can be fixed or chosen by the efficacy.
+
+\pysnippet{examples/03_partitional/plot_03_seriation.py}{data}
+
+Before grouping a matrix it is worth asking whether it has any group structure at all. \code{ordering.structure\_test} runs the permutation test of cocross: the crossing ratio of the best order of the matrix is compared with the ratios of matrices whose entries are permuted. For a $120\times60$ binary matrix with four planted cells of density 0.6 in a background of density 0.08 the $p$-value is 0.01; for a random matrix of the same density it is 0.56.
+
+\pysnippet{examples/03_partitional/plot_03_seriation.py}{methods}
+
+The choice of the seriation method matters (\cref{fig:03_partitional/plot_03_seriation_1}). Plain barycentric ordering recovers the row groups with an adjusted Rand index of 0.73; refining it by \emph{sifting}, which moves every element to its best slot, raises it to 0.90, and optimal leaf ordering of average-linkage dendrograms reaches 0.96; rank order clustering, designed for cell formation in manufacturing, fails on this noisy matrix (0.16). With sifting, the default, the four cells have a grouping efficacy of 0.49, the same as spectral co-clustering and as close to modularity (0.50) as the noise allows.
+
+\pysnippet{examples/03_partitional/plot_03_seriation.py}{fit}
+
+\exf{03_partitional/plot_03_seriation_1}[Co-clustering by ordering and cutting]{Left: a binary matrix with four planted cells. Middle: its cocross order. Right: the order cut into four cells.}
+
+The order is a by-product worth keeping: it is the picture a reader needs, and the cells are contiguous in it by construction. The method assumes a block diagonal structure; a checkerboard with blocks of different levels is better served by the spectral and model-based methods.
+
+\section{A probabilistic model: the latent block model}\label{sec:model:part}
+
+\subsection{The model}\label{sec:model:lbm}
+
+The latent block model of Govaert and Nadif treats the row labels $z_i$ and the column labels $w_j$ of a co-clustering as independent hidden variables, with probabilities $\pi_k$ of a row being in group $k$ and $\rho_l$ of a column being in group $l$ \cite{govaert:2003,govaert:2008,govaert:2013}. Given the labels, the cells are independent and the cell $(i,j)$ follows a distribution $f(\cdot;\theta_{z_iw_j})$ that depends only on the block:
+\begin{equation}\label{eq:model:lbm}
+p(\mX)=\sum_{z,w}\prod_i\pi_{z_i}\prod_j\rho_{w_j}\prod_{i,j}f(x_{ij};\theta_{z_iw_j}).
+\end{equation}
+For binary data $f$ is Bernoulli with probability $\theta_{kl}$, for counts Poisson with rate $\theta_{kl}$, for continuous data normal with mean $\theta_{kl}$ and a common variance $\sigma^2$. The model is a mixture over both dimensions at once, and it is the generative model behind the checkerboard of \cref{sec:spectral:kluger}: every block has its own level, and the levels are parameters to be estimated.
+
+\subsection{Variational EM}\label{sec:model:vem}
+
+The sum in \eqref{eq:model:lbm} runs over $K^nL^m$ label configurations, and unlike an ordinary mixture the posterior of the row labels depends on the column labels and vice versa, so the E-step of EM cannot be computed. The variational approach replaces the posterior by a product of independent distributions, $q(z,w)=\prod_i\tau_{iz_i}\prod_j\nu_{jw_j}$, and maximises a lower bound of the log-likelihood alternately over the row posteriors $\tau$, the column posteriors $\nu$ and the parameters \cite{govaert:2008}. With the column posteriors fixed, the row posteriors have a closed form,
+\begin{equation}
+\log\tau_{ik}=\log\pi_k+\sum_{j,l}\nu_{jl}\log f(x_{ij};\theta_{kl})+\text{const},
+\end{equation}
+and symmetrically for the columns; the parameters are weighted means, for example $\theta_{kl}=\sum_{ij}\tau_{ik}\nu_{jl}x_{ij}/(\sum_i\tau_{ik}\sum_j\nu_{jl})$ for all three families. The algorithm alternates the two half-steps with M-steps in between until the complete-data log-likelihood of the most probable labels stops increasing, from several random starts.
+
+\begin{algobox}{Variational EM for the latent block model}{model:vem}
+\begin{algorithm}[H]
+\KwIn{$\mX$, numbers of groups $K,L$, family $f$}
+\KwOut{posteriors $\tau,\nu$, parameters $\pi,\rho,\theta$}
+initialise $\tau,\nu$ from random labels; M-step\;
+\Repeat{the complete log-likelihood of $(\arg\max\tau,\arg\max\nu)$ is stable}{
+  $\tau_{ik}\propto\pi_k\exp\bigl(\sum_{jl}\nu_{jl}\log f(x_{ij};\theta_{kl})\bigr)$; M-step\;
+  $\nu_{jl}\propto\rho_l\exp\bigl(\sum_{ik}\tau_{ik}\log f(x_{ij};\theta_{kl})\bigr)$; M-step\;
+}
+\end{algorithm}
+\end{algobox}
+
+\subsection{Choosing the numbers of groups}\label{sec:model:icl}
+
+The likelihood grows with $K$ and $L$, so it cannot choose them. The integrated completed likelihood (ICL) of Biernacki, Celeux and Govaert penalises the complete-data likelihood of the most probable labels by the number of parameters \cite{biernacki:2000}; for the latent block model, Keribin et al.\ derived its asymptotic form \cite{keribin:2015}:
+\begin{equation}\label{eq:model:icl}
+\ICL(K,L)=\log p(\mX,\hat z,\hat w;\hat\theta)-\frac{K-1}{2}\log n-\frac{L-1}{2}\log m-\frac{KL}{2}\log(nm).
+\end{equation}
+The three penalties account for the row proportions, estimated from $n$ rows, the column proportions, estimated from $m$ columns, and the $KL$ block parameters, estimated from $nm$ cells. Because ICL uses the complete likelihood, it also rewards well-separated groups, which is what a co-clustering is meant to find. When \code{n\_row\_clusters} and \code{n\_col\_clusters} are ranges, \code{LatentBlockModel} fits every pair and keeps the one with the largest ICL; the table of all pairs is in \code{icl\_table\_}.
+
+\pysnippet{examples/03_partitional/plot_02_latent_block.py}{data}
+
+\pysnippet{examples/03_partitional/plot_02_latent_block.py}{fit}
+
+The example plants a Bernoulli checkerboard of three row groups and four column groups in a $200\times 120$ binary matrix and searches $K,L\in\{2,\dots,5\}$. ICL chooses $(3,4)$, the labels match the planted ones exactly, and the estimated probabilities match the planted ones up to the order of the groups and two decimals: the row group with the probabilities $(0.8,0.1,0.1,0.5)$ is found as $(0.78,0.11,0.1,0.51)$ after reordering the columns. \Cref{fig:03_partitional/plot_02_latent_block_1} shows the ICL of all pairs: the maximum is clear, and adding a group in either dimension costs more than it gains.
+
+\exf{03_partitional/plot_02_latent_block_1}[The latent block model]{Left: ICL of the latent block model for every pair of numbers of groups; the maximum is at three row and four column groups. Right: the binary data ordered by the fitted groups.}
+
+\subsection{A stochastic block model of a bipartite network}\label{sec:model:sbm}
+
+A binary matrix is also the biadjacency matrix of a bipartite network: rows and columns are nodes of two kinds, and a one is an edge. The stochastic block model of network science assigns every node to a group and lets the probability of an edge depend only on the groups of its two ends. For bipartite networks this is exactly the latent block model with Bernoulli blocks (or Poisson blocks for multi-edges) \cite{larremore:2014}. \code{BipartiteSBM} is the same estimator under the name the network community uses, so that the methods of the book can be found from both sides. Larremore et al.\ also showed that degree heterogeneity can dominate the groups found by such a model; when a few rows or columns have far more ones than the others, normalise them or treat them separately.
+
+\subsection{Sparse biclustering: only the informative blocks}\label{sec:model:sparse}
+
+The latent block model gives every block a parameter, also the blocks that are pure background. Tan and Witten proposed to fit the checkerboard of block means by least squares with a lasso penalty on the means \cite{tan:2014}:
+\begin{equation}
+\min_{z,w,\mu}\ \sum_{i,j}\bigl(x_{ij}-\mu_{z_iw_j}\bigr)^2+\lambda\sum_{k,l}|\mu_{kl}| .
+\end{equation}
+For fixed labels the solution is a soft-thresholded block mean, $\mu_{kl}=\operatorname{sign}(\bar x_{kl})\bigl(|\bar x_{kl}|-\lambda/(2n_{kl})\bigr)_+$, where $n_{kl}$ is the number of cells of the block; for fixed means the rows and the columns are reassigned to the closest group, as in k-means. Blocks whose mean is not clearly different from zero get the mean zero and are not reported, so the method returns only the informative blocks of the checkerboard. The data are centred first; \code{center="median"} centres on the median, which keeps the background of a matrix with a few strong blocks at zero. With $\lambda=0$ the method is a k-means co-clustering of the checkerboard.
+
+\section{When a partition is the right model}\label{sec:spectral:when}
+
+The model-based view brings three things that the graph and order methods lack: a criterion to choose the numbers of groups, a distribution for each kind of data (binary, counts, continuous) instead of a single distance, and posterior probabilities that express the uncertainty of every row and column. All co-clustering methods share the limits of the partition. Every row must belong to exactly one group, so a row that takes part in two patterns, or in none, is forced into one; local blocks in a large background are a poor fit (\cref{sec:local:three}). And the methods differ in what they assume: spectral co-clustering, modularity and ordering look for a block diagonal, spectral biclustering, the information-theoretic method and the latent block model for a checkerboard. Choosing the method means choosing the structure. The fuzzy co-clustering of \cref{ch:fuzzy} relaxes the first limit; the biclustering methods of the next chapters, and the factor and layer models of \cref{ch:factors}, relax the second.
+
+\begin{hintbox}{Practical notes}
+Spectral and modularity methods need non-negative data; shift or exponentiate other data first, or use spectral biclustering with the \code{"scale"} or \code{"bistochastic"} normalisation. Rows or columns of zeros have no place in a normalised graph: remove them. For large sparse matrices, the spectral methods accept sparse input through scikit-learn.
+\end{hintbox}
+
+\begin{summarybox}{Co-clustering}
+\begin{itemize}
+\item A co-clustering assigns every row and every column to one group; the blocks are the pairs of groups, arranged as a block diagonal or a checkerboard, and they tile the matrix.
+\item Spectral co-clustering embeds the rows and columns of a bipartite graph with the singular vectors of the degree-normalised matrix; spectral biclustering finds piecewise constant singular vectors of a normalised checkerboard.
+\item Modularity co-clustering maximises the excess weight inside the diagonal blocks over independence; information-theoretic co-clustering minimises the loss of mutual information.
+\item Ordering and cutting (\code{SeriationCoclustering}, with cocross) groups the matrix through an order with few crossings and cuts of maximal grouping efficacy; a permutation test checks first that there is structure to find.
+\item The latent block model makes the groups hidden variables and the blocks distributions; variational EM fits it and ICL chooses the numbers of groups. Sparse biclustering shrinks uninformative block means to zero.
+\item A partition cannot express overlapping blocks or a background: it is the right model when every row and column belongs to some group.
+\end{itemize}
+\end{summarybox}
+
+\begin{exercises}
+\item Show that the modularity \eqref{eq:spectral:modularity} of the trivial co-clustering with one group is zero.
+\item Add 50 rows of pure background noise (Poisson with mean 0.3) to the block diagonal example. What happens to the groups of the four methods of \cref{sec:spectral:example}, and why?
+\item Run \code{SeriationCoclustering} with \code{n\_clusters} from 2 to 6 on the example of \cref{sec:cocluster:order} and plot the grouping efficacy. Is its maximum at the planted number of cells?
+\item Derive the weighted-mean update of $\theta_{kl}$ for the Poisson family from the variational lower bound.
+\item In the ICL \eqref{eq:model:icl}, why is the penalty of the block parameters $\log(nm)$ and not $\log n$?
+\item Generate a matrix with one dense block of $30\times20$ cells in a sparse background, and compare \code{LatentBlockModel} with $K=L=2$ and \code{SparseBiclustering} with $K=L=3$. Which blocks does each report?
+\end{exercises}

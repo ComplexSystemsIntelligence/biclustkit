@@ -1,0 +1,207 @@
+\chapter{Multi-way blocks}\label{ch:multiway}
+\begin{roadmap}
+Data often have more than two dimensions: genes $\times$ samples $\times$ time, users $\times$ tags $\times$ resources, universities $\times$ indicators $\times$ fields $\times$ periods. This chapter carries the three approaches of the matrix chapters to arrays of any order. For binary arrays it first \emph{enumerates} the maximal all-ones sub-arrays, the closed $n$-sets, and shows how quickly noise fragments them; it then \emph{factorizes} the array into a few Boolean rank-one blocks, which tolerates the noise. For numeric arrays it fits a \emph{model}, the tensor block model, which partitions every mode, and it carries the residue of Cheng and Church to three dimensions. MDMBC, the fourth approach, has a chapter of its own.
+\end{roadmap}
+
+\taskcard{A binary or numeric array of three or more dimensions}
+{Which combinations of members of every dimension go together?}
+{An array $\mX\in\R^{n_1\times\dots\times n_N}$ (binary for the first two parts)}
+{Closed $n$-sets; a few Boolean blocks; groups of every mode with block means; coherent sub-arrays}
+{\code{ClosedNSets}, \code{BooleanCP}, \code{WalkNMerge}, \code{TensorBlockModel}, \code{DeltaTrimax}}
+
+\Cref{fig:multiway:three} shows the three approaches side by side on one three-way block.
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[every node/.style={font=\small}]
+\newcommand{\cube}[4]{% x, y, size, colour
+  \fill[#4!55] (#1,#2) rectangle ++(#3,#3);
+  \fill[#4!35] (#1,#2+#3) -- ++(0.35*#3,0.3*#3) -- ++(#3,0) -- ++(-0.35*#3,-0.3*#3) -- cycle;
+  \fill[#4!75] (#1+#3,#2) -- ++(0.35*#3,0.3*#3) -- ++(0,#3) -- ++(-0.35*#3,-0.3*#3) -- cycle;}
+\begin{scope}
+\draw[fcgray] (0,0) rectangle (3,3); \draw[fcgray] (0,3) -- (1,3.9) -- (4,3.9) -- (3,3); \draw[fcgray] (3,0) -- (4,0.9) -- (4,3.9);
+\cube{0.4}{0.5}{1.0}{fcblue} \cube{1.1}{1.1}{0.9}{fcblue}
+\cube{1.6}{0.3}{0.6}{fcblue}
+\node[text width=4.2cm, align=center] at (2,-0.8) {\textbf{enumerate}: all maximal all-ones sub-arrays (here fragments of one noisy block)};
+\end{scope}
+\begin{scope}[xshift=5.6cm]
+\draw[fcgray] (0,0) rectangle (3,3); \draw[fcgray] (0,3) -- (1,3.9) -- (4,3.9) -- (3,3); \draw[fcgray] (3,0) -- (4,0.9) -- (4,3.9);
+\cube{0.5}{0.5}{1.8}{fcverm}
+\node[text width=4.2cm, align=center] at (2,-0.8) {\textbf{factorize}: the OR of a few rank-one blocks explains most ones};
+\end{scope}
+\begin{scope}[xshift=11.2cm]
+\fill[fcgreen!30] (0,0) rectangle (1.2,1.6); \fill[fcgreen!70] (1.2,0) rectangle (3,1.6);
+\fill[fcgreen!55] (0,1.6) rectangle (1.2,3); \fill[fcgreen!15] (1.2,1.6) rectangle (3,3);
+\draw[fcgray] (0,0) rectangle (3,3); \draw[fcgray] (0,3) -- (1,3.9) -- (4,3.9) -- (3,3); \draw[fcgray] (3,0) -- (4,0.9) -- (4,3.9);
+\draw[fcink, thick] (1.2,0) -- (1.2,3) -- (2.2,3.9); \draw[fcink, thick] (0,1.6) -- (3,1.6) -- (4,2.5);
+\node[text width=4.2cm, align=center] at (2,-0.8) {\textbf{model}: every mode partitioned, every combination a mean};
+\end{scope}
+\end{tikzpicture}
+\end{adjustbox}
+\caption[Three approaches to multi-way blocks]{Three approaches to blocks of a three-way array: enumeration of closed $n$-sets, Boolean factorization, and the tensor block model.}\label{fig:multiway:three}
+\end{figure}
+
+\section{Closed $n$-sets}\label{sec:nsets:def}
+
+An $N$-ary relation is a binary array $\mB$ with $N$ dimensions. An \emph{$n$-set} is a tuple $(\Ms_1,\dots,\Ms_N)$ of subsets of the index sets, and it is \emph{all-ones} when every cell $\mB[i_1,\dots,i_N]$ with $i_d\in\Ms_d$ is one. It is \emph{closed} when no element can be added to any of its sets without breaking the all-ones condition. For $N=2$ these are the closed pairs of \cref{ch:fourviews}. For $N=3$ they are the triadic concepts of Lehmann and Wille's triadic concept analysis \cite{lehmann:1995}, mined by TRIAS in folksonomies of users, tags and resources \cite{jaschke:2006}; Cerf et al.\ gave the general $N$-ary definition and the Data-Peeler algorithm \cite{cerf:2009}.
+
+The two-way derivation operators have $N$-way counterparts. Fix the sets of all dimensions but $d$; the elements of dimension $d$ that can join are those whose slice is one on the whole product of the other sets. A tuple is closed when, for every $d$, $\Ms_d$ is exactly this set. Unlike the two-way case, the closed $n$-sets do not form a lattice in general, but they share the property that matters for enumeration: every all-ones $n$-set is contained in at least one closed one, so listing the closed ones lists every maximal pattern.
+
+\subsection{Enumeration by peeling a dimension}\label{sec:nsets:peel}
+
+Data-Peeler searches a tree in which every node keeps, for every dimension, the elements already in the set, the candidates that may still be added, and the elements excluded; a branch is cut when it cannot reach the minimum sizes, or when an excluded element could be added to every $n$-set of the branch, which would make them non-closed \cite{cerf:2009}. The package uses a simpler scheme that reuses the fast two-way enumerator. It picks the smallest dimension $d$, typically the time points, levels or periods. For every subset $\mathcal K$ of its elements, the AND of the slices in $\mathcal K$ is a binary array with one dimension less, whose closed $(N-1)$-sets are found recursively; at two dimensions the Close-by-One enumerator of \cref{ch:enum} takes over. A result $(\Ms_1,\dots,\Ms_{N-1})$ is closed in the full array if the set of slices that are one on its whole product is exactly $\mathcal K$. Subsets of slices whose AND is too sparse to contain an $n$-set of the minimum size are pruned before the recursion, and since the AND can only lose ones when slices are added, so are all their supersets.
+
+\begin{algobox}{Closed $n$-sets by peeling the smallest dimension}{nsets:peel}
+\begin{algorithm}[H]
+\KwIn{binary array $\mB$ with $N$ dimensions, minimum sizes $(s_1,\dots,s_N)$}
+\KwOut{all closed $n$-sets meeting the minimum sizes}
+\lIf{$N=2$}{\Return Close-by-One$(\mB,s_1,s_2)$}
+$d\leftarrow$ the smallest dimension\;
+\ForEach{subset $\mathcal K$ of the elements of $d$, depth first, each extended only by later elements}{
+  $\mB_{\mathcal K}\leftarrow\bigwedge_{k\in\mathcal K}\mB[\dots,k,\dots]$\tcp*{an $(N-1)$-way array}
+  \lIf{$\mB_{\mathcal K}$ has no closed $(N-1)$-set of the minimum sizes}{prune $\mathcal K$ and its supersets}
+  \ForEach{closed $(N-1)$-set $\mathcal T$ of $\mB_{\mathcal K}$ (recursively), if $|\mathcal K|\ge s_d$}{
+    \lIf{the slices one on all of $\mathcal T$ are exactly $\mathcal K$}{output $(\mathcal T,\mathcal K)$}
+  }
+}
+\end{algorithm}
+\end{algobox}
+
+The number of subsets of the peeled dimension is $2^{n_d}$, so the scheme suits arrays with one short dimension, which is the common case: a few time points, threshold levels, periods or replicates. The test suite of the package checks the result against a brute-force enumeration on small random arrays.
+
+\subsection{Three planted blocks}\label{sec:nsets:example}
+
+The example plants three overlapping all-ones blocks of about $12\times9\times4$ cells in a $40\times30\times8$ binary array with background density 0.05:
+
+\pysnippet{examples/08_multiway/plot_01_closed_nsets.py}{fit}
+
+Without noise, 19 closed 3-sets of at least $3\times3\times2$ cells exist, found in a few hundredths of a second. The three largest are the planted blocks, and the recovery is 1.0. The other sixteen are the overlaps of the planted blocks, which are closed in their own right ($9\times10\times2$, $8\times11\times2$ and smaller), and a few chance blocks of the background. \Cref{fig:08_multiway/plot_01_closed_nsets_1} shows the array summed over the slices of the largest block, with the three largest 3-sets projected onto the rows and columns, and the density of every slice; the slices of the block are not the densest ones, which is why the slices cannot be chosen by their density alone.
+
+\exf{08_multiway/plot_01_closed_nsets_1}[Closed 3-sets]{Left: the array summed over the slices of the largest closed 3-set, rows and columns reordered, with the three largest 3-sets. Right: the density of the slices; the slices of the largest 3-set are blue.}
+
+\subsection{Noise}\label{sec:nsets:noise}
+
+The weakness of exact enumeration, already seen in two dimensions, is stronger in three:
+
+\pysnippet{examples/08_multiway/plot_01_closed_nsets.py}{noise}
+
+With 5\% of the block cells flipped to zero, the number of closed 3-sets jumps from 19 to 1902, and the recovery drops to 0.31; with 10\% it is 0.22. A block of $12\times9\times4=432$ cells with 5\% noise has about 22 zeros, each of which splits it, and the pieces can be combined in many ways along three dimensions. Two remedies are the same as in two dimensions: aggregate the fragments (\cref{ch:factors}), or look for dense instead of complete blocks. The next section develops the second remedy with Boolean tensor factorization, which explains the array with a few blocks and tolerates errors; \cref{ch:mdmbc} develops it with MDMBC, which grows blocks under a purity constraint.
+
+\section{Boolean tensor factorization}\label{sec:boolean:part}
+
+\subsection{The Boolean CP decomposition}\label{sec:boolean:cp}
+
+The CP decomposition writes a real tensor as a sum of rank-one tensors, each the outer product of one vector per dimension \cite{kolda:2009}. Its Boolean counterpart replaces the vectors by binary indicators and the sum by the logical OR \cite{miettinen:2011}:
+\begin{equation}\label{eq:boolean:cp}
+\mB\approx\bigvee_{r=1}^{R}\mathbf a_r\circ\mathbf b_r\circ\mathbf c_r ,\qquad
+\Bigl(\bigvee_r\mathbf a_r\circ\mathbf b_r\circ\mathbf c_r\Bigr)_{ijk}=\bigvee_r a_{ir}\,b_{jr}\,c_{kr},
+\end{equation}
+for three dimensions and analogously for more. Each rank-one component $\mathbf a_r\circ\mathbf b_r\circ\mathbf c_r$ is the indicator of a block: the rows with $a_{ir}=1$, the columns with $b_{jr}=1$ and the slices with $c_{kr}=1$. The quality of the decomposition is the number of cells in which the two sides of \eqref{eq:boolean:cp} differ. A one of the data outside every block costs as much as a zero inside a block, so the model tolerates noise in both directions: it does not need complete blocks, only blocks that are worth more than they cost.
+
+Finding the best decomposition is NP-hard even for two dimensions \cite{miettinen:2008,miettinen:2011}. The package uses Boolean alternating least squares: the factor matrices are updated one entry at a time, and an entry is flipped whenever the flip lowers the number of disagreements, until no flip helps. The result depends on the starting point, which is where Walk'n'Merge comes in.
+
+\subsection{Walk'n'Merge}\label{sec:boolean:walk}
+
+Erdős and Miettinen observed that a dense block of a binary tensor is a dense region of a graph \cite{erdos:2013}. The nodes of the graph are the ones of the tensor, and two ones are adjacent when they differ in exactly one coordinate. Inside a dense block every one has many neighbours, all inside the block, so a random walk that starts there tends to stay there. Walk'n'Merge starts many short random walks from random ones, takes the coordinates visited by each walk as a candidate block, trims the candidate to a sub-block whose density is at least \code{min\_density}, and finally merges candidates as long as the merged block stays dense enough. The output is a set of dense blocks, typically more than needed and partly overlapping, which \code{BooleanCP(init="walk")} uses as its initial components.
+
+\begin{algobox}{Boolean CP initialised by Walk'n'Merge}{boolean:cp}
+\begin{algorithm}[H]
+\KwIn{binary array $\mB$, rank $R$, walks $W$, walk length $\ell$, density $\theta$}
+\KwOut{$R$ blocks and the number of cells in error}
+\For{$w\leftarrow1$ \KwTo $W$}{
+  walk $\ell$ steps from a random one, moving to a one that differs in one coordinate\;
+  candidate $\leftarrow$ the visited coordinates; trim it to density $\ge\theta$\;
+}
+merge candidates while the merged block has density $\ge\theta$\;
+initialise the $R$ components with the $R$ largest blocks\;
+\Repeat{no flip lowers the error}{
+  \ForEach{entry of every factor matrix}{flip it if the number of cells where $\mB$ and $\bigvee_r\mathbf a_r\circ\mathbf b_r\circ\mathbf c_r$ differ decreases}
+}
+\end{algorithm}
+\end{algobox}
+
+\subsection{Ten per cent noise}\label{sec:boolean:example}
+
+The example uses the array of \cref{sec:nsets:example} with 10\% of the block cells flipped to zero, where the enumeration returned more than 1800 closed 3-sets with a recovery of 0.22.
+
+\pysnippet{examples/08_multiway/plot_02_boolean_tensor.py}{fit}
+
+Walk'n'Merge finds 55 dense blocks; they cover the planted blocks well (recovery 0.86) but most of them are pieces or variants (relevance 0.27). The Boolean CP decomposition of rank 3, started from the three largest of them, finds the three planted blocks exactly: recovery and relevance 1.00 (\cref{fig:08_multiway/plot_02_boolean_tensor_1}, right). It leaves 530 cells in error: the zeros inside the blocks that the noise created and the ones of the background, which no block of reasonable size can explain.
+
+\subsection{Choosing the rank}\label{sec:boolean:rank}
+
+The number of cells in error can only decrease with the rank, so it cannot choose the rank by its minimum. Its shape can:
+
+\pysnippet{examples/08_multiway/plot_02_boolean_tensor.py}{rank}
+
+From rank 1 to 3 every component removes about 300 errors; from rank 3 to 6 the error stays at 530, apart from a single cell. The elbow at 3 is the planted rank (\cref{fig:08_multiway/plot_02_boolean_tensor_1}, left). A more formal choice uses the minimum description length of \cref{ch:factors}: a component is worth adding when the bits saved on the error cells exceed the bits needed to describe it. Because the further components here save nothing, the two criteria agree.
+
+\exf{08_multiway/plot_02_boolean_tensor_1}[Boolean CP decomposition]{Left: the number of cells in error of the Boolean CP model by rank. Right: the Jaccard similarity of the three rank-3 components with the three planted blocks.}
+
+\subsection{Factorization or enumeration}\label{sec:boolean:compare}
+
+The two approaches answer different questions. Enumeration answers ``which complete blocks exist?'', and it answers it exactly; its output is large and has to be summarised. Factorization answers ``which few blocks explain the data best?'', and it answers it approximately; its output is small but depends on the rank and on the starting point. For noisy data the second question is usually the better one, and the Walk'n'Merge start makes the answer reproducible enough for practice. For clean or carefully binarized data the first question gives guarantees that a factorization cannot.
+
+\section{Numeric arrays}\label{sec:tensor:part}
+
+\subsection{The tensor block model}\label{sec:tensor:tbm}
+
+The checkerboard of \cref{ch:cocluster} extends directly to arrays. Every mode $d$ is partitioned into $K_d$ groups by labels $z^{(d)}$, and every cell has the mean of its combination of groups:
+\begin{equation}\label{eq:tensor:tbm}
+x_{i_1\dots i_N}=c_{z^{(1)}_{i_1}\dots z^{(N)}_{i_N}}+\varepsilon_{i_1\dots i_N},
+\end{equation}
+where $\mathbf C\in\R^{K_1\times\dots\times K_N}$ is the \emph{core} of block means. Wang and Zeng studied this \emph{tensor block model}, proved that its least-squares estimator recovers the groups consistently, and added a lasso penalty on the core so that only the combinations whose mean differs from zero count as blocks \cite{wang:2019}. The estimator alternates: with the labels fixed, the core entries are the block means, soft-thresholded by the penalty $\lambda$; with the core and the labels of the other modes fixed, each category of mode $d$ is reassigned to the group that minimises its squared error, which is a k-means step on the slices. Several random initialisations, by k-means of the unfoldings, guard against local optima.
+
+The number of groups per mode is chosen by the Bayesian information criterion \cite{schwarz:1978},
+\begin{equation}
+\mathrm{BIC}=N_c\log\frac{\mathrm{RSS}}{N_c}+\mathrm{df}\,\log N_c ,
+\end{equation}
+where $N_c$ is the number of cells, RSS the residual sum of squares and df the number of non-zero core entries. When \code{n\_clusters} is a list of candidates per mode, \code{TensorBlockModel} fits every combination and keeps the one with the smallest BIC.
+
+\pysnippet{examples/08_multiway/plot_04_tensor_models.py}{data}
+
+\pysnippet{examples/08_multiway/plot_04_tensor_models.py}{fit}
+
+The example generates a $60\times40\times12$ array with $4\times3\times2$ groups, normally distributed core means of standard deviation 2 and unit noise, and searches 3--5, 2--4 and 2--3 groups per mode. BIC chooses $(4,3,2)$, the planted numbers, and the labels of every mode are recovered exactly (adjusted Rand index 1.0). The next best choices, five or four groups in one mode more, are 30--60 BIC units worse; models with too few groups are worse by thousands (\cref{fig:08_multiway/plot_04_tensor_models_1}). The asymmetry is typical: too few groups merge blocks with different means and pay in the residual, too many split a block and pay only the penalty.
+
+\exf{08_multiway/plot_04_tensor_models_1}[The tensor block model]{Left: BIC of the eight best numbers of groups, relative to the minimum at $(4,3,2)$. Right: one slice of the array with its rows and columns ordered by the fitted groups.}
+
+\subsection{\texorpdfstring{$\delta$}{delta}-Trimax}\label{sec:tensor:trimax}
+
+Bhar et al.\ extended the $\delta$-biclusters of Cheng and Church to three dimensions \cite{bhar:2012}, building on the triclustering of gene expression time series by Zhao and Zaki's TriCluster \cite{zhao:2005}. The residue of a cell is that of the additive model with an effect of every mode,
+\begin{equation}
+r_{ijk}=x_{ijk}-x_{i\Cs\mathcal T}-x_{\Rs j\mathcal T}-x_{\Rs\Cs k}+2x_{\Rs\Cs\mathcal T},
+\end{equation}
+where a set in place of an index means the mean over it; the mean squared residue is generalised in the same way to any number of modes (\cref{ch:local}). The search is that of Cheng and Church in every mode: multiple deletion of rows, columns and slices whose mean residue exceeds $\lambda H$, single deletion until $H\le\delta$, and addition of elements that do not increase the residue. Found triclusters are masked with random values before the next search.
+
+The method inherits the weakness of its ancestor that \cref{ch:numeric} demonstrated: the deletion removes first the elements with the largest residue, which are the members of strong blocks, so it finds blocks only when they dominate the residue of the array.
+
+\pysnippet{examples/08_multiway/plot_04_tensor_models.py}{trimax}
+
+A single additive block that takes half of every mode, $30\times20\times6$ cells of a $60\times40\times12$ array, is found exactly, with a residue of 0.039. A block of 40\% of every mode, $24\times16\times4$ cells, is not: the search ends in a $2\times3\times3$ region of the noise with a residue of 0.041. With 30\% the same happens. The threshold between success and failure is sharp, because the deletion phase either starts in a matrix dominated by the block or in one dominated by noise. The tensor block model, which fits all groups at once, has no such threshold.
+
+\begin{hintbox}{When to enumerate $n$-sets}
+Enumerate when the array is clean or has been made robust, for example a threshold stack whose levels absorb the noise of the binarization (\cref{ch:bits}); when one dimension is short enough to peel; and when completeness matters, for example to test a hypothesis that no block of a given size exists. Set the minimum sizes per dimension from the question: two periods, three fields, five universities.
+\end{hintbox}
+
+\begin{hintbox}{Choosing a numeric multi-way method}
+If every element of every mode belongs to some group, fit a tensor block model and choose the groups by BIC; add the penalty $\lambda$ when many combinations of groups should be background. If the array holds a few coherent sub-arrays in a large background, binarize it (or stack thresholds) and use MDMBC or Boolean factorization. Use $\delta$-Trimax for coherent patterns that dominate the array, as in time-course data restricted to responsive genes.
+\end{hintbox}
+
+\begin{summarybox}{Multi-way blocks}
+\begin{itemize}
+\item A closed $n$-set is a maximal all-ones sub-array (a triadic concept for three dimensions); the package enumerates them by peeling the smallest dimension and ending in the two-way Close-by-One.
+\item Noise multiplies the closed $n$-sets and fragments the blocks: with 5\% noise, 19 closed 3-sets become 1902.
+\item The Boolean CP decomposition explains a binary array as the OR of a few rank-one blocks and counts the cells in error; started from Walk'n'Merge, it recovers noisy blocks exactly, and the elbow of the error chooses the rank.
+\item The tensor block model partitions every mode and gives each combination of groups a mean; BIC chooses the groups. $\delta$-Trimax carries the residue search of Cheng and Church to $N$ modes and inherits its weakness.
+\end{itemize}
+\end{summarybox}
+
+\begin{exercises}
+\item Show that every all-ones $n$-set is contained in a closed one, by giving a procedure that extends it.
+\item Measure the running time of \code{ClosedNSets} on random $40\times30\times L$ arrays for $L=4,6,8,10$. How does it grow, and why?
+\item Show that the Boolean rank of a binary matrix can be smaller than its real rank. (Hint: the $3\times3$ matrix of ones with zeros in the top right and the bottom left corner.)
+\item Run \code{BooleanCP} with \code{init="random"} ten times on the example of \cref{sec:boolean:example}. How often does it find the planted blocks?
+\item Fit the tensor block model of \cref{sec:tensor:tbm} with $\lambda>0$. From which penalty on do core entries become zero, and which?
+\item Show that the residue of $\delta$-Trimax is zero for every cell of a block $x_{ijk}=\mu+\alpha_i+\beta_j+\gamma_k$.
+\end{exercises}

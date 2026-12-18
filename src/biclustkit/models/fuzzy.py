@@ -42,6 +42,7 @@ def _aggregation(R, U, W):
 
 class _FuzzyCoBase(BaseBlockEstimator):
     _ndim = None
+    _positive_only = True
 
     def __init__(self, n_clusters=3, lambda_u=0.1, lambda_w=0.1, max_iter=200, tol=1e-6,
                  n_init=5, init="kmeans", scale_lambda=True, membership_threshold=0.5,
@@ -77,8 +78,6 @@ class _FuzzyCoBase(BaseBlockEstimator):
 
     def fit(self, X, y=None):
         X = self._validate(X)
-        if np.any(X < 0):
-            raise ValueError("co-occurrence data must be non-negative")
         R = X / (X.max() + 1e-12)
         rng = check_random_state(self.random_state)
         nd, C = R.ndim, self.n_clusters

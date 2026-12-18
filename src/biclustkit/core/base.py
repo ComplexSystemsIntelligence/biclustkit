@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import numpy as np
-from sklearn.base import BaseEstimator
+from sklearn.base import BaseEstimator, BiclusterMixin
 
 from .block import BlockSet
 
@@ -50,7 +50,7 @@ def check_array_nd(X, ndim=None, min_ndim=2, dtype=float, allow_nan=False):
     return X
 
 
-class BaseBlockEstimator(BaseEstimator):
+class BaseBlockEstimator(BiclusterMixin, BaseEstimator):
     """Common interface.
 
     After ``fit`` every estimator exposes
@@ -63,12 +63,52 @@ class BaseBlockEstimator(BaseEstimator):
     """
 
     _ndim = 2  # expected input dimensionality (None = any >= 2)
+    _allow_nan = False
+    _positive_only = False
 
-    def _validate(self, X, dtype=float, allow_nan=False):
+    def __sklearn_tags__(self):
+        tags = super().__sklearn_tags__()
+        tags.input_tags.sparse = True       # sparse input is accepted and densified
+        tags.input_tags.allow_nan = self._allow_nan
+        tags.input_tags.positive_only = self._positive_only
+        tags.non_deterministic = False
+        return tags
+
+    def _validate(self, X, dtype=float, allow_nan=None):
+        """Validate the input as scikit-learn does and return a dense array.
+
+        Two-way input goes through :func:`sklearn.utils.validation.validate_data`
+        (finite numeric values, at least two rows and columns, sparse input
+        densified, ``n_features_in_`` and ``feature_names_in_`` set); arrays
+        with more dimensions are checked by :func:`check_array_nd`.
+        """
+        from sklearn.utils.validation import validate_data
+
+        allow_nan = self._allow_nan if allow_nan is None else allow_nan
         self.labels_ = labels_of(X)
-        X = check_array_nd(X, ndim=self._ndim, dtype=dtype, allow_nan=allow_nan)
+        nd = getattr(X, "ndim", None)
+        if nd is None:
+            nd = np.ndim(X) if not hasattr(X, "toarray") else 2
+        if self._ndim == 2 or nd == 2:
+            X = validate_data(self, X, accept_sparse=True, dtype="numeric",
+                              ensure_all_finite="allow-nan" if allow_nan else True,
+                              ensure_min_samples=2, ensure_min_features=2)
+            if hasattr(X, "toarray"):
+                X = X.toarray()
+            X = np.asarray(X, dtype=dtype)
+        else:
+            X = check_array_nd(X, ndim=self._ndim, dtype=dtype, allow_nan=allow_nan)
+            self.n_features_in_ = X.shape[1]
+        if self._positive_only:
+            from sklearn.utils.validation import check_non_negative
+
+            check_non_negative(X, type(self).__name__)
         self.data_shape_ = X.shape
         return X
+
+    def _cap(self, k, n):
+        """Number of groups capped at the number of elements (tiny inputs)."""
+        return int(max(1, min(int(k), n)))
 
     def _set_blocks(self, blocks):
         self.blocks_ = blocks if isinstance(blocks, BlockSet) else BlockSet(blocks, self.data_shape_)

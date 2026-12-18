@@ -1,6 +1,6 @@
 \chapter{One rectangle, four names}\label{ch:fourviews}
 \begin{roadmap}
-A binary matrix is a relation between rows and columns, and its maximal rectangles of ones have been studied under four names: biclusters, closed itemsets, formal concepts and Boolean factors. This chapter shows that the four are the same object, derives the closure operator that makes them enumerable, and draws the lattice that orders them. The equivalence is the foundation of the exact methods of \cref{ch:enum,ch:nsets} and of the selection methods of \cref{ch:factors}.
+A binary matrix is a relation between rows and columns, and its maximal rectangles of ones have been studied under four names: biclusters, closed itemsets, formal concepts and Boolean factors. This chapter shows that the four are the same object, derives the closure operator that makes them enumerable, and draws the lattice that orders them. The equivalence is the foundation of the exact methods of \cref{ch:enum,ch:multiway} and of the selection methods of \cref{ch:factors}.
 \end{roadmap}
 
 \taskcard{A binary matrix: objects and their attributes, transactions and items, samples and the genes active in them}
@@ -49,6 +49,12 @@ The same closed pair appears in four literatures, each with its own vocabulary (
 \end{figure}
 
 The equivalence is not a curiosity. Each literature brings tools that the others lack. Pattern mining brings fast enumeration with support thresholds and condensed representations; formal concept analysis brings the lattice that orders the blocks and the theory of implications between attributes; Boolean factorization brings the idea of choosing a few blocks that explain the matrix; and biclustering brings the measures of quality, the significance tests and the applications. Our group used the equivalence to design the bicluster miner and the closed pattern miner FCPMiner \cite{kiraly:2012,kiraly:2014}, and its multidimensional version underlies MDMBC \cite{kosztyan:2022}.
+
+A fifth name comes from graph theory. Read as a bipartite graph, with the rows on one layer, the columns on the other and an edge for every one, an all-ones block is a \emph{biclique}, a complete bipartite subgraph in which every row of the block is linked to every column of it, and a maximal bicluster is a maximal biclique \cite{madeira:2004}. \code{viz.plot\_bigraph} draws the matrix in this way and colours the edges of every block; \code{ordering.plot\_bipartite} draws the same graph through the \code{cocross} toolbox, after ordering both layers to minimise the crossings of the edges, which is the graph-drawing form of the seriation of \cref{sec:cocluster:order}.
+
+\pysnippet{examples/01_foundations/plot_03_four_names.py}{bigraph}
+
+\exf{01_foundations/plot_03_four_names_2}[Blocks as bicliques]{Left: blocks $A$ and $B$ of the toy matrix as bicliques of its bipartite graph, block edges coloured. Right: the same graph with both layers ordered by \code{cocross} to reduce the crossings.}
 
 \section{The same blocks from three algorithms}\label{sec:fourviews:same}
 

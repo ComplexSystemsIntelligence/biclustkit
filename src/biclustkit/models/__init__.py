@@ -6,7 +6,8 @@ from .model_based import BipartiteSBM, LatentBlockModel, SparseBiclustering
 from .multiblock import CLUSTATIS, LinkedBlocks, StatisRowClustering, rv_coefficient, statis_compromise
 from .multiway import MDMBC, ClosedNSets, DeltaTrimax, TensorBlockModel, slice_density
 from .numeric import ISA, LAS, QUBIC, ChengChurch, Plaid, UniBic, XMotifs
-from .partition import CoclustInfo, CoclustMod, SpectralBiclustering, SpectralCoclustering
+from .partition import (CoclustInfo, CoclustMod, SeriationCoclustering, SpectralBiclustering,
+                        SpectralCoclustering)
 
 __all__ = [
     # two-way, binary
@@ -15,6 +16,7 @@ __all__ = [
     "ChengChurch", "ISA", "Plaid", "XMotifs", "LAS", "UniBic", "QUBIC",
     # partitional and model based
     "SpectralCoclustering", "SpectralBiclustering", "CoclustMod", "CoclustInfo",
+    "SeriationCoclustering",
     "LatentBlockModel", "BipartiteSBM", "SparseBiclustering",
     # factor models
     "BooleanMF", "FABIA", "SSVD", "BooleanCP", "WalkNMerge",

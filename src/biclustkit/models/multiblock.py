@@ -256,7 +256,12 @@ class LinkedBlocks:
                 vals.append(T[np.ix_(masks[a], masks[b])].mean())
         return min(vals) if vals else 0.0, len(vals)
 
-    def fit(self, lt: LinkedTables):
+    def fit(self, lt: LinkedTables, y=None):
+        """``lt``: :class:`LinkedTables`, or a cocross ``Schema`` (converted)."""
+        if not isinstance(lt, LinkedTables) and hasattr(lt, "relations") and hasattr(lt, "sets"):
+            from ..ordering import from_schema
+
+            lt = from_schema(lt)
         rng = check_random_state(self.random_state)
         rels = list(lt.relations.items())
         found = []

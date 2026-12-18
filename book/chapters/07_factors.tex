@@ -45,7 +45,7 @@ It confirms the union, because the union is stably selected. On disjoint blocks 
 
 \section{Choosing a few blocks from many}\label{sec:factors:select}
 
-The enumeration methods of \cref{ch:enum,ch:nsets} return every block that satisfies a definition, which may be hundreds or thousands of overlapping blocks for a few real ones. Selecting from them is a problem in its own right, studied as pattern set mining \cite{geerts:2004,vreeken:2011}. The package offers four tools, which can be combined.
+The enumeration methods of \cref{ch:enum,ch:multiway} return every block that satisfies a definition, which may be hundreds or thousands of overlapping blocks for a few real ones. Selecting from them is a problem in its own right, studied as pattern set mining \cite{geerts:2004,vreeken:2011}. The package offers four tools, which can be combined.
 
 \begin{description}
 \item[Removing contained blocks.] \code{remove\_contained} drops every block that lies inside another. For closed blocks of one matrix this does nothing, since closed blocks are not contained in each other in both dimensions, but for blocks pooled from several runs or projected from higher dimensions it removes much.
@@ -59,7 +59,7 @@ The enumeration methods of \cref{ch:enum,ch:nsets} return every block that satis
 On the example data binarized at the column 0.8-quantile, the 234 closed biclusters of at least $5\times5$ cells recover the planted blocks with 0.49 and a relevance of 0.14: they contain fragments of the blocks and many chance rectangles. The greedy tiling with five tiles keeps the recovery and raises the relevance to 0.33; the MDL tiling keeps 24 tiles, because on this noisy binarization many small tiles still pay for themselves; merging with a Jaccard threshold of 0.3 raises the recovery to 0.70 at the price of 78 blocks. None of them matches FABIA on the numeric data, which is a fair warning: selection repairs the output of an enumeration, but the information lost by a poor binarization is not recovered.
 
 \begin{hintbox}{Selecting blocks}
-Remove contained blocks first, merge fragments with a threshold between 0.3 and 0.5, and then choose: greedy tiling when you know how many blocks you want, MDL when you want the data to decide. Check the selection with the external measures when a ground truth exists, and with the stability of \cref{ch:significance} when it does not.
+Remove contained blocks first, merge fragments with a threshold between 0.3 and 0.5, and then choose: greedy tiling when you know how many blocks you want, MDL when you want the data to decide. Check the selection with the external measures when a ground truth exists, and with the stability of \cref{sec:significance:questions} when it does not.
 \end{hintbox}
 
 \begin{summarybox}{Factors and selection}

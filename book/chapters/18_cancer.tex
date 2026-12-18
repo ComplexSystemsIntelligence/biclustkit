@@ -13,7 +13,7 @@ The last case study turns the evaluation methods of \cref{part:evaluation} on re
 
 De Souto, Costa, de Araujo, Ludermir and Schliep collected 35 publicly available cancer gene-expression data sets, each with a known class for every sample --- tumour types, subtypes, or tumour and normal tissue --- and used them to compare clustering methods \cite{desouto:2008}. The collection covers two microarray technologies, between 22 and 248 samples and between 2 and 14 classes, and it has become a standard test bed. The package downloads the data sets from the biclustlib repository \cite{padilha:2017} and caches them; \code{load\_cancer\_benchmark(name)} returns the expression matrix (genes $\times$ samples) and the class labels, and \code{CANCER\_BENCHMARK} lists the 35 names.
 
-The classes concern the samples only. A co-clustering whose sample groups match the classes has found the main structure of the data; its gene groups cannot be checked against a truth. This is a typical situation with real data: the truth is partial, and the measures computed against it are lower bounds of quality (\cref{ch:bench}).
+The classes concern the samples only. A co-clustering whose sample groups match the classes has found the main structure of the data; its gene groups cannot be checked against a truth. This is a typical situation with real data: the truth is partial, and the measures computed against it are lower bounds of quality (\cref{ch:measures}).
 
 \pysnippet{examples/12_cases/plot_04_cancer.py}{prepare}
 
@@ -21,7 +21,7 @@ Every data set is prepared in the same way: raw intensities are log-scaled, the 
 
 \section{Five co-clustering methods and two biclustering methods}\label{sec:cancer:methods}
 
-The five partitional methods receive the number of classes as the number of row groups: k-means on the samples, as the baseline that clusters only one dimension; spectral biclustering and spectral co-clustering (\cref{ch:spectral}), on data shifted to be positive; the Gaussian latent block model with three gene groups (\cref{ch:model}); and sparse biclustering with three gene groups. Each is scored by the adjusted Rand index between its sample groups and the classes \cite{hubert:1985}. Plaid and FABIA, which return overlapping blocks rather than a partition, are scored by the \emph{class match}: for every class, the best Jaccard similarity between the samples of the class and the samples of a block, averaged over the classes.
+The five partitional methods receive the number of classes as the number of row groups: k-means on the samples, as the baseline that clusters only one dimension; spectral biclustering and spectral co-clustering (\cref{ch:cocluster}), on data shifted to be positive; the Gaussian latent block model with three gene groups (\cref{ch:cocluster}); and sparse biclustering with three gene groups. Each is scored by the adjusted Rand index between its sample groups and the classes \cite{hubert:1985}. Plaid and FABIA, which return overlapping blocks rather than a partition, are scored by the \emph{class match}: for every class, the best Jaccard similarity between the samples of the class and the samples of a block, averaged over the classes.
 
 \pysnippet{examples/12_cases/plot_04_cancer.py}{partitional}
 

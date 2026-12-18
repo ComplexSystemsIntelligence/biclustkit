@@ -41,14 +41,14 @@ MODULES = [
 SECTIONS = {
     "01_foundations": ("Foundations", "ch:local"),
     "02_binarization": ("From numbers to bits", "ch:bits"),
-    "03_partitional": ("Spectral, partitional and model-based co-clustering", "ch:spectral"),
+    "03_partitional": ("Co-clustering: spectral, model-based and seriation", "ch:cocluster"),
     "04_binary": ("Exact enumeration of binary blocks", "ch:enum"),
     "05_numeric": ("Biclusters in numeric data", "ch:numeric"),
     "06_factors": ("Factor models and pattern selection", "ch:factors"),
     "07_fuzzy": ("Fuzzy biclustering", "ch:fuzzy"),
-    "08_multiway": ("Multi-way blocks", "ch:nsets"),
+    "08_multiway": ("Multi-way blocks", "ch:multiway"),
     "09_multiblock": ("Multi-block data and linked tables", "ch:multiblock"),
-    "10_evaluation": ("Benchmarks, measures and significance", "ch:bench"),
+    "10_evaluation": ("Measures, significance and benchmarks", "ch:measures"),
     "11_visualization": ("Seeing blocks", "ch:seeing"),
     "12_cases": ("Case studies", "ch:yeast"),
 }

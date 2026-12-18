@@ -50,3 +50,18 @@ bk.viz.plot_blocks(X, bmf.blocks_, ax=ax[0], reorder=False,
 bk.viz.plot_lattice(bk.ClosedBiclusters(1, 1).fit(X).blocks_, ax=ax[1])
 ax[1].set_title("All closed biclusters ordered by containment")
 plt.tight_layout()
+
+# %%
+# A fifth view: a biclique of a bipartite graph
+# ---------------------------------------------
+#
+# Read as a bipartite graph, with the rows on one layer and the columns on
+# the other, an all-ones block is a complete bipartite subgraph, a biclique:
+# every row of the block is linked to every column of it.
+
+# [snippet:bigraph]
+fig, ax = plt.subplots(1, 2, figsize=(12, 3.2))
+bk.viz.plot_bigraph(X, truth, ax=ax[0], title="Blocks A and B as bicliques")
+bk.ordering.plot_bipartite(X, ax=ax[1], title="cocross order: crossings marked")
+# [/snippet:bigraph]
+plt.tight_layout()

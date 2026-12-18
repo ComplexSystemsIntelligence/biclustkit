@@ -41,7 +41,7 @@ Take logarithms of intensities and ratios. Decide whether the level of a gene ma
 
 \section{What the case shows}\label{sec:yeast:lessons}
 
-The case shows three things that recur in real applications. First, the method defines the block: a residue, an order and a sparse factor are different patterns, and the methods built on them find different blocks in the same data. Second, the methods agree where the data speak loudly, here at time point 9, and that agreement is worth more than any single block. Third, a block is a statement about the data, not yet about the world: a column effect, a batch, a scaling artefact produce blocks as readily as a biological programme does, and the interpretation needs the knowledge of the domain, the stability analysis of \cref{ch:significance}, and if possible an independent annotation such as gene ontology categories \cite{prelic:2006,padilha:2017}.
+The case shows three things that recur in real applications. First, the method defines the block: a residue, an order and a sparse factor are different patterns, and the methods built on them find different blocks in the same data. Second, the methods agree where the data speak loudly, here at time point 9, and that agreement is worth more than any single block. Third, a block is a statement about the data, not yet about the world: a column effect, a batch, a scaling artefact produce blocks as readily as a biological programme does, and the interpretation needs the knowledge of the domain, the stability analysis of \cref{sec:significance:questions}, and if possible an independent annotation such as gene ontology categories \cite{prelic:2006,padilha:2017}.
 
 \begin{summarybox}{The yeast cell cycle}
 \begin{itemize}
@@ -53,7 +53,7 @@ The case shows three things that recur in real applications. First, the method d
 
 \begin{exercises}
 \item Centre every column of the log data and rerun the three methods. Does the dip at time point 9 disappear from the blocks, and what replaces it?
-\item Compute the bootstrap stability (\cref{ch:significance}) of the five UniBic blocks with subsamples of the genes.
+\item Compute the bootstrap stability (\cref{sec:significance:questions}) of the five UniBic blocks with subsamples of the genes.
 \item Run UniBic with \code{min\_cols=8} and \code{min\_cols=10}. How do the number of genes and the time points of the blocks change?
 \item The cell cycle is periodic with a period of about eight time points. Look for blocks whose time points repeat with this period.
 \end{exercises}

@@ -9,6 +9,61 @@ Most biclustering algorithms were written for numeric matrices, above all gene e
 {Overlapping biclusters with their scores}
 {\code{ChengChurch}, \code{ISA}, \code{LAS}, \code{Plaid}, \code{XMotifs}, \code{QUBIC}, \code{UniBic}}
 
+\Cref{fig:numeric:strategies} previews the five search strategies of the chapter. They differ less in their mathematics than in the question they put to a candidate block: is it coherent, is it high, does it explain the data, does it repeat a state, or does it repeat an order?
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[x=4mm,y=-4mm, ttl/.style={font=\small\bfseries, align=center}, txt/.style={font=\footnotesize, align=center, text width=27mm, anchor=north}]
+% 1 Cheng and Church
+\begin{scope}
+\node[ttl] at (3,-1.6) {Cheng--Church};
+\draw[fcgray!50] (0,0) grid (6,6);
+\draw[fcgray!80!black, thick] (0,0) rectangle (6,6);
+\draw[fcblue, thick, dashed] (0.5,0.5) rectangle (5.5,5.5);
+\fill[fcblue!35] (1,1) rectangle (4,4); \draw[fcblue!80!black, very thick] (1,1) rectangle (4,4);
+\draw[arrow] (5.8,5.8) -- (4.3,4.3);
+\node[txt] at (3,6.6) {start from all; delete rows and columns of high residue; add back those that fit};
+\end{scope}
+% 2 ISA
+\begin{scope}[xshift=32mm]
+\node[ttl] at (3,-1.6) {ISA};
+\draw[fcgray!50] (0,0) grid (6,6); \draw[fcgray!80!black, thick] (0,0) rectangle (6,6);
+\fill[fcverm!40] (0,1) rectangle (6,3); \fill[fcverm!40] (2,0) rectangle (4,6); \fill[fcverm!75] (2,1) rectangle (4,3);
+\node[txt] at (3,6.6) {score columns on the rows, rows on the columns, threshold, repeat to a fixed point};
+\end{scope}
+% 3 Plaid
+\begin{scope}[xshift=64mm]
+\node[ttl] at (3,-1.6) {Plaid};
+\fill[fcgray!15] (0,0) rectangle (6,6); \draw[fcgray!80!black, thick] (0,0) rectangle (6,6);
+\fill[fcgreen!45, opacity=0.8] (0.5,0.5) rectangle (3.5,3.5);
+\fill[fcblue!45, opacity=0.8] (2.5,2.5) rectangle (5.5,5.5);
+\node[font=\scriptsize] at (2,2) {$\theta_1$}; \node[font=\scriptsize] at (4,4) {$\theta_2$};
+\node[txt] at (3,6.6) {data $=$ background $+$ layer $1$ $+$ layer $2$ $+\dots$; overlaps add up};
+\end{scope}
+% 4 xMotifs / QUBIC
+\begin{scope}[xshift=96mm]
+\node[ttl] at (3,-1.6) {xMotifs, QUBIC};
+\draw[fcgray!50] (0,0) grid (6,6); \draw[fcgray!80!black, thick] (0,0) rectangle (6,6);
+\foreach \i/\r in {0/{a,c,b,c,a,b},1/{b,a,b,c,c,a},2/{c,a,b,c,b,b},3/{a,b,b,c,a,c},4/{b,c,a,a,b,c},5/{c,a,b,c,c,a}}{
+  \foreach \v [count=\j from 0] in \r {\node[font=\scriptsize] at (\j+0.5,\i+0.5) {\v};}}
+\draw[fcverm!80!black, very thick] (2,0) rectangle (4,1); \draw[fcverm!80!black, very thick] (2,2) rectangle (4,3);
+\draw[fcverm!80!black, very thick] (2,5) rectangle (4,6);
+\node[txt] at (3,6.6) {discretize to states; find rows that share one state on each block column};
+\end{scope}
+% 5 UniBic
+\begin{scope}[xshift=128mm]
+\node[ttl] at (3,-1.6) {UniBic};
+\draw[fcgray!80!black, thick] (0,0) rectangle (6,6);
+\draw[fcblue, thick] (0.5,5) -- (2,4) -- (3.5,2.5) -- (5.5,1);
+\draw[fcverm, thick] (0.5,4) -- (2,3.6) -- (3.5,2) -- (5.5,0.6);
+\draw[fcgreen!70!black, thick] (0.5,5.6) -- (2,5) -- (3.5,4.2) -- (5.5,2.5);
+\node[txt] at (3,6.6) {rank each row; a common subsequence of ranks gives rows that rise and fall together};
+\end{scope}
+\end{tikzpicture}
+\end{adjustbox}
+\caption[Five search strategies for numeric biclusters]{Five search strategies for numeric biclusters: greedy deletion and addition under a residue bound, alternating signatures, additive layers, conserved discrete states and preserved order.}\label{fig:numeric:strategies}
+\end{figure}
+
 \section{Low residue: Cheng and Church}\label{sec:numeric:cc}
 
 Cheng and Church defined a $\delta$-bicluster as a submatrix whose mean squared residue \eqref{eq:taxonomy:msr} is at most $\delta$ \cite{cheng:2000}. Finding the largest one is NP-hard, so they proposed a greedy procedure that starts from the whole matrix and deletes rows and columns. In the \emph{multiple deletion} phase all rows (columns) whose mean residue exceeds $\alpha H$ are removed at once, where $H$ is the residue of the current submatrix and $\alpha>1$; in the \emph{single deletion} phase the row or column with the largest mean residue is removed, one at a time, until $H\le\delta$; in the \emph{addition} phase rows and columns that do not increase the residue are added back, optionally also rows that follow the pattern with the opposite sign. A found bicluster is masked with random values before the next search.
@@ -67,7 +122,7 @@ The table shows three groups. ISA, LAS and Plaid find the three blocks almost ex
 
 \pysnippet{examples/05_numeric/plot_01_numeric.py}{msr}
 
-The blocks it does find are $14\times 16$, $14\times 13$ and $17\times 13$ regions of the background with a residue of 0.29. The reason is the deletion phase. On the full matrix the cells with the largest residue are exactly the cells of the planted blocks, which deviate most from the row and column means; the multiple deletion therefore removes the block rows first and ends in flat background, where enough rows and columns can always be removed to push the residue of noise below any $\delta$. The residue does not prefer high blocks to flat regions, as \cref{ch:taxonomy} warned. Cheng and Church work when the coherent blocks dominate the residue of the matrix, as in the expression data they were designed for; Preli\'c et al.\ found the same weakness in their benchmark \cite{prelic:2006}, and so did later comparisons \cite{eren:2013,padilha:2017}.
+The blocks it does find are $14\times 16$, $14\times 13$ and $17\times 13$ regions of the background with a residue of 0.29. The reason is the deletion phase. On the full matrix the cells with the largest residue are exactly the cells of the planted blocks, which deviate most from the row and column means; the multiple deletion therefore removes the block rows first and ends in flat background, where enough rows and columns can always be removed to push the residue of noise below any $\delta$. The residue does not prefer high blocks to flat regions, as \cref{ch:local} warned. Cheng and Church work when the coherent blocks dominate the residue of the matrix, as in the expression data they were designed for; Preli\'c et al.\ found the same weakness in their benchmark \cite{prelic:2006}, and so did later comparisons \cite{eren:2013,padilha:2017}.
 
 \exf{05_numeric/plot_01_numeric_1}[Numeric biclusters]{ISA on constant blocks and Plaid on additive blocks, with rows and columns reordered by the blocks, and the profiles of the rows of the first Plaid layer, block columns first.}
 

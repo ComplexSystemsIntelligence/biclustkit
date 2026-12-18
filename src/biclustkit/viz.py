@@ -12,30 +12,22 @@ import numpy as np
 
 from .core.block import BlockSet
 
-__all__ = ["block_order", "plot_blocks", "plot_profiles", "plot_memberships", "plot_overlap",
+__all__ = ["plot_bigraph", "block_order", "plot_blocks", "plot_profiles", "plot_memberships", "plot_overlap",
            "plot_tensor_block", "to_hypergraph", "plot_lattice"]
 
 _COLORS = ["#285780", "#e07a1f", "#2a9d8f", "#c0392b", "#8e44ad", "#7f8c8d", "#b8860b", "#16a085"]
 
 
 def block_order(X, blocks: BlockSet, dims=(0, 1), use_cocross=True):
-    """Orders of the categories that bring block members next to each other."""
-    X = np.asarray(X)
-    orders = []
-    for d in dims:
-        M = blocks.masks(d) if len(blocks) else np.zeros((0, X.shape[d]), bool)
-        keys = [tuple((~M[:, i]).astype(int)) for i in range(X.shape[d])]
-        base = sorted(range(X.shape[d]), key=lambda i: keys[i])
-        orders.append(np.array(base))
-    if use_cocross and X.ndim == 2 and len(blocks) == 0:
-        try:
-            from cocross.seriate import seriate
+    """Orders of the categories that bring block members next to each other.
 
-            r = seriate(X, "barycenter", random_state=0)
-            return [np.asarray(r.row_order), np.asarray(r.col_order)]
-        except Exception:
-            pass
-    return orders
+    See :func:`biclustkit.ordering.block_order`; inside the groups of equal
+    block membership the cocross barycentric order is kept when
+    ``use_cocross`` (and cocross is installed).
+    """
+    from .ordering import block_order as _bo
+
+    return _bo(X, blocks, dims=dims, within="barycenter" if use_cocross else None)
 
 
 def plot_blocks(X, blocks: BlockSet, ax=None, reorder=True, labels=None, cmap="Greys",
@@ -204,4 +196,54 @@ def plot_lattice(blocks: BlockSet, ax=None, max_blocks=40):
     ax = ax or plt.subplots(figsize=(6, 5))[1]
     nx.draw_networkx(H, pos, ax=ax, node_color="#285780", font_color="white", node_size=300, arrows=False)
     ax.set_axis_off()
+    return ax
+
+
+def plot_bigraph(X, blocks: BlockSet | None = None, ax=None, labels=None, max_blocks=4,
+                 reorder=True, title=None):
+    """A binary matrix as a bipartite graph, with the links of every block coloured.
+
+    Rows are drawn on the upper layer and columns on the lower one, in block
+    order; every one of the matrix is a link. The links inside a block (an
+    all-ones block is a biclique) take the colour of the block; links in two
+    blocks are drawn in both colours side by side. For the crossings of the
+    drawing see :func:`biclustkit.ordering.plot_bipartite` (cocross).
+    """
+    import matplotlib.pyplot as plt
+
+    X = np.asarray(X, float)
+    blocks = blocks if blocks is not None else BlockSet([], X.shape)
+    blocks = BlockSet(list(blocks)[:max_blocks], X.shape)
+    ro, co = block_order(X, blocks) if reorder else (np.arange(X.shape[0]), np.arange(X.shape[1]))
+    ax = ax or plt.subplots(figsize=(7, 3))[1]
+    n, m = X.shape
+    xr = {i: k / max(n - 1, 1) for k, i in enumerate(ro)}
+    xc = {j: k / max(m - 1, 1) for k, j in enumerate(co)}
+    for i in range(n):
+        for j in range(m):
+            if X[i, j] == 0:
+                continue
+            ks = [k for k, b in enumerate(blocks) if b.masks[0][i] and b.masks[1][j]]
+            if not ks:
+                ax.plot([xr[i], xc[j]], [1, 0], color="0.8", lw=0.8, zorder=1)
+            for s, k in enumerate(ks):
+                off = (s - (len(ks) - 1) / 2) * 0.006
+                ax.plot([xr[i] + off, xc[j] + off], [1, 0], color=_COLORS[k % len(_COLORS)],
+                        lw=1.6, zorder=2)
+    rl, cl = (labels or [None, None])
+    for i in range(n):
+        ax.plot(xr[i], 1, "o", color="0.25", ms=6, zorder=3)
+        ax.text(xr[i], 1.07, str(rl[i]) if rl is not None else str(i), ha="center", va="bottom",
+                fontsize=8)
+    for j in range(m):
+        ax.plot(xc[j], 0, "s", color="0.25", ms=6, zorder=3)
+        ax.text(xc[j], -0.07, str(cl[j]) if cl is not None else str(j), ha="center", va="top",
+                fontsize=8)
+    ax.text(-0.04, 1, "rows", ha="right", va="center", fontsize=8, color="0.3")
+    ax.text(-0.04, 0, "columns", ha="right", va="center", fontsize=8, color="0.3")
+    ax.set_xlim(-0.12, 1.04)
+    ax.set_ylim(-0.25, 1.25)
+    ax.axis("off")
+    if title:
+        ax.set_title(title)
     return ax

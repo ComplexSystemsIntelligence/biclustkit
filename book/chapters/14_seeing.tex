@@ -7,11 +7,11 @@ A list of index sets is hard to read; a good picture of the same blocks is read 
 {How do the blocks look in the data, how do they relate to each other, and who belongs to several?}
 {The data and a \code{BlockSet}}
 {Reordered heatmaps, profiles, overlap matrices, hypergraphs, lattices}
-{\code{viz.block\_order}, \code{viz.plot\_blocks}, \code{viz.plot\_profiles}, \code{viz.plot\_overlap}, \code{viz.to\_hypergraph}, \code{viz.plot\_lattice}, \code{viz.plot\_memberships}, \code{viz.plot\_tensor\_block}}
+{\code{viz.block\_order}, \code{ordering.seriate}, \code{viz.plot\_blocks}, \code{viz.plot\_bigraph}, \code{viz.plot\_profiles}, \code{viz.plot\_overlap}, \code{viz.to\_hypergraph}, \code{viz.plot\_lattice}, \code{viz.plot\_memberships}, \code{viz.plot\_tensor\_block}}
 
 \section{Reordering}\label{sec:seeing:order}
 
-The order of the rows and columns of a data matrix is usually arbitrary --- alphabetical, by identifier, by time of recording --- and in that order blocks are invisible (\cref{fig:01_foundations/plot_01_local_structure_1}). Reordering the rows and columns so that related ones are next to each other is the oldest technique of visual data analysis, studied as \emph{seriation} or matrix reordering for more than a century \cite{liiv:2010}. Two situations differ. Without blocks, a seriation method looks for an order that makes the matrix look structured; the \code{cocross} toolbox of our group provides barycentric, spectral and crossing-minimising seriations, and \code{block\_order} uses its barycentric seriation for a matrix without blocks. With blocks, the order should bring the members of every block together. \code{block\_order} sorts the categories of every dimension lexicographically by their membership pattern: first the members of the first block, among them first those that are also in the second, and so on. Disjoint blocks become contiguous rectangles, nested blocks nested rectangles; overlapping blocks cannot in general all be contiguous at once, and the lexicographic order favours the earlier blocks of the list, which is why the blocks should be sorted by importance before drawing.
+The order of the rows and columns of a data matrix is usually arbitrary --- alphabetical, by identifier, by time of recording --- and in that order blocks are invisible (\cref{fig:01_foundations/plot_01_local_structure_1}). Reordering the rows and columns so that related ones are next to each other is the oldest technique of visual data analysis, studied as \emph{seriation} or matrix reordering for more than a century \cite{liiv:2010}. Two situations differ. Without blocks, a seriation method looks for an order that makes the matrix look structured; the \code{cocross} toolbox of our group provides fifteen of them, from the barycenter and sifting heuristics of graph drawing through the spectral order, the bond energy algorithm (\code{bea}), rank order clustering (\code{roc}) and the optimal leaf ordering of a dendrogram (\code{olo}) to an exact search for small matrices; \code{ordering.seriate} calls them by name, and \cref{sec:cocluster:order} compares five on one matrix. With blocks, the order should bring the members of every block together. \code{block\_order} sorts the categories of every dimension lexicographically by their membership pattern: first the members of the first block, among them first those that are also in the second, and so on; categories with the same pattern, and the categories outside every block, are then ordered by a \code{cocross} seriation, so that the structure inside and between the blocks also shows. Disjoint blocks become contiguous rectangles, nested blocks nested rectangles; overlapping blocks cannot in general all be contiguous at once, and the lexicographic order favours the earlier blocks of the list, which is why the blocks should be sorted by importance before drawing.
 
 \code{plot\_blocks} draws the reordered matrix as a heatmap and colours the cells of every block, blending the colours where blocks overlap and labelling every block at its centre. For binary data the ones are drawn in a light grey so that the colours stay readable; for small matrices a grid separates the cells, and labels can be given for both dimensions.
 
@@ -27,7 +27,7 @@ A heatmap shows where a block is; a profile plot shows what it is. \code{plot\_p
 
 \section{How the blocks relate}\label{sec:seeing:relations}
 
-Three pictures show the relations between the blocks rather than the blocks in the data. The \emph{overlap matrix} of \code{plot\_overlap} shows the cell Jaccard similarity of every pair of blocks (\cref{fig:11_visualization/plot_01_seeing_1}, right). A set of blocks found by a method should have a light overlap matrix, with a few darker cells where blocks share members by design; a dark matrix signals redundant blocks that should be merged (\cref{ch:factors}).
+Several pictures show the relations between the blocks rather than the blocks in the data. The \emph{overlap matrix} of \code{plot\_overlap} shows the cell Jaccard similarity of every pair of blocks (\cref{fig:11_visualization/plot_01_seeing_1}, right). A set of blocks found by a method should have a light overlap matrix, with a few darker cells where blocks share members by design; a dark matrix signals redundant blocks that should be merged (\cref{ch:factors}).
 
 The \emph{hypergraph} view treats the blocks as hyperedges over the members of one dimension: every block is a set of women, of genes or of universities. \code{to\_hypergraph} returns a \code{hatvis.Hypergraph} (with weighted incidences for fuzzy blocks), which the \code{hatvis} toolbox draws as hulls around the members of every hyperedge and analyses with the measures of hypergraph theory: centrality of members, overlap of hyperedges, communities. Members that sit in several hulls are the bridges between the blocks.
 
@@ -36,6 +36,8 @@ The \emph{hypergraph} view treats the blocks as hyperedges over the members of o
 The \emph{containment order} of the blocks, drawn by \code{plot\_lattice}, connects every block to the smallest blocks that contain it. For the closed biclusters of a binary matrix it is the concept lattice of \cref{ch:fourviews}; for any other set of blocks it shows which blocks refine which (\cref{fig:11_visualization/plot_01_seeing_2}, right). The lattice of a real data set grows quickly; restrict it to the largest blocks or to a part of interest.
 
 \exf{11_visualization/plot_01_seeing_2}[Hypergraph and containment order]{Left: the five tiles as hyperedges over the women, drawn by \code{hatvis}. Right: the containment order of the closed biclusters of at least three women and three events.}
+
+The fourth picture is the bipartite graph of \cref{fig:01_foundations/plot_03_four_names_2}. \code{plot\_bigraph} draws the rows and columns as two layers of nodes and the block edges in the colours of the blocks; it suits small matrices and blocks whose members should be named, and for binary relations it is the natural picture of a block as a biclique. For larger graphs the \code{cocross} drawing of \code{ordering.plot\_bipartite} orders both layers to reduce the crossings, and its crossing counts measure how far the relation is from a set of disjoint blocks.
 
 \section{Fuzzy and multi-way blocks}\label{sec:seeing:fuzzy}
 
@@ -49,7 +51,7 @@ Sort the blocks by importance before drawing, so that the reordering favours the
 \begin{itemize}
 \item Reordering by block membership turns blocks into rectangles; without blocks, seriation (\code{cocross}) reveals structure.
 \item Heatmaps show where the blocks are, profiles what pattern they follow.
-\item The overlap matrix, the hypergraph of the members (\code{hatvis}) and the containment order show how the blocks relate.
+\item The overlap matrix, the hypergraph of the members (\code{hatvis}), the containment order and the bipartite graph show how the blocks relate.
 \item Fuzzy blocks are shown by their membership profiles, multi-way blocks by two-dimensional projections and slice densities.
 \end{itemize}
 \end{summarybox}

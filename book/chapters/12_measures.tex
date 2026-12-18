@@ -1,0 +1,214 @@
+\chapter{Measuring blocks}\label{ch:measures}
+\begin{roadmap}
+How good is a set of blocks? With a ground truth the found blocks can be compared with the planted ones; without it, only the blocks and the data remain. This chapter treats both situations. It first builds the external measures from a single quantity, the Jaccard similarity of two blocks, and shows on a small drawing how recovery, relevance and the consensus score combine it. It then distorts a set of planted blocks in eight controlled ways and in three continuous ones, so that the reaction of every measure can be seen rather than described. The second half turns to data without a truth: the internal measures of a block and of a partition, and the question every search must answer, whether a block is real, by tests, by stability and by held-out data.
+\end{roadmap}
+
+\taskcard{Found blocks, with or without reference blocks}
+{How well do the blocks match the truth, and in what sense? Without a truth: are they real?}
+{Found blocks; reference blocks, or the data and the estimator}
+{External measures; internal measures; $p$-values and stability scores per block}
+{\code{metrics.external\_report}, \code{metrics}, \code{ordering.cell\_measures}, \code{significance}}
+
+\section{Comparing found blocks with true ones}\label{sec:bench:compare}
+
+Let $\Bs$ be the blocks found by a method and $\Bs^\ast$ the reference blocks. Comparing them is harder than comparing two partitions, for three reasons: the two sets may have different sizes, blocks may overlap, and most cells may belong to no block at all. The measures in use differ in how they handle these complications, and each answers a slightly different question. All of them are one for a perfect match and zero for no overlap. This section builds them step by step, from the comparison of two blocks to the comparison of two sets.
+
+\subsection{Two blocks: the Jaccard similarity}
+
+The basic similarity of two blocks is the \emph{Jaccard similarity of their cells}, the number of cells they share divided by the number of cells in either:
+\begin{equation}\label{eq:measures:jaccard}
+\J(\Bk,\Bk')=\frac{|\Bk\cap\Bk'|}{|\Bk\cup\Bk'|}.
+\end{equation}
+Because a block is a product of a row set and a column set, its intersection with another block is again a block, the product of the common rows and the common columns, and $|\Bk\cap\Bk'|=|\Rs\cap\Rs'|\cdot|\Cs\cap\Cs'|$. \Cref{fig:measures:jaccard} works out an example: two $4\times4$ blocks that share two rows and three columns have $2\cdot3=6$ common cells out of $16+16-6=26$, and $\J=0.23$. The product makes the Jaccard similarity strict: a block that has the right rows and half of the right columns has a similarity of only one half, and one with half the rows and half the columns only one quarter.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=5.5mm,y=-5.5mm]
+\foreach \i in {0,...,7}{\foreach \j in {0,...,7}{\draw[fcgray!40] (\j,\i) rectangle ++(1,1);}}
+\fill[fcblue!35] (0,0) rectangle (4,4);
+\fill[fcverm!35] (1,2) rectangle (5,6);
+\fill[fcblue!60!fcverm!60] (1,2) rectangle (4,4);
+\draw[fcblue!80!black, very thick] (0,0) rectangle (4,4);
+\draw[fcverm!80!black, very thick] (1,2) rectangle (5,6);
+\node[font=\small\bfseries, text=fcblue!80!black] at (0.5,0.5) {$\Bk$};
+\node[font=\small\bfseries, text=fcverm!80!black] at (4.5,5.5) {$\Bk'$};
+\draw[decorate, decoration={brace, amplitude=3pt, mirror}, thick] (-0.2,2) -- (-0.2,4) node[midway, left=3pt, font=\footnotesize, align=right] {2 common\\rows};
+\draw[decorate, decoration={brace, amplitude=3pt, mirror}, thick] (1,6.2) -- (4,6.2) node[midway, below=3pt, font=\footnotesize] {3 common columns};
+\node[anchor=west, align=left, font=\small] at (9,1.5) {$|\Bk|=4\cdot4=16,\quad|\Bk'|=4\cdot4=16$};
+\node[anchor=west, align=left, font=\small] at (9,3) {$|\Bk\cap\Bk'|=2\cdot3=6$};
+\node[anchor=west, align=left, font=\small] at (9,4.5) {$|\Bk\cup\Bk'|=16+16-6=26$};
+\node[anchor=west, align=left, font=\small] at (9,6) {$\J(\Bk,\Bk')=6/26=0.23$};
+\end{tikzpicture}
+\caption[The Jaccard similarity of two blocks]{The Jaccard similarity of two blocks. The intersection of two blocks is the product of their common rows and common columns (dark), so a partial match in both dimensions is penalised twice.}\label{fig:measures:jaccard}
+\end{figure}
+
+\subsection{Two sets: best matches and one-to-one matches}
+
+With several blocks on both sides, the Jaccard similarities form a $|\Bs^\ast|\times|\Bs|$ matrix, and the measures differ in how they read it. Preli\'c et al.\ defined the \emph{match score} of one set with respect to another as the average, over its blocks, of their best Jaccard match in the other set \cite{prelic:2006}. Used in both directions it gives two measures:
+\begin{equation}\label{eq:measures:match}
+\text{recovery}=\frac{1}{|\Bs^\ast|}\sum_{\Bk^\ast\in\Bs^\ast}\max_{\Bk\in\Bs}\J(\Bk^\ast,\Bk),\qquad
+\text{relevance}=\frac{1}{|\Bs|}\sum_{\Bk\in\Bs}\max_{\Bk^\ast\in\Bs^\ast}\J(\Bk,\Bk^\ast).
+\end{equation}
+\emph{Recovery} asks whether every true block was found; it does not penalise spurious blocks. \emph{Relevance} asks whether every found block is real; it does not penalise missed ones. A method that returns thousands of blocks has a high recovery and a low relevance; a method that returns one perfect block out of three has a relevance of one and a recovery of one third. The two must be read together.
+
+The best match lets one found block serve several true ones. The \emph{consensus score} forbids this: it pairs the blocks one to one by the Hungarian algorithm, maximising the total Jaccard similarity, and divides the total by the size of the larger set \cite{hochreiter:2010}. It penalises missing blocks, extra blocks and merged blocks alike. \Cref{fig:measures:matching} contrasts the two readings on a found set that merged two true blocks into one: recovery credits the merged block twice, the consensus score only once.
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[tb/.style={draw=fcgray!80!black, fill=fcgray!15, rounded corners=2pt, minimum width=11mm, minimum height=7mm, font=\small},
+  fb/.style={draw=fcblue!80!black, fill=fcblue!15, rounded corners=2pt, minimum width=11mm, minimum height=7mm, font=\small},
+  w/.style={font=\scriptsize, fill=white, inner sep=1pt}]
+\begin{scope}
+\node[font=\small\bfseries] at (1.6,1) {best matches};
+\node[tb] (t1) at (0,0) {$\Bk^\ast_1$}; \node[tb] (t2) at (0,-1.3) {$\Bk^\ast_2$}; \node[tb] (t3) at (0,-2.6) {$\Bk^\ast_3$};
+\node[fb] (f1) at (3.2,-0.65) {$\Bk_1$}; \node[fb] (f2) at (3.2,-2.6) {$\Bk_2$};
+\draw[fcverm, very thick] (t1) -- node[w]{0.5} (f1);
+\draw[fcverm, very thick] (t2) -- node[w]{0.5} (f1);
+\draw[fcverm, very thick] (t3) -- node[w]{0.9} (f2);
+\node[align=left, font=\small, anchor=north west] at (-0.6,-3.3) {recovery $=(0.5+0.5+0.9)/3=0.63$\\relevance $=(0.5+0.9)/2=0.70$};
+\end{scope}
+\begin{scope}[xshift=7.5cm]
+\node[font=\small\bfseries] at (1.6,1) {one-to-one (Hungarian)};
+\node[tb] (u1) at (0,0) {$\Bk^\ast_1$}; \node[tb] (u2) at (0,-1.3) {$\Bk^\ast_2$}; \node[tb] (u3) at (0,-2.6) {$\Bk^\ast_3$};
+\node[fb] (g1) at (3.2,-0.65) {$\Bk_1$}; \node[fb] (g2) at (3.2,-2.6) {$\Bk_2$};
+\draw[fcverm, very thick] (u1) -- node[w]{0.5} (g1);
+\draw[fcgray!60, dashed] (u2) -- node[w]{0.5} (g1);
+\draw[fcverm, very thick] (u3) -- node[w]{0.9} (g2);
+\node[align=left, font=\small, anchor=north west] at (-0.6,-3.3) {consensus $=(0.5+0.9)/\max(3,2)=0.47$\\$\Bk^\ast_2$ stays unmatched};
+\end{scope}
+\end{tikzpicture}
+\end{adjustbox}
+\caption[Best matches and one-to-one matches]{Three true blocks (grey) and two found blocks (blue), of which $\Bk_1$ merges $\Bk^\ast_1$ and $\Bk^\ast_2$; the numbers are Jaccard similarities. The match scores let $\Bk_1$ serve two true blocks; the consensus score pairs the blocks one to one and leaves a true block unmatched.}\label{fig:measures:matching}
+\end{figure}
+
+\subsection{Covered cells}
+
+Two further families compare cells rather than blocks. The \emph{clustering error} and the \emph{relative non-intersecting area} (RNIA) of Patrikainen and Meil\u{a} count a cell as many times as blocks cover it \cite{patrikainen:2006}. With $U$ the size of the union of the two coverages (with multiplicities), RNIA reports the share of $U$ covered by both, and the clustering error the share of $U$ in the optimal one-to-one matching of the blocks; the package reports both as similarities ($1-$error), so that one is best. They judge the shapes and positions of the blocks together and are sensitive to overlaps.
+
+\emph{Cell precision and recall} treat the union of the found blocks as a prediction of the union of the true blocks: precision is the share of covered cells that are truly in a block, recall the share of true block cells that are covered. They ignore which block a cell belongs to, and they are the right measures when the question is where the signal is rather than how it is organised. For partitions, as in the co-clustering of \cref{ch:cocluster}, the adjusted Rand index of the row and of the column labels is the usual measure \cite{hubert:1985}. All of them come from one call:
+
+\begin{lstlisting}
+rep = bk.metrics.external_report(found, truth)
+# {'recovery', 'relevance', 'consensus', 'ce', 'rnia', 'cell_precision',
+#  'cell_recall', 'cell_f1', 'n_found', 'n_reference'}
+\end{lstlisting}
+
+\Cref{tab:measures:penalise} summarises what each measure punishes. The measures are not alternatives but views: each is blind to some error, and the errors a method tends to make decide which views matter.
+
+\begin{table}[htbp]\centering\small
+\caption[What the external measures penalise]{What the external measures penalise. A dot means that the error lowers the measure; the rows follow the distortions of \cref{sec:measures:react}.}\label{tab:measures:penalise}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccccc@{}}\toprule
+error & recov. & relev. & cons. & CE & RNIA & cell prec. & cell rec. \\\midrule
+true block missed & $\bullet$ & & $\bullet$ & $\bullet$ & $\bullet$ & & $\bullet$ \\
+spurious block & & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & \\
+block split & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & & & \\
+blocks merged & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & \\
+block too small & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & & $\bullet$ \\
+block too large & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & \\\bottomrule
+\end{tabular}
+\end{table}
+
+\section{How the measures react}\label{sec:measures:react}
+
+Definitions say what a measure computes; seeing it react to known errors says what it means. The example starts from three planted blocks in a $60\times40$ matrix and builds eight found block sets, each with one kind of error (\cref{fig:10_evaluation/plot_04_measures_1}): the exact blocks, one block missing, three random extra blocks, one block split in two, two overlapping blocks merged, all blocks shrunk to 70\% of their rows and columns, all enlarged by 30\%, and every block replaced by four random fragments of half its rows and half its columns.
+
+\pysnippet{examples/10_evaluation/plot_04_measures.py}{scenarios}
+
+\exf{10_evaluation/plot_04_measures_1}[Eight controlled distortions of planted blocks]{Eight found block sets (colours) over three planted blocks (grey): the exact blocks and seven kinds of error.}
+
+The table of scores, drawn in \cref{fig:10_evaluation/plot_04_measures_2}, reads like a diagnosis. \emph{A missing block} costs recovery, consensus and the cell measures a third (0.67, 0.73), while relevance and cell precision stay at one: what was found is right. \emph{Three extra blocks} leave recovery and cell recall at one and halve relevance (0.52) and consensus (0.50); cell precision drops less (0.84), because the extra blocks are small. \emph{A split block} keeps RNIA and both cell measures at one --- the same cells are covered --- while recovery (0.83), relevance (0.75) and consensus (0.62) see two half blocks where one should be. \emph{A merge} is penalised by every block measure (recovery 0.54, consensus 0.44) and, because the merged block covers cells between the two, also by cell precision (0.68). \emph{Shrunk blocks} show the strictness of the product in \cref{eq:measures:jaccard}: keeping 70\% of the rows and of the columns keeps 49\% of the cells, and every block measure falls to 0.48 while precision stays one. \emph{Enlarged blocks} are the mirror image, with recall at one and precision at 0.64. \emph{Fragments} are the hardest case: cell precision is still one, because every fragment lies in a true block, but the consensus score collapses to 0.06, since no one-to-one pairing can assemble a block from twelve small pieces.
+
+\exf{10_evaluation/plot_04_measures_2}[Every measure under every distortion]{The seven external measures (columns) under the eight distortions (rows) of \cref{fig:10_evaluation/plot_04_measures_1}.}
+
+The second part of the example varies three distortions continuously: the share of each block's rows and columns that is kept, the number of random extra blocks, and the number of pieces into which each block is cut along its rows.
+
+\pysnippet{examples/10_evaluation/plot_04_measures.py}{curves}
+
+\Cref{fig:10_evaluation/plot_04_measures_3} shows three different shapes. As blocks shrink, the five block-level measures fall together and quadratically, from one to about 0.1 at 30\% of the rows and columns, while cell precision stays at one. As extra blocks are added, recovery and cell recall do not move at all; relevance and consensus decline roughly like $3/(3+k)$, to about 0.3, and RNIA, the clustering error and cell precision fall more slowly, to about 0.55--0.65, because each extra block is small. As blocks are cut into pieces, RNIA and both cell measures stay at one --- the pieces cover exactly the true cells --- recovery, relevance and the clustering error fall to about 0.15, and consensus falls fastest, to 0.03 at eight pieces. A method that fragments its blocks, as enumeration does in noise (\cref{ch:enum}), looks perfect by cell precision and recall and useless by consensus; both are right about different questions.
+
+\exf{10_evaluation/plot_04_measures_3}[Measures under continuous distortions]{The external measures as each block is shrunk (left), as random blocks are added (middle) and as each block is cut into pieces along its rows (right).}
+
+\begin{hintbox}{Which measure to report}
+Report recovery and relevance together, and the numbers of found and true blocks; add the consensus score when the number of blocks matters, RNIA when their exact extent matters, and cell precision and recall when only the location of the signal matters. Avoid reporting a single measure: as the curves show, every one of them can be satisfied by a method that returns too many, too few or too fragmented blocks.
+\end{hintbox}
+
+\section{Measures without a ground truth}\label{sec:measures:internal}
+
+On real data the truth is unknown, and only the blocks and the data remain. \emph{Internal measures} judge each block by the pattern it was meant to have; they were introduced with the patterns in \cref{sec:taxonomy:measures} and are collected in \code{bk.metrics} (\code{internal\_report} computes them all): the mean squared residue for additive blocks, the variance for constant ones, the purity (share of ones) for binary blocks, and the order score for trends. They are necessary but not sufficient. Every method optimises one of them, so a method always scores well by its own measure, and every one of them can be improved by making the block smaller: a single cell has zero residue and a purity of one. Internal measures must therefore be read with the size of the block, and compared across methods only by a measure that none of the methods optimised.
+
+For a co-clustering, the internal measures judge the whole partition. The \emph{grouping efficacy} of cell formation, which \code{SeriationCoclustering} maximises (\cref{sec:cocluster:order}), counts the ones that fall into the diagonal cells against the zeros inside them and the ones outside; the bipartite \emph{modularity} compares the weight inside the blocks with that expected from the row and column sums (\cref{sec:spectral:modularity}). \code{ordering.cell\_measures} computes both, with the densities inside and outside the cells and the counts of exceptional elements and voids, through the \code{cocross} toolbox, so that the partitions of different methods can be compared on the same scale.
+
+Internal measures say whether a block has its pattern. They cannot say whether a pattern of that strength would arise by chance in a matrix of that size, nor whether the search would find the block again. These are the questions of the rest of the chapter.
+
+\section{Is a block real?}\label{sec:significance:questions}
+
+Every search finds blocks, also in pure noise. A block found by a method may be a real structure of the data or an artefact of the search, and three questions help to decide. Is the block better than a \emph{random block of the same shape}? This is the question of a permutation test. Is \emph{every dimension} of the block needed, or would the block be just as good with other rows, or other columns? This is the question of the dimension-wise tests of MDMBC (\cref{ch:mdmbc}). And would the search \emph{find the block again} on other data from the same source? This is the question of stability. Several methods build the first question into their search: the plaid model keeps a layer only if it beats layers fitted to permuted residuals \cite{lazzeroni:2002,turner:2005}, LAS scores blocks by a Bonferroni-corrected tail probability \cite{shabalin:2009}, and SAMBA scores them by the likelihood ratio of a statistical model of the bipartite graph \cite{tanay:2002}.
+
+\subsection{Permutation and dimension tests}\label{sec:significance:tests}
+
+The permutation test of \code{significance.permutation\_test} compares a statistic of the block --- its mean, its share of non-zero cells, or its residue, for which smaller is better --- with the same statistic of many random blocks of the same shape, drawn by choosing the same number of categories in every dimension at random. The $p$-value is the share of random blocks that are at least as good, with the usual correction $(1+\#\{\text{better}\})/(1+\#\{\text{random}\})$.
+
+The dimension-wise tests of \code{significance.dimension\_tests} follow the MDMBC paper \cite{kosztyan:2022}. For every block and every dimension $d$, the cells of the block are compared with the cells of its dimensional negation --- same categories in the other dimensions, categories outside the block in dimension $d$ --- by a two-sample $t$-test of the means (one-sided with \code{alternative="greater"}) and an $F$-test of the variances. With many blocks and dimensions, many tests are made, and the $p$-values are adjusted with the false discovery rate procedure of Benjamini and Hochberg \cite{benjamini:1995}, which keeps the expected share of false rejections among all rejections below the level $\alpha$. A block is significant when it is significant in every dimension that can be tested.
+
+\subsection{Selection makes tests optimistic}\label{sec:significance:selection}
+
+The example runs ISA with permissive thresholds on two matrices of $100\times50$ cells: one of pure standard normal noise, and one with two planted blocks of mean 1.5 in noise of standard deviation 1.
+
+\pysnippet{examples/10_evaluation/plot_03_significance.py}{noise}
+
+On pure noise ISA finds 93 modules, and every one of them has a permutation $p$-value below 0.01. On the matrix with blocks it finds 6 modules, all with $p<0.01$ as well. The test does not separate the two cases at all. The reason is not a flaw of the test but of its use: ISA selected each module \emph{because} its rows and columns have high values, and a random block of the same shape has not been selected. Compared with random blocks, a selected block always looks good. The dimension-wise tests are fooled in the same way:
+
+\pysnippet{examples/10_evaluation/plot_03_significance.py}{dimtests}
+
+All 93 noise modules are significant in both dimensions after FDR adjustment, because their rows were chosen for being high on their columns and their columns for being high on their rows. This is the problem of \emph{selective inference}: a test computed on the data that selected the hypothesis is not valid for that hypothesis. The tests remain useful in two situations. They are valid for blocks that were defined independently of the data being tested, for example blocks found on one part of the data and tested on another part. And they are informative \emph{between} the blocks of one search: a block that fails a dimension test even though the search selected it has a dimension that adds nothing, as the dense-rows artefact of \cref{ch:mdmbc} shows.
+
+\subsection{Stability}\label{sec:significance:stability}
+
+Stability asks a question that selection cannot fake: whether the search finds the same block on other data from the same source \cite{meinshausen:2010}. With only one data set at hand, subsamples stand in for new data. \code{significance.bootstrap\_stability} fits the estimator to the full data and to \code{n\_boot} subsamples of the rows (or of another dimension), each with a share \code{fraction} of them, maps the blocks of every subsample back to the full index set, and records for every block of the full fit its best Jaccard match among the blocks of the subsample, both restricted to the subsampled rows. The stability of a block is the mean of these matches, so it is the recovery of \cref{eq:measures:match} for a single block, with the full fit playing the role of the truth.
+
+\begin{algobox}{Subsampling stability of blocks}{significance:stability}
+\begin{algorithm}[H]
+\KwIn{estimator, data $\mX$, number of subsamples $B$, fraction $f$, dimension $d$}
+\KwOut{a stability score in $[0,1]$ for every block}
+$\Bs\leftarrow$ blocks of the estimator fitted to $\mX$\;
+\For{$b\leftarrow1$ \KwTo $B$}{
+  $S\leftarrow$ a random subset of $\lfloor f n_d\rfloor$ categories of dimension $d$\;
+  $\Bs_b\leftarrow$ blocks of the estimator fitted to $\mX$ restricted to $S$, mapped back to the full index set\;
+  \ForEach{$\Bk\in\Bs$}{$s_{\Bk,b}\leftarrow\max_{\Bk'\in\Bs_b}\J(\Bk|_S,\Bk')$}
+}
+\Return $\frac1B\sum_bs_{\Bk,b}$ for every $\Bk\in\Bs$\;
+\end{algorithm}
+\end{algobox}
+
+\pysnippet{examples/10_evaluation/plot_03_significance.py}{stability}
+
+On pure noise the most stable module reaches 0.61, and most stay far lower: a random module is found again in parts at best. On the matrix with two planted blocks, two modules have stabilities of 0.98 and 0.90 --- the planted blocks --- and the other four fall to 0.15 and below (\cref{fig:10_evaluation/plot_03_significance_1}). The gap between the real blocks and the rest is wide, and no threshold on a $p$-value would have produced it.
+
+\exf[0.65\textwidth]{10_evaluation/plot_03_significance_1}[Stability separates real blocks from noise]{Subsampling stability of the blocks found by ISA in pure noise and in data with two planted blocks.}
+
+\subsection{Testing on held-out data}\label{sec:significance:holdout}
+
+Sample splitting restores the validity of the tests. Split the rows at random into a training half and a test half; run the search on the training half; for every block, take its columns and ask whether the test half contains rows that are high on these columns, for example by a one-sided test of the row means of the test half over the block columns against the row means over random column sets of the same size. A block of pure noise has columns that mean nothing for new rows, and the test fails; a real block brings its columns into the test half, where its own rows light up. The price is power: half the rows are used for the search and half for the test. The same idea applies to every dimension, and it is the bridge between the descriptive use of the tests above and a confirmatory one.
+
+\begin{hintbox}{A practical protocol}
+Run the search, then compute the stability of every block on 20--50 subsamples of 80\% of the rows (and, for small numbers of columns, of the columns as well). Keep the blocks whose stability clearly exceeds the largest stability reached on a matrix of the same size whose cells have been permuted, which is the best estimate of what noise can do. Report the permutation and dimension tests only as descriptions of the kept blocks, or compute them on held-out data.
+\end{hintbox}
+
+\begin{summarybox}{Measuring blocks}
+\begin{itemize}
+\item All external measures start from the Jaccard similarity of two blocks, which is strict because it multiplies the row and column overlaps.
+\item Recovery asks whether every true block was found, relevance whether every found block is real; the consensus score pairs blocks one to one; the clustering error and RNIA compare covered cells with multiplicities; cell precision and recall compare the union of the blocks.
+\item Controlled distortions show what each measure is blind to: extra blocks do not touch recovery, splits do not touch RNIA, fragments do not touch cell precision, and only the consensus score catches all of them.
+\item Internal measures check the pattern of a block but reward small blocks; efficacy and modularity judge a whole partition.
+\item Computed on the data that selected the block, permutation and dimension tests are optimistic; subsampling stability and held-out tests separate real blocks from artefacts.
+\end{itemize}
+\end{summarybox}
+
+\begin{exercises}
+\item Construct found and true block sets with recovery 1 and relevance 0.1, and with recovery 0.33 and relevance 1. What are their consensus scores?
+\item Show that keeping a share $f$ of the rows and of the columns of every block gives a recovery of about $f^2$. Compare with the left panel of \cref{fig:10_evaluation/plot_04_measures_3}.
+\item Why can a method score higher on cell recall than on recovery? Give an example.
+\item Permute the cells of the planted-block matrix and compute the stability of the ISA modules. What is the largest stability reached?
+\item Implement the held-out test of \cref{sec:significance:holdout} for ISA and apply it to the noise and the planted-block matrix.
+\item How many of 93 independent tests at level 0.05 would be rejected under the null hypothesis without adjustment, and how many after Benjamini--Hochberg adjustment at FDR 0.05?
+\end{exercises}

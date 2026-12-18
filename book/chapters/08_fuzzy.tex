@@ -75,7 +75,7 @@ merge blocks whose fuzzy Jaccard similarity exceeds a threshold; a member is cri
 \end{algorithm}
 \end{algobox}
 
-The \emph{fuzzy Jaccard similarity} of two fuzzy blocks is the sum of the minima of their cell memberships over the sum of the maxima, where the membership of a cell is the product of the memberships of its indices; \code{metrics.fuzzy\_recovery} averages, over the reference blocks, the best fuzzy Jaccard match among the found blocks, in the same way as the crisp recovery of \cref{ch:bench}.
+The \emph{fuzzy Jaccard similarity} of two fuzzy blocks is the sum of the minima of their cell memberships over the sum of the maxima, where the membership of a cell is the product of the memberships of its indices; \code{metrics.fuzzy\_recovery} averages, over the reference blocks, the best fuzzy Jaccard match among the found blocks, in the same way as the crisp recovery of \cref{ch:measures}.
 
 \pysnippet{examples/07_fuzzy/plot_01_fuzzy.py}{fmdmbc}
 
@@ -84,7 +84,7 @@ The generator \code{make\_fuzzy\_blocks} plants blocks with a core of membership
 \exf{07_fuzzy/plot_01_fuzzy_1}[Fuzzy co-clustering and fuzzy MDMBC]{Left: FCCM memberships of the objects, sorted by cluster and membership; the triangles mark the mixed objects. Middle: a matrix with three fuzzy blocks. Right: the row and column memberships of the first fuzzy MDMBC block, sorted.}
 
 \begin{hintbox}{Fuzzy or crisp}
-Use FCCM or Fuzzy CoDoK when every object should belong to some group and the question is how strongly; start with $\lambda$ between 0.1 and 0.5 and look at the distribution of the largest memberships. Use fuzzy MDMBC when blocks are islands in a background and their boundaries are uncertain. A block that only becomes visible with graded memberships is worth checking with the stability analysis of \cref{ch:significance}.
+Use FCCM or Fuzzy CoDoK when every object should belong to some group and the question is how strongly; start with $\lambda$ between 0.1 and 0.5 and look at the distribution of the largest memberships. Use fuzzy MDMBC when blocks are islands in a background and their boundaries are uncertain. A block that only becomes visible with graded memberships is worth checking with the stability analysis of \cref{sec:significance:questions}.
 \end{hintbox}
 
 \begin{summarybox}{Fuzzy biclustering}

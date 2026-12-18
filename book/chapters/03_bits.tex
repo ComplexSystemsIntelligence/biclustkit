@@ -43,7 +43,7 @@ Start from the meaning of the data: a quantile that matches the expected share o
 
 \section{Blocks that do not depend on the threshold}\label{sec:bits:stack}
 
-Instead of choosing one threshold, \code{ThresholdStack} binarizes the data at several and stacks the binary matrices along a new last dimension. The result is a binary $n\times m\times L$ array whose third dimension is the threshold level. A three-way block of this array selects rows, columns and threshold levels such that all its cells are one: the rows are above the threshold on the columns \emph{at every selected level}. A block that spans several levels does not depend on the exact threshold; a block that exists at a single level is an artefact of that level. The idea turns the choice of a parameter into a dimension of the data, and it lets the exact $N$-way enumeration of \cref{ch:nsets} do the robustness analysis.
+Instead of choosing one threshold, \code{ThresholdStack} binarizes the data at several and stacks the binary matrices along a new last dimension. The result is a binary $n\times m\times L$ array whose third dimension is the threshold level. A three-way block of this array selects rows, columns and threshold levels such that all its cells are one: the rows are above the threshold on the columns \emph{at every selected level}. A block that spans several levels does not depend on the exact threshold; a block that exists at a single level is an artefact of that level. The idea turns the choice of a parameter into a dimension of the data, and it lets the exact $N$-way enumeration of \cref{ch:multiway} do the robustness analysis.
 
 \begin{algobox}{Threshold-robust blocks}{bits:stack}
 \begin{algorithm}[H]
@@ -73,7 +73,7 @@ Five merged blocks remain, with recovery 0.82 and relevance 0.72 (\cref{fig:02_b
 
 \section{Graded instead of binary}\label{sec:bits:graded}
 
-A threshold makes a sharp decision where the data are uncertain: a value just below it counts as zero, a value just above as one. Two alternatives keep the uncertainty. The threshold stack keeps it as a dimension, as above. Fuzzy methods keep it as a membership: the fuzzy MDMBC of \cref{ch:fuzzy} works on intensities in $[0,1]$ and gives every row and column of a block a graded membership, and the fuzzy co-clustering methods of the same chapter work on counts directly. For count data, the latent block model with a Poisson distribution (\cref{ch:model}) avoids binarization altogether.
+A threshold makes a sharp decision where the data are uncertain: a value just below it counts as zero, a value just above as one. Two alternatives keep the uncertainty. The threshold stack keeps it as a dimension, as above. Fuzzy methods keep it as a membership: the fuzzy MDMBC of \cref{ch:fuzzy} works on intensities in $[0,1]$ and gives every row and column of a block a graded membership, and the fuzzy co-clustering methods of the same chapter work on counts directly. For count data, the latent block model with a Poisson distribution (\cref{ch:cocluster}) avoids binarization altogether.
 
 \begin{summarybox}{Binarization}
 \begin{itemize}

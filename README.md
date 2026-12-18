@@ -15,7 +15,7 @@ toolbox family of the [AbonyiLab](https://www.abonyilab.com) research group
 
 ## The book
 
-The book is in [`book/`](book): 23 chapters in five parts (foundations, biclustering a
+The book is in [`book/`](book): 18 chapters in five parts (foundations, biclustering a
 matrix, beyond two dimensions, evaluation, case studies), with every figure produced by an
 example script of [`examples/`](examples) and every code listing cut from them. Case studies
 use the yeast cell-cycle data, the alarm and operator-action log of an alkylation plant
@@ -88,7 +88,9 @@ checked.
 * `biclustkit.significance` – dimension-wise t/F tests (MDMBC), permutation tests, bootstrap stability
 * `biclustkit.select` – merging, containment removal, greedy and MDL tiling
 * `biclustkit.benchmark` – planted-block suites, tidy result tables, SRD ranking (via *srdkit*)
-* `biclustkit.viz` – reordered heatmaps (via *cocross*), profiles, memberships, lattices, hypergraphs (via *hatvis*)
+* `biclustkit.viz` – reordered heatmaps (via *cocross*), profiles, memberships, lattices, bipartite graphs, hypergraphs (via *hatvis*)
+* `biclustkit.ordering` – the *cocross* bridge: seriation, block orders, `Schema` conversion, cell measures, structure test; `SeriationCoclustering` builds a co-clustering on it
+* scikit-learn compatible: every two-way estimator passes `check_estimator` and has the `BiclusterMixin` interface
 * `biclustkit.io` – R *biclust* text format, FIMI/SPMF transactions, JSON
 * `biclustkit.datasets` – generators (planted, fuzzy, linked tables, book toy example) and loaders
   (Southern Women, Les Misérables, Leiden Ranking, Erasmus mobility, event logs)

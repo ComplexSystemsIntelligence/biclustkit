@@ -136,7 +136,7 @@ class FABIA(BaseBlockEstimator):
             Ez = np.zeros((p, l))
             Ezz = np.zeros((p, p))
             for j in range(l):
-                M = np.linalg.inv(LPL + np.diag(1.0 / np.maximum(xi[j], 1e-8)))
+                M = np.linalg.pinv(LPL + np.diag(1.0 / np.maximum(xi[j], 1e-8)))
                 ez = M @ (LPsi @ Y[:, j])
                 Ez[:, j] = ez
                 Ejj = M + np.outer(ez, ez)
@@ -144,7 +144,7 @@ class FABIA(BaseBlockEstimator):
                 xi[j] = np.sqrt(np.maximum(np.diag(Ejj), 1e-12))
             sxez = Y @ Ez.T / l
             Ezz /= l
-            L_new = (sxez - self.alpha * Psi[:, None] * np.sign(L)) @ np.linalg.inv(Ezz + 1e-8 * np.eye(p))
+            L_new = (sxez - self.alpha * Psi[:, None] * np.sign(L)) @ np.linalg.pinv(Ezz + 1e-8 * np.eye(p))
             # the Laplace prior can push a loading across zero: clip it at zero instead
             L_new[np.sign(L_new) * np.sign(L) < 0] = 0.0
             L = L_new
@@ -214,9 +214,11 @@ def _ssvd_layer(X, gamma=2.0, max_iter=50):
     n, m = X.shape
     U, s, Vt = np.linalg.svd(X, full_matrices=False)
     u, v = U[:, 0], Vt[0] * s[0]
-    sigma2 = max(np.sum((X - s[0] * np.outer(U[:, 0], Vt[0])) ** 2) / (n * m - n - m), 1e-8)
-    wv = np.abs(v) ** -gamma
-    wu = np.abs(u * s[0]) ** -gamma
+    dof = max(n * m - n - m, 1)
+    sigma2 = max(np.sum((X - s[0] * np.outer(U[:, 0], Vt[0])) ** 2) / dof, 1e-8)
+    tiny = 1e-12 * max(s[0], 1e-12)
+    wv = np.maximum(np.abs(v), tiny) ** -gamma
+    wu = np.maximum(np.abs(u * s[0]), tiny) ** -gamma
     for _ in range(max_iter):
         v_new = _sparse_vec(X.T @ u, wv, n, sigma2)
         if not v_new.any():
