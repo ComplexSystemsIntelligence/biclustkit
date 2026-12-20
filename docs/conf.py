@@ -1,7 +1,8 @@
 project = "biclustkit"
 author = "János Abonyi"
 copyright = "2026, János Abonyi"
-release = "0.1.0"
+import biclustkit
+release = biclustkit.__version__
 extensions = ["sphinx.ext.autodoc", "sphinx.ext.autosummary", "sphinx.ext.napoleon",
               "sphinx.ext.mathjax", "sphinx.ext.viewcode", "sphinx_gallery.gen_gallery"]
 autosummary_generate = True
