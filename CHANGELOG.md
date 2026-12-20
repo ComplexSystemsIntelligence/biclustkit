@@ -1,12 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12)
 * The companion book *Finding Blocks in Data* in `book/` (LaTeX, PDF, EPUB and
   web editions; 11 chapters in five parts). Every chapter opens with a roadmap
   and ends with a summary and a transition; every example is a numbered box
   with task, computation, results and lesson; every algorithm is traced step
-  by step on a small example; a statement on how the book was made, a reading
-  guide with a map of the chapters and a list of notation precede the text.
+  by step on a small example; the imprint states in one sentence how the
+  book was made; a reading guide with a map of the chapters and a list of
+  notation precede the text.
 * Gallery reorganised into twelve sections that follow the chapters of the book
   (39 examples; new: shopping baskets, exam points coded in bits,
   Close-by-One step by step, co-clustering a loan table step by step, the
