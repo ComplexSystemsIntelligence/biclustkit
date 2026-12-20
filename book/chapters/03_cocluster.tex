@@ -18,17 +18,17 @@ A small table shows what such a partition looks like and how the methods of the 
 \begin{example}{The loan table of a library}{cocluster:library}
 \extask Nine readers borrowed books in six genres; the table counts the loans. Do the readers and the genres fall into groups that go together?
 
-\pysnippet{examples/03_partitional/plot_00_steps.py}{data}
+\pysnippet{examples/03_partitional/plot_00_cocluster_steps.py}{data}
 
 \excompute In the order as recorded the table looks like noise. The \code{cocross} toolbox reorders the readers and the genres so that the table, drawn as a two-layer graph with a line for every loan, has as few crossing lines as possible (\cref{sec:cocluster:order} explains how); \code{SeriationCoclustering} then cuts the order into cells.
 
-\pysnippet{examples/03_partitional/plot_00_steps.py}{order}
+\pysnippet{examples/03_partitional/plot_00_cocluster_steps.py}{order}
 
-\pysnippet{examples/03_partitional/plot_00_steps.py}{cells}
+\pysnippet{examples/03_partitional/plot_00_cocluster_steps.py}{cells}
 
-\exf{03_partitional/plot_00_steps_1}[A loan table co-clustered]{The loans of nine readers in six genres. Left: as recorded. Middle: in the order of fewest crossings, where three cells appear along the diagonal. Right: the spectral embedding of \cref{ex:cocluster:spectral}, in which every group of readers (dots) sits next to its group of genres (squares).}
+\exf{03_partitional/plot_00_cocluster_steps_1}[A loan table co-clustered]{The loans of nine readers in six genres. Left: as recorded. Middle: in the order of fewest crossings, where three cells appear along the diagonal. Right: the spectral embedding of \cref{ex:cocluster:spectral}, in which every group of readers (dots) sits next to its group of genres (squares).}
 
-\exresult Ordering cuts the weighted number of crossings from 1938 to 392, and the table falls into three diagonal cells: readers 1, 4 and 7 borrow science and history, readers 3, 5 and 8 crime and thriller, readers 0, 2 and 6 romance and drama (\cref{fig:03_partitional/plot_00_steps_1}). The grouping efficacy of the three cells, the share of loans inside them discounted by the empty entries there, is 0.67; the remaining loans are the occasional borrowings outside a reader's group.
+\exresult Ordering cuts the weighted number of crossings from 1938 to 392, and the table falls into three diagonal cells: readers 1, 4 and 7 borrow science and history, readers 3, 5 and 8 crime and thriller, readers 0, 2 and 6 romance and drama (\cref{fig:03_partitional/plot_00_cocluster_steps_1}). The grouping efficacy of the three cells, the share of loans inside them discounted by the empty entries there, is 0.67; the remaining loans are the occasional borrowings outside a reader's group.
 
 \exlesson A co-clustering is a partition of both sides at once, and it is easy to see once the rows and the columns are in the right order. Every reader and every genre belongs to exactly one group, which is the defining assumption of the chapter.
 \end{example}
@@ -105,9 +105,9 @@ The trivial singular pair deserves a word. Its vectors are proportional to the s
 
 \excompute The steps of \cref{alg:spectral:dhillon} are written out with NumPy: degrees, scaling, singular value decomposition, and the second and third singular vectors scaled back by the degrees.
 
-\pysnippet{examples/03_partitional/plot_00_steps.py}{spectral}
+\pysnippet{examples/03_partitional/plot_00_cocluster_steps.py}{spectral}
 
-\exresult The singular values are 1.00, 0.87, 0.86, 0.20, 0.18 and 0.08: three values close to one and a clear gap after them, the spectral signature of three groups. In the plane of the second and third vectors (\cref{fig:03_partitional/plot_00_steps_1}, right) the crime and thriller readers and genres sit at the right ($u_2\approx v_2\approx0.13$), the romance and drama readers and genres at the top left ($u_2\approx v_2\approx-0.12$), and the science and history readers and genres at the bottom ($u_3\approx v_3\approx-0.15$). A k-means with three clusters on the fifteen points gives the three co-clusters of \cref{ex:cocluster:library}.
+\exresult The singular values are 1.00, 0.87, 0.86, 0.20, 0.18 and 0.08: three values close to one and a clear gap after them, the spectral signature of three groups. In the plane of the second and third vectors (\cref{fig:03_partitional/plot_00_cocluster_steps_1}, right) the crime and thriller readers and genres sit at the right ($u_2\approx v_2\approx0.13$), the romance and drama readers and genres at the top left ($u_2\approx v_2\approx-0.12$), and the science and history readers and genres at the bottom ($u_3\approx v_3\approx-0.15$). A k-means with three clusters on the fifteen points gives the three co-clusters of \cref{ex:cocluster:library}.
 
 \exlesson The embedding puts rows and columns in the same space, so a row group and its column group are found together by a single clustering. The gap in the singular values suggests the number of groups.
 \end{example}
@@ -155,7 +155,7 @@ $N\leftarrow\sum_{ij}x_{ij}$; $b_{ij}\leftarrow x_{ij}-x_{i\cdot}x_{\cdot j}/N$\
 \begin{example}{Modularity of the loan table}{cocluster:modularity}
 \extask How much heavier are the loans inside the three cells of \cref{ex:cocluster:library} than expected if readers chose genres independently?
 
-\pysnippet{examples/03_partitional/plot_00_steps.py}{modularity}
+\pysnippet{examples/03_partitional/plot_00_cocluster_steps.py}{modularity}
 
 \exresult The matrix of observed minus expected loans has large positive entries exactly in the three cells (3.2 to 4.3) and negative entries elsewhere: reader 1 borrowed 6 science books where independence predicts 1.7. The modularity of the three cells is 0.572. Shuffling the row labels a thousand times gives a mean of $-0.003$ and a maximum of 0.395, far below.
 

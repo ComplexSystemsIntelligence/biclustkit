@@ -1,5 +1,10 @@
 # biclustkit
 
+[![PyPI](https://img.shields.io/pypi/v/biclustkit.svg)](https://pypi.org/project/biclustkit/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25442936.svg)](https://doi.org/10.5281/zenodo.25442936)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Book: CC BY 4.0](https://img.shields.io/badge/Book-CC%20BY%204.0-lightgrey.svg)](https://complexsystemsintelligence.github.io/biclustkit/book/)
+
 **Biclustering, multi-way and multi-block clustering of binary, numeric and count data in Python.**
 
 `biclustkit` finds *blocks* in data: subsets of rows and columns of a matrix (biclusters),
@@ -104,3 +109,14 @@ Abonyi J. (2022) A multi-block clustering algorithm for high dimensional binariz
 ## License
 
 MIT (code). The book is CC BY 4.0.
+
+## Citing
+
+If you use `biclustkit` or the book, please cite the software archive on Zenodo,
+[doi:10.5281/zenodo.25442936](https://doi.org/10.5281/zenodo.25442936) (all versions; version 0.2.0 is
+[doi:10.5281/zenodo.25442937](https://doi.org/10.5281/zenodo.25442937)):
+
+> J. Abonyi. *biclustkit: biclustering, multi-way and multi-block clustering in Python*
+> and the open book *Finding Blocks in Data*. University of Pannonia, 2026.
+> https://doi.org/10.5281/zenodo.25442936
+

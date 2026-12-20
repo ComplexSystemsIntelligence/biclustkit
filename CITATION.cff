@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "biclustkit: biclustering, multi-way and multi-block clustering in Python"
+authors:
+  - family-names: Abonyi
+    given-names: János
+    orcid: "https://orcid.org/0000-0001-8593-1493"
+version: 0.2.0
+date-released: 2026-12-20
+doi: 10.5281/zenodo.25442936
+license: MIT
+repository-code: "https://github.com/ComplexSystemsIntelligence/biclustkit"
+url: "https://complexsystemsintelligence.github.io/biclustkit/"

@@ -20,15 +20,15 @@ a factor model in which both the loadings $\boldsymbol\Lambda$ and the factors $
 \begin{example}{Dense and sparse factors of two overlapping blocks}{factors:dense}
 \extask A simulated $10\times8$ matrix is the sum of two multiplicative blocks, rows 0--3 on columns 0--3 and rows 3--6 on columns 3--5, which share row 3 and column 3, plus a little noise. Do the singular vectors of the matrix show the two blocks?
 
-\pysnippet{examples/06_factors/plot_00_steps.py}{data}
+\pysnippet{examples/06_factors/plot_00_factor_steps.py}{data}
 
 \excompute The singular value decomposition gives the best rank-two approximation; FABIA fits two sparse factors.
 
-\pysnippet{examples/06_factors/plot_00_steps.py}{svd}
+\pysnippet{examples/06_factors/plot_00_factor_steps.py}{svd}
 
-\pysnippet{examples/06_factors/plot_00_steps.py}{fabia}
+\pysnippet{examples/06_factors/plot_00_factor_steps.py}{fabia}
 
-\exf{06_factors/plot_00_steps_1}[Small examples for factors and fuzzy memberships]{Left: two overlapping multiplicative blocks. Middle: the first two right singular vectors, which mix the blocks, and the sparse vector of \cref{ex:factors:soft}, which is exactly zero on the background columns. Right: the FCCM memberships of ten readers in \cref{ex:factors:fccm}; reader 9 belongs to two clusters.}
+\exf{06_factors/plot_00_factor_steps_1}[Small examples for factors and fuzzy memberships]{Left: two overlapping multiplicative blocks. Middle: the first two right singular vectors, which mix the blocks, and the sparse vector of \cref{ex:factors:soft}, which is exactly zero on the background columns. Right: the FCCM memberships of ten readers in \cref{ex:factors:fccm}; reader 9 belongs to two clusters.}
 
 \exresult Two singular values (12.03 and 6.77) stand far above the rest (0.91 and below), so the matrix is indeed of rank two plus noise. But the singular vectors do not match the blocks: the first right vector is large on all six block columns (with the largest entry, $-0.66$, on the shared column 3), and the second contrasts the two blocks with opposite signs. Any rotation of the two vectors fits the data equally well, and the SVD picks the one that makes them orthogonal, not the one that makes them sparse. FABIA, fitted without centring the rows (on so few columns, centring would move the zero background away from zero), returns one factor per block: its loadings are near 1 to 1.5 on the rows of one block and near zero elsewhere, and its biclusters are exactly rows 0--3 with columns 0--3 and rows 3--6 with columns 3--5. The blocks are listed by explained variance, so the first bicluster comes from the second column of the loading matrix.
 
@@ -64,7 +64,7 @@ Lee, Shen, Huang and Marron obtained sparse singular vectors by penalising them 
 \begin{example}{One soft-threshold step}{factors:soft}
 \extask Carry out one update of the column vector $\mathbf v$ of the sparse SVD on the matrix of \cref{ex:factors:dense}, with the first left singular vector $\mathbf u$ fixed, $\gamma=2$ and $\lambda_v=0.15$.
 
-\pysnippet{examples/06_factors/plot_00_steps.py}{soft}
+\pysnippet{examples/06_factors/plot_00_factor_steps.py}{soft}
 
 \exresult The least-squares update $\mX\T\mathbf u$ is large on the six block columns ($-3.3$ to $-7.9$) and small on columns 6 and 7 (0.17 and $-0.20$). The adaptive weights $|\tilde v_j|^{-2}$ are about 2 to 13 on the block columns but several thousand on the background columns, whose ordinary singular vector entries are close to zero. The soft threshold subtracts $\lambda_vw_j/2$ from every absolute value: the block columns shrink a little, the background columns become exactly zero.
 
@@ -122,7 +122,7 @@ The enumeration methods of \cref{sec:enum:principle} and of \cref{ch:multiway} r
 \begin{example}{Tiles for the toy matrix}{factors:tiles}
 \extask The toy matrix has eight closed blocks of at least one row and one column. How much do one to four greedy tiles cover, and how many tiles does the minimum description length keep?
 
-\pysnippet{examples/06_factors/plot_00_steps.py}{tiles}
+\pysnippet{examples/06_factors/plot_00_factor_steps.py}{tiles}
 
 \exresult One tile, block $A$, covers 12 of the 25 ones; two tiles ($A$ and $B$) cover 22, three cover 24 and four all 25. The MDL tiling stops at two tiles, $A$ and $B$. The toy matrix has $8\times6=48$ cells, so a cell left uncovered costs $\log_2 48\approx5.6$ bits, while a tile costs the indices of its members, $\log_2 8=3$ bits per row and $\log_2 6\approx2.6$ bits per column. The third tile, rows 2, 3, 7 with columns 0, 4, would add only the two ones of row 7, about 11 bits, but costs about 14 bits; the single cell of row 6 costs a tile of 5.6 bits for one cell of 5.6 bits and is left as an exception.
 
@@ -181,9 +181,9 @@ normalise $\mathbf R$; initialise $u$ from a k-means partition of the objects\;
 \begin{example}{A reader between two groups}{factors:fccm}
 \extask Add a tenth reader to the loan table of \cref{ex:cocluster:library}, who borrows crime, romance, thriller and drama, and fit FCCM with three clusters.
 
-\pysnippet{examples/06_factors/plot_00_steps.py}{fccm}
+\pysnippet{examples/06_factors/plot_00_factor_steps.py}{fccm}
 
-\exresult The nine original readers get a membership of 0.99 or 1.00 in their own cluster. Reader 9 gets 0.67 in the romance--drama cluster and 0.33 in the crime--thriller cluster (\cref{fig:06_factors/plot_00_steps_1}, right). The typicalities describe the clusters: romance and drama share the first cluster (0.50 each), crime (0.54) and thriller (0.46) the second, and science dominates the third (0.81) over history (0.19): the cluster's readers borrowed slightly more science (15 loans) than history (12), and the exponential of the update amplifies the difference.
+\exresult The nine original readers get a membership of 0.99 or 1.00 in their own cluster. Reader 9 gets 0.67 in the romance--drama cluster and 0.33 in the crime--thriller cluster (\cref{fig:06_factors/plot_00_factor_steps_1}, right). The typicalities describe the clusters: romance and drama share the first cluster (0.50 each), crime (0.54) and thriller (0.46) the second, and science dominates the third (0.81) over history (0.19): the cluster's readers borrowed slightly more science (15 loans) than history (12), and the exponential of the update amplifies the difference.
 
 \exlesson Memberships expose objects that mix groups, which a crisp co-clustering would assign to one group without a trace of doubt; typicalities rank the items of a cluster by how characteristic they are.
 \end{example}

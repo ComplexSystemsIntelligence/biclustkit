@@ -128,7 +128,7 @@ FOOTER = ("<footer class='foot'>© 2026 Gyula Dörgő, László Bántay, János 
           "web edition of the book, generated from the same LaTeX source as the "
           "<a href='../biclustkit-book.pdf'>PDF</a> · software: "
           f"<a href='https://github.com/{REPO}'>biclustkit</a> (MIT) · "
-          "<code>pip install biclustkit</code></footer>")
+          "<code>pip install biclustkit</code> · DOI: <a href='https://doi.org/10.5281/zenodo.25442936'>10.5281/zenodo.25442936</a></footer>")
 
 
 BASE = "https://complexsystemsintelligence.github.io/biclustkit/book/"

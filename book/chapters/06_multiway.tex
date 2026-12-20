@@ -50,13 +50,13 @@ The two-way derivation operators have $N$-way counterparts. Fix the sets of all 
 \begin{example}{Shopping baskets over four weeks}{multiway:shop}
 \extask The eight customers of \cref{ex:local:shop} are followed for four weeks. Their baskets are the same as in the toy matrix, except that nobody buys breakfast in week 3, Bence skips bread in week 1 and Feri skips coffee in week 2. Which complete blocks of customers, products and weeks does the array contain?
 
-\pysnippet{examples/08_multiway/plot_00_steps.py}{data}
+\pysnippet{examples/08_multiway/plot_00_multiway_steps.py}{data}
 
 \excompute The closed 3-sets with at least two members in every dimension are enumerated.
 
-\pysnippet{examples/08_multiway/plot_00_steps.py}{nsets}
+\pysnippet{examples/08_multiway/plot_00_multiway_steps.py}{nsets}
 
-\exf{08_multiway/plot_00_steps_1}[Baskets over four weeks]{The baskets of eight customers (rows) and six products (columns) in four weeks. The breakfast block is missing in week 3, and two single purchases are missing in weeks 1 and 2.}
+\exf{08_multiway/plot_00_multiway_steps_1}[Baskets over four weeks]{The baskets of eight customers (rows) and six products (columns) in four weeks. The breakfast block is missing in week 3, and two single purchases are missing in weeks 1 and 2.}
 
 \exresult Nine closed 3-sets exist. Two missing purchases are enough to break the two blocks into overlapping pieces: the breakfast block appears as Anna, Bence, Csilla and Dani with butter and milk in weeks 0--2 (without bread, because Bence skipped it once) and with all three products in weeks 0 and 2 (without week 1); the coffee block appears in four variants, depending on whether Feri, coffee or week 2 is left out. Rows 2, 3, 7 with products 0 and 4 form a block of their own in weeks 0--2.
 
@@ -213,7 +213,7 @@ merge blocks with cell Jaccard similarity above the threshold whose union is sti
 
 \excompute The slice densities \eqref{eq:mdmbc:slice} are computed by taking the current members in all other dimensions and averaging; each dimension in turn keeps the categories whose density reaches 0.8.
 
-\pysnippet{examples/08_multiway/plot_00_steps.py}{climb}
+\pysnippet{examples/08_multiway/plot_00_multiway_steps.py}{climb}
 
 \exresult In the first sweep the core is a single cell, so the customer densities are simply Anna's week-0 bread purchase for every customer: Anna, Bence, Csilla, Dani and Hanna bought bread in week 0, and all five enter. With these five customers in week 0, bread (1.0), butter (0.8) and milk (0.8) reach the threshold; coffee (0.4) and sugar (0.6) do not. With five customers and three products, weeks 0--2 have densities 0.87, 0.80 and 0.87 and enter; week 3, without breakfast, has 0.07. In the second sweep Hanna's density falls to 0.33 --- she buys bread but not butter or milk --- and she leaves. Bence stays with 0.89 despite the bread he skipped in week 1. The third sweep changes nothing: the block is Anna, Bence, Csilla and Dani with bread, butter and milk in weeks 0--2, with a purity of 0.972, the one missing purchase out of 36 cells.
 
