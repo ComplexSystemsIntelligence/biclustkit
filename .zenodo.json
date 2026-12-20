@@ -1,0 +1,43 @@
+{
+  "title": "biclustkit: biclustering, multi-way and multi-block clustering in Python",
+  "upload_type": "software",
+  "version": "0.2.0",
+  "description": "<p><b>biclustkit</b> is a Python package for finding blocks in data: groups of rows that share a pattern on groups of columns, and their generalisations to arrays of any order and to linked tables. It implements, in one scikit-learn compatible interface, the classic biclustering algorithms (Cheng and Church, ISA, LAS, Plaid, xMotifs, QUBIC, UniBic), exact enumeration of closed biclusters (Close-by-One, Bimax, bit-table mining, BiBit) with aggregation and noise-tolerant search (FCPMiner, IBBiG), co-clustering by spectral, modularity, information-theoretic, seriation and latent block models, sparse factor models (FABIA, sparse SVD with stability selection), Boolean matrix and tensor factorization, fuzzy co-clustering (FCCM, Fuzzy CoDoK), closed n-sets and tensor block models, multidimensional multiblock clustering (MDMBC) with its fuzzy and population-based variants, CLUSTATIS and blocks across linked tables, together with binarization, block selection, external and internal measures, significance and stability tests, benchmarks ranked by the sum of ranking differences, and visualisation. It works with the cocross, hatvis, srdkit, fuzzyclust and alarmkit toolboxes of the research group.</p><p>The archive contains the source code, the tests, the example scripts and the LaTeX sources of the companion book <i>Finding Blocks in Data: Biclustering, Multi-Way and Multi-Block Clustering in Python</i> (five parts, eleven chapters, CC BY 4.0), whose every figure and number is computed by the example scripts of the package.</p>",
+  "notes": "Code: MIT License. Book: CC BY 4.0. Documentation: https://complexsystemsintelligence.github.io/biclustkit. Supported by the National Research, Development and Innovation Office (NKFIH), project ADVANCED_26 – 157695.",
+  "creators": [
+    {
+      "name": "Abonyi, János",
+      "affiliation": "University of Pannonia, Veszprém, Hungary",
+      "orcid": "0000-0001-8593-1493"
+    }
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "language": "eng",
+  "keywords": [
+    "biclustering",
+    "co-clustering",
+    "triclustering",
+    "multi-way clustering",
+    "multi-block clustering",
+    "MDMBC",
+    "closed patterns",
+    "formal concept analysis",
+    "Boolean matrix factorization",
+    "fuzzy co-clustering",
+    "latent block model",
+    "Python"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.1016/j.eswa.2021.116219",
+      "relation": "isSupplementTo",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "https://complexsystemsintelligence.github.io/biclustkit",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    }
+  ]
+}
