@@ -23,3 +23,4 @@ Book: `read online <book/index.html>`_,
    auto_examples/index
    book
    api
+   choosing

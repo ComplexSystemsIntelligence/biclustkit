@@ -7,6 +7,8 @@
 
 **Biclustering, multi-way and multi-block clustering of binary, numeric and count data in Python.**
 
+How does biclustkit compare with other packages for biclustering? See [choosing a package](https://complexsystemsintelligence.github.io/biclustkit/choosing.html).
+
 `biclustkit` finds *blocks* in data: subsets of rows and columns of a matrix (biclusters),
 subsets of every dimension of a tensor (triclusters, n-sets), groups of members spanning
 several linked tables, and blocks with graded (fuzzy) memberships. Every estimator returns

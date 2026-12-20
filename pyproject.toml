@@ -40,6 +40,11 @@ book = ["networkx>=3.0", "cocross", "hatvis", "srdkit", "alarmkit", "beautifulso
 Homepage = "https://complexsystemsintelligence.github.io/biclustkit/"
 Source = "https://github.com/ComplexSystemsIntelligence/biclustkit"
 Group = "https://www.abonyilab.com"
+Documentation = "https://complexsystemsintelligence.github.io/biclustkit/"
+"Book (online)" = "https://complexsystemsintelligence.github.io/biclustkit/book/"
+DOI = "https://doi.org/10.5281/zenodo.25442936"
+Issues = "https://github.com/ComplexSystemsIntelligence/biclustkit/issues"
+"Choosing a package" = "https://complexsystemsintelligence.github.io/biclustkit/choosing.html"
 
 [tool.setuptools.packages.find]
 where = ["src"]

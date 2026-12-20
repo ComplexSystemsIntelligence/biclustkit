@@ -11,3 +11,10 @@ html_theme = "pydata_sphinx_theme"
 html_theme_options = {"github_url": "https://github.com/ComplexSystemsIntelligence/biclustkit"}
 sphinx_gallery_conf = {"examples_dirs": "../examples", "gallery_dirs": "auto_examples",
                        "filename_pattern": "/plot_"}
+
+# --- search and AI-assistant metadata (docs/_ext/csi_seo.py) -----------------
+import os as _os  # noqa: E402
+import sys as _sys  # noqa: E402
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "_ext"))
+extensions = list(extensions) + ["csi_seo"]
