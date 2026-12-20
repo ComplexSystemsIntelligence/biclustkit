@@ -1,0 +1,35 @@
+\chapter*{Notation}\label{ch:notation}
+\addcontentsline{toc}{chapter}{Notation}
+
+Indices start at zero, as in Python, so that the text and the code use the same numbers. Vectors are bold lower case, matrices bold upper case, sets calligraphic.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}X@{}}\toprule
+symbol & meaning \\\midrule
+$\mX\in\R^{n\times m}$ & data matrix with $n$ rows and $m$ columns; $x_{ij}$ its cells \\
+$\mB\in\{0,1\}^{n\times m}$ & binary (binarized) data; $b_{ij}$ its cells \\
+$\mX\in\R^{n_1\times\dots\times n_N}$ & array with $N$ dimensions (modes) \\
+$\Is_1,\Is_2,\Is_d$ & index sets of the rows, the columns, dimension $d$ \\
+$\Bk=(\Rs,\Cs)$ & a block (bicluster) with row set $\Rs$ and column set $\Cs$ \\
+$\Bk=(\Ms_1,\dots,\Ms_N)$ & an $N$-way block with member sets $\Ms_d\subseteq\Is_d$ \\
+$\Bs$, $\Bs^\ast$ & a set of found blocks, a set of reference blocks \\
+$|\Bk|$ & number of cells of a block, $|\Rs|\cdot|\Cs|$ \\
+$x_{i\Cs},x_{\Rs j},x_{\Rs\Cs}$ & mean of row $i$ over $\Cs$, of column $j$ over $\Rs$, of the block \\
+$H(\Rs,\Cs)$ & mean squared residue of a block \eqref{eq:taxonomy:msr} \\
+$\up{\Rs}$, $\down{\Cs}$ & columns shared by the rows of $\Rs$; rows that have all columns of $\Cs$ \\
+$\bor$, $\bprod$ & Boolean sum (OR), Boolean product \\
+$z_i$, $w_j$ & row label and column label of a co-clustering \\
+$K$, $L$ & numbers of row groups and column groups \\
+$\pi_k,\rho_l,\theta_{kl}$ & row and column proportions and block parameters of the latent block model \\
+$\boldsymbol\Lambda$, $\mZ$ & loadings and factors of a factor model \\
+$u_{ci}$, $w_{cj}$ & membership of object $i$ and typicality of item $j$ in cluster $c$ \\
+$p_{di}$ & slice density of category $i$ of dimension $d$ in a block \\
+$t_r$ & minimum purity of MDMBC \\
+$\J(\Bk,\Bk')$ & Jaccard similarity of the cells of two blocks \\
+$\SRD$ & sum of ranking differences \\
+$\RV$ & RV coefficient of two configurations \\
+$\ICL$ & integrated completed likelihood \\\bottomrule
+\end{tabularx}
+\end{center}
+
+In the code, a block is a \code{Block}, a set of blocks a \code{BlockSet}; every estimator returns its blocks in \code{blocks\_}, and the two-way estimators also in the attributes \code{rows\_}, \code{columns\_} and \code{biclusters\_} of the scikit-learn bicluster interface.

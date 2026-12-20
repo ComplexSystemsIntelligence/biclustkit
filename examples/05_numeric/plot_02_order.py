@@ -14,19 +14,35 @@ import numpy as np
 import biclustkit as bk
 
 # [snippet:data]
-X, truth = bk.datasets.make_planted_blocks((120, 40), n_blocks=2, kind="order",
-                                           noise=0.1, block_size=[(20, 30), (8, 12)],
-                                           overlap=False, random_state=3)
-print([b.shape for b in truth], "order score of the planted blocks:",
-      [round(bk.metrics.order_score(b, X), 2) for b in truth])
+X, truth = bk.datasets.make_planted_blocks(
+    (120, 40),
+    n_blocks=2,
+    kind="order",
+    noise=0.1,
+    block_size=[(20, 30), (8, 12)],
+    overlap=False,
+    random_state=3,
+)
+print(
+    [b.shape for b in truth],
+    "order score of the planted blocks:",
+    [round(bk.metrics.order_score(b, X), 2) for b in truth],
+)
 # [/snippet:data]
 
 # [snippet:fit]
-uni = bk.UniBic(n_blocks=2, min_cols=8, consistency=0.8, random_state=0).fit(X)
+uni = bk.UniBic(
+    n_blocks=2, min_cols=8, consistency=0.8, random_state=0
+).fit(X)
 qub = bk.QUBIC(n_blocks=2, q=0.25, consistency=0.9).fit(X)
 for name, m in [("UniBic", uni), ("QUBIC", qub)]:
-    print(f"{name:7s} recovery {bk.metrics.recovery(m.blocks_, truth):.2f}",
-          [(b.shape, round(bk.metrics.order_score(b, X), 2)) for b in m.blocks_])
+    print(
+        f"{name:7s} recovery {bk.metrics.recovery(m.blocks_, truth):.2f}",
+        [
+            (b.shape, round(bk.metrics.order_score(b, X), 2))
+            for b in m.blocks_
+        ],
+    )
 # [/snippet:fit]
 
 # %%
@@ -35,11 +51,20 @@ for name, m in [("UniBic", uni), ("QUBIC", qub)]:
 
 # [snippet:qubic]
 Xc, truth_c = bk.datasets.make_planted_blocks(
-    (120, 40), n_blocks=2, kind="constant", signal=2.5, noise=0.4,
-    block_size=[(20, 30), (8, 12)], overlap=False, random_state=3)
+    (120, 40),
+    n_blocks=2,
+    kind="constant",
+    signal=2.5,
+    noise=0.4,
+    block_size=[(20, 30), (8, 12)],
+    overlap=False,
+    random_state=3,
+)
 qc = bk.QUBIC(n_blocks=2, q=0.25, consistency=0.9).fit(Xc)
-print("QUBIC on constant blocks: recovery",
-      round(bk.metrics.recovery(qc.blocks_, truth_c), 2))
+print(
+    "QUBIC on constant blocks: recovery",
+    round(bk.metrics.recovery(qc.blocks_, truth_c), 2),
+)
 # [/snippet:qubic]
 
 b = uni.blocks_[0]
@@ -52,7 +77,9 @@ ax[0].set_xlabel("block columns, in the common order")
 ax[0].set_ylabel("value")
 ax[0].set_title("Rows of the first UniBic block")
 rng = np.random.default_rng(0)
-for r in rng.choice(np.flatnonzero(~b.masks[0]), len(rows), replace=False):
+for r in rng.choice(
+    np.flatnonzero(~b.masks[0]), len(rows), replace=False
+):
     ax[1].plot(X[r, order], color="0.5", alpha=0.35)
 ax[1].set_xlabel("the same columns")
 ax[1].set_title("Other rows on the same columns")

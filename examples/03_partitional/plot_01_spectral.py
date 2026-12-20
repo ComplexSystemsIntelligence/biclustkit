@@ -20,7 +20,9 @@ rng = np.random.default_rng(0)
 
 # [snippet:data]
 zr, zc = rng.integers(0, 4, 150), rng.integers(0, 4, 80)
-diag = rng.poisson(np.where(zr[:, None] == zc[None, :], 3.0, 0.3)).astype(float)
+diag = rng.poisson(
+    np.where(zr[:, None] == zc[None, :], 3.0, 0.3)
+).astype(float)
 levels = rng.normal(0, 2, (3, 3))
 cr, cc = rng.integers(0, 3, 150), rng.integers(0, 3, 80)
 check = levels[cr][:, cc] + rng.normal(0, 1, (150, 80))
@@ -28,12 +30,20 @@ check = levels[cr][:, cc] + rng.normal(0, 1, (150, 80))
 
 # [snippet:fit]
 models = {
-    "SpectralCoclustering": (bk.SpectralCoclustering(4,
-                                                     random_state=0), diag, zr, zc),
+    "SpectralCoclustering": (
+        bk.SpectralCoclustering(4, random_state=0),
+        diag,
+        zr,
+        zc,
+    ),
     "CoclustMod": (bk.CoclustMod(4, random_state=0), diag, zr, zc),
     "CoclustInfo": (bk.CoclustInfo(4, 4, random_state=0), diag, zr, zc),
-    "SpectralBiclustering": (bk.SpectralBiclustering((3, 3), method="log",
-                                                     random_state=0), check, cr, cc)
+    "SpectralBiclustering": (
+        bk.SpectralBiclustering((3, 3), method="log", random_state=0),
+        check,
+        cr,
+        cc,
+    ),
 }
 for name, (m, X, r, c) in models.items():
     m.fit(X)
@@ -45,14 +55,23 @@ fig, ax = plt.subplots(1, 4, figsize=(13, 3.2))
 ax[0].imshow(diag, aspect="auto", cmap="Greys", vmax=6)
 ax[0].set_title("Diagonal structure, as recorded")
 m = models["SpectralCoclustering"][0]
-ax[1].imshow(diag[np.argsort(m.row_labels_)][:, np.argsort(m.column_labels_)],
-             aspect="auto", cmap="Greys", vmax=6)
+ax[1].imshow(
+    diag[np.argsort(m.row_labels_)][:, np.argsort(m.column_labels_)],
+    aspect="auto",
+    cmap="Greys",
+    vmax=6,
+)
 ax[1].set_title("Reordered by spectral co-clustering")
 ax[2].imshow(check, aspect="auto", cmap="RdBu_r", vmin=-5, vmax=5)
 ax[2].set_title("Checkerboard, as recorded")
 m = models["SpectralBiclustering"][0]
-ax[3].imshow(check[np.argsort(m.row_labels_)][:, np.argsort(m.column_labels_)],
-             aspect="auto", cmap="RdBu_r", vmin=-5, vmax=5)
+ax[3].imshow(
+    check[np.argsort(m.row_labels_)][:, np.argsort(m.column_labels_)],
+    aspect="auto",
+    cmap="RdBu_r",
+    vmin=-5,
+    vmax=5,
+)
 ax[3].set_title("Reordered by spectral biclustering")
 for a in ax:
     a.set_xticks([])

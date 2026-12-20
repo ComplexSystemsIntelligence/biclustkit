@@ -14,15 +14,18 @@ import matplotlib.pyplot as plt
 import biclustkit as bk
 
 # [snippet:run]
-datasets = bk.benchmark.benchmark_suite(kinds=("constant", "additive"),
-                                        noise_levels=(0.5, 1.0, 1.5, 2.0),
-                                        overlap=(False, True), random_state=0)
+datasets = bk.benchmark.benchmark_suite(
+    kinds=("constant", "additive"),
+    noise_levels=(0.5, 1.0, 1.5, 2.0),
+    overlap=(False, True),
+    random_state=0,
+)
 methods = {
     "ISA": bk.ISA(random_state=0),
     "Plaid": bk.Plaid(3, random_state=0),
     "LAS": bk.LAS(3, random_state=0),
     "FABIA": bk.FABIA(3, random_state=0),
-    "SSVD": bk.SSVD(3, random_state=0)
+    "SSVD": bk.SSVD(3, random_state=0),
 }
 results = bk.benchmark.run_benchmark(methods, datasets)
 # [/snippet:run]

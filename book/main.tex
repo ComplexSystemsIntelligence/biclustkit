@@ -11,7 +11,11 @@
 \frontmatter
 \input{titlepage}
 \cleardoublepage
+\input{chapters/00_making}
+\cleardoublepage
 \input{chapters/00_preface}
+\cleardoublepage
+\input{chapters/00_notation}
 \cleardoublepage
 \tableofcontents
 \cleardoublepage
@@ -19,27 +23,20 @@
 \mainmatter
 \part{Foundations}\label{part:foundations}
 \input{chapters/01_local}
-\input{chapters/02_four_names}
-\input{chapters/03_bits}
+\input{chapters/02_binary}
 \part{Biclustering a matrix}\label{part:matrix}
-\input{chapters/04_cocluster}
-\input{chapters/05_enumeration}
-\input{chapters/06_numeric}
-\input{chapters/07_factors}
-\input{chapters/08_fuzzy}
-\part{Beyond two dimensions}\label{part:multi}
-\input{chapters/09_multiway}
-\input{chapters/10_mdmbc}
-\input{chapters/11_multiblock}
+\input{chapters/03_cocluster}
+\input{chapters/04_numeric}
+\input{chapters/05_factors}
+\part{Beyond the matrix}\label{part:multi}
+\input{chapters/06_multiway}
+\input{chapters/07_multiblock}
 \part{Evaluation}\label{part:evaluation}
-\input{chapters/12_measures}
-\input{chapters/13_choosing}
-\input{chapters/14_seeing}
+\input{chapters/08_evaluation}
+\input{chapters/09_seeing}
 \part{Case studies}\label{part:cases}
-\input{chapters/15_yeast}
-\input{chapters/16_alarms}
-\input{chapters/17_leiden}
-\input{chapters/18_cancer}
+\input{chapters/10_genes}
+\input{chapters/11_plants}
 \appendix
 \input{chapters/A_api}
 \input{chapters/B_examples}

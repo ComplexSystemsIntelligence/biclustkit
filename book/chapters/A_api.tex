@@ -20,9 +20,10 @@ The public objects of the package, module by module, with their call signatures 
 \toprule Object & Purpose \\\midrule\endfirsthead\toprule Object & Purpose \\\midrule\endhead\bottomrule\endfoot
 \code{Threshold} {\footnotesize\color{fcgray}class} & Binarize by a threshold. \\[2pt]
 \code{TriState} {\footnotesize\color{fcgray}class} & Three-state coding: +1 above the upper, -1 below the lower threshold, 0 between. \\[2pt]
-\code{Discretizer} {\footnotesize\color{fcgray}class} & Equal-frequency discretization into n\_bins ordinal levels (per column). \\[2pt]
+\code{Discretizer} {\footnotesize\color{fcgray}class} & Discretization into n\_bins ordinal levels 0, ..., n\_bins-1 (per column by default). \\[2pt]
 \code{ThresholdStack} {\footnotesize\color{fcgray}class} & Binarize at several thresholds and stack the results as a new last dimension. \\[2pt]
 \code{threshold\_sensitivity} {\footnotesize\color{fcgray}function} & Refit estimator on the data binarized at each quantile. \\[2pt]
+\code{otsu\_threshold} {\footnotesize\color{fcgray}function} & Otsu's threshold of a 1-D sample: the cut that maximises the between-class variance. \\[2pt]
 \end{longtable}}
 
 \section{Partitional co-clustering: \code{biclustkit.models.partition}}

@@ -1,0 +1,446 @@
+\chapter{Binary blocks}\label{ch:binary}
+\begin{roadmap}
+The simplest block is a group of rows that share a group of columns completely: a rectangle of ones in a binary matrix. It is also the most important one, because it can be found exactly. This chapter starts from the shopping baskets of \cref{ex:local:shop} and builds the theory step by step. Two operators, which take a set of rows to the columns they share and back, define the \emph{closed} blocks, the rectangles that cannot be extended; four research traditions --- biclustering, pattern mining, formal concept analysis and Boolean factorization --- turn out to study the same objects under four names. The closed blocks are ordered in a lattice and can be listed one by one without repetition, and the chapter traces the Close-by-One algorithm on the toy matrix to show how. It then shows how quickly the number of blocks grows with noise, how aggregation and noise-tolerant search keep it in hand, and how a few blocks are chosen to cover the ones. Most data are numeric, so the second half of the chapter turns numbers into bits: thresholds, three-state coding and ordinal levels, how strongly the blocks depend on the threshold, and the threshold stack, which makes them independent of it. The classic Southern Women data close the chapter.
+\end{roadmap}
+
+\taskcard{A binary matrix --- customers and products, transactions and items, objects and attributes --- or a numeric matrix to binarize}
+{Which groups of rows share which groups of columns completely, or nearly so?}
+{A 0/1 matrix $\mB$, or a numeric matrix $\mX$ and a binarization}
+{All maximal all-ones blocks, ordered by containment; a few that cover the ones; blocks that do not depend on the threshold}
+{\code{ClosedBiclusters}, \code{Bimax}, \code{BitTable}, \code{BiBit}, \code{FCPMiner}, \code{IBBiG}, \code{BooleanMF}, \code{Threshold}, \code{TriState}, \code{Discretizer}, \code{ThresholdStack}}
+
+\section{A binary matrix is a relation}\label{sec:fourviews:relation}
+
+Let $\mB\in\{0,1\}^{n\times m}$ be a binary matrix, such as the baskets of the eight customers of \cref{ex:local:shop}. It can be read as a relation between the set of rows $\Is_1$ and the set of columns $\Is_2$: row $i$ is in relation with column $j$ when $b_{ij}=1$. The rows may be transactions and the columns items, the rows documents and the columns words, the rows upsets of a plant and the columns the alarms that fired in them. In all these readings, a group of rows that share a group of columns completely is an all-ones submatrix, a \emph{rectangle} of the relation.
+
+Rectangles are many. Every subset of a rectangle is again a rectangle, so a matrix with one $20\times 10$ block of ones already contains about $2^{30}$ of them. The interesting ones are the \emph{maximal} rectangles, to which no row and no column can be added. In the toy matrix of \cref{fig:local:toy} --- the baskets, with customers numbered 0--7 and products 0--5 --- the rows 0--3 share the columns 0--2, and no other row has all three of them and no other column is one in all four rows: the block $A$ is maximal. So is $B$. The pair of rows 2 and 3 shares five columns, 0--4, and is maximal too, although it is contained in neither $A$ nor $B$ as a pair of sets: its rows are fewer, its columns more.
+
+\subsection{The derivation operators and closure}\label{sec:fourviews:closure}
+
+How can the maximal rectangles be found without trying all $2^{n+m}$ pairs of row and column sets? The answer rests on two simple operators, which ask the two questions a shopkeeper would ask: what do these customers all buy, and who buys all of these products? Two operators connect the rows and the columns in this way. For a set of rows $\Rs$, let $\up{\Rs}$ be the set of columns that are one in \emph{every} row of $\Rs$; for a set of columns $\Cs$, let $\down{\Cs}$ be the set of rows that are one in every column of $\Cs$:
+\begin{equation}
+\up{\Rs}=\{j\in\Is_2 : b_{ij}=1\ \forall i\in\Rs\},\qquad
+\down{\Cs}=\{i\in\Is_1 : b_{ij}=1\ \forall j\in\Cs\}.
+\end{equation}
+The pair is a Galois connection: both operators reverse inclusion ($\Rs_1\subseteq\Rs_2$ implies $\up{\Rs_2}\subseteq\up{\Rs_1}$), and $\Cs\subseteq\up{\Rs}$ holds exactly when $\Rs\subseteq\down{\Cs}$. Applying the two operators in turn gives the closure operators $\Rs\mapsto\down{(\up{\Rs})}$ and $\Cs\mapsto\up{(\down{\Cs})}$. \begin{definition}[Closed pair]
+A pair $(\Rs,\Cs)$ of a row set and a column set is \emph{closed} when $\up{\Rs}=\Cs$ and $\down{\Cs}=\Rs$: the columns are exactly those shared by the rows, and the rows exactly those that have all the columns.
+\end{definition}
+
+The closed pairs are exactly the maximal rectangles. If $(\Rs,\Cs)$ is a rectangle, then $\Cs\subseteq\up{\Rs}$ and $\Rs\subseteq\down{\Cs}$; the rectangle can be extended by a column if $\up{\Rs}$ is larger than $\Cs$, and by a row if $\down{\Cs}$ is larger than $\Rs$. It is maximal when neither is possible, that is, when the pair is closed. The closure therefore turns any starting set into a maximal block, as the following example shows by hand.
+
+\begin{example}{Closing a set of customers}{binary:closure}
+\extask Start from two customers of the shop, Anna and Bence (rows 0 and 1). Which maximal group of customers and products do they belong to?
+
+\excompute The operators are two lines of Python each; the code follows the definitions literally.
+
+\pysnippet{examples/04_binary/plot_00_cbo_trace.py}{operators}
+
+First, $\up{\{0,1\}}$: Anna and Bence both bought bread, butter and milk, and nothing else in common, so $\up{\{0,1\}}=\{0,1,2\}$. Second, $\down{\{0,1,2\}}$: the customers who bought all three products are rows 0, 1, 2 and 3 (Anna, Bence, Csilla and Dani). Applying $\up{}$ once more to $\{0,1,2,3\}$ gives $\{0,1,2\}$ again: the pair has stopped changing.
+
+\exresult The closure of $\{0,1\}$ is the pair $(\{0,1,2,3\},\{0,1,2\})$, block $A$ of the toy matrix. Starting from Csilla alone (row 2) gives a different result: $\up{\{2\}}=\{0,1,2,3,4\}$, the five products she bought, and $\down{\{0,1,2,3,4\}}=\{2,3\}$, the customers who bought all five, Csilla and Dani.
+
+\exlesson Two applications of the operators turn any set of rows into a closed pair. Different starting sets can lead to the same closed pair ($\{0,1\}$, $\{0,3\}$ and $\{0,1,2,3\}$ all lead to $A$), which is why an enumeration algorithm must take care not to find a block twice.
+\end{example}
+
+\section{One rectangle, four names}\label{sec:fourviews:names}
+
+The same closed pair appears in four literatures, each with its own vocabulary (\cref{fig:fourviews:views}).
+
+\begin{description}
+\item[A bicluster.] In biclustering, a maximal all-ones submatrix is the inclusion-maximal bicluster of a binary matrix, the object enumerated by the Bimax algorithm of Preli\'c et al.\ \cite{prelic:2006}.
+\item[A closed itemset.] In frequent pattern mining, the columns are items and the rows transactions. The \emph{support set} of an itemset $\Cs$ is $\down{\Cs}$, the transactions that contain all its items, and its support is $|\down{\Cs}|$. An itemset is \emph{closed} if no proper superset has the same support, which is the condition $\up{(\down{\Cs})}=\Cs$ \cite{pasquier:1999,zaki:2002}. A closed itemset together with its support set is a closed pair.
+\item[A formal concept.] In formal concept analysis the rows are objects, the columns attributes, the matrix is the \emph{formal context}, and a concept is a pair of an \emph{extent} (a set of objects) and an \emph{intent} (a set of attributes) that determine each other through the derivation operators \cite{ganter:1999}. This is the definition of a closed pair.
+\item[A Boolean factor.] In Boolean matrix factorization, $\mB$ is approximated by the Boolean product $\mA\bprod\mZ$ of a binary $n\times k$ matrix $\mA$ and a binary $k\times m$ matrix $\mZ$, with $(\mA\bprod\mZ)_{ij}=\bigvee_{l}a_{il}z_{lj}$ \cite{miettinen:2008}. Each of the $k$ factors is a rank-one Boolean matrix, the outer product of a row indicator and a column indicator: a rectangle. Belohlavek and Vychodil showed that optimal factorizations can always be built from formal concepts \cite{belohlavek:2010}: an exact Boolean factorization covers the ones by closed rectangles.
+\end{description}
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm, every node/.style={font=\small}]
+\node at (0,0) {\toymatrix[A]};
+\node[data, text width=4.4cm, anchor=west] (b) at (3.0,1.7) {\textbf{bicluster}\\ rows $\{0,1,2,3\}$, columns $\{0,1,2\}$, all ones, maximal};
+\node[data, text width=4.4cm, anchor=west] (i) at (3.0,0.55) {\textbf{closed itemset}\\ items $\{0,1,2\}$, support set $\{0,1,2,3\}$};
+\node[data, text width=4.4cm, anchor=west] (c) at (3.0,-0.6) {\textbf{formal concept}\\ extent $\{0,1,2,3\}$, intent $\{0,1,2\}$};
+\node[data, text width=4.4cm, anchor=west] (f) at (3.0,-1.75) {\textbf{Boolean factor}\\ $\mathbf a=(1,1,1,1,0,0,0,0)\T$, $\mathbf z=(1,1,1,0,0,0)$};
+\end{tikzpicture}
+\caption[Four names of one rectangle]{Block $A$ of the toy matrix under its four names.}\label{fig:fourviews:views}
+\end{figure}
+
+The equivalence is not a curiosity. Each literature brings tools that the others lack. Pattern mining brings fast enumeration with support thresholds and condensed representations; formal concept analysis brings the lattice that orders the blocks and the theory of implications between attributes; Boolean factorization brings the idea of choosing a few blocks that explain the matrix; and biclustering brings the measures of quality, the significance tests and the applications. Our group used the equivalence to design the bicluster miner and the closed pattern miner FCPMiner \cite{kiraly:2012,kiraly:2014}, and its multidimensional version underlies MDMBC \cite{kosztyan:2022}.
+
+A fifth name comes from graph theory. Read as a bipartite graph, with the rows on one layer, the columns on the other and an edge for every one, an all-ones block is a \emph{biclique}, a complete bipartite subgraph in which every row of the block is linked to every column of it, and a maximal bicluster is a maximal biclique \cite{madeira:2004}. \code{viz.plot\_bigraph} draws the matrix in this way and colours the edges of every block; \code{ordering.plot\_bipartite} draws the same graph through the \code{cocross} toolbox, after ordering both layers to minimise the crossings of the edges, which is the graph-drawing form of the seriation of \cref{sec:cocluster:order}.
+
+\begin{example}{Blocks as bicliques}{binary:bigraph}
+\extask Draw the toy matrix as a bipartite graph and show blocks $A$ and $B$ in it.
+
+\excompute \code{plot\_bigraph} draws rows and columns as two layers and colours the edges of every block; \code{plot\_bipartite} orders the layers with \code{cocross} first.
+
+\pysnippet{examples/01_foundations/plot_03_four_names.py}{bigraph}
+
+\exf{01_foundations/plot_03_four_names_2}[Blocks as bicliques]{Left: blocks $A$ and $B$ of the toy matrix as bicliques of its bipartite graph, block edges coloured; every row of a block is linked to every column of it. Right: the same graph with both layers ordered by \code{cocross}, which reduces the crossings of the edges and brings each block together.}
+
+\exresult Each block is a complete bipartite subgraph: four row nodes linked to three column nodes by all twelve edges. In the original order the edges of the two blocks cross many times; after the \code{cocross} ordering the rows and columns of each block are adjacent and the blocks separate, with the shared column 2 and rows 2--3 between them.
+
+\exlesson A block of ones, a biclique and a group of adjacent rows and columns in a good order are the same structure; the drawing that makes it visible is a matter of ordering.
+\end{example}
+
+\subsection{The same blocks from three algorithms}\label{sec:fourviews:same}
+
+The package has three exact enumerators that come from three of the traditions: \code{Bimax}, the divide-and-conquer biclustering algorithm of Preli\'c et al.; \code{ClosedBiclusters}, the Close-by-One enumeration of formal concepts \cite{kuznetsov:2002}; and \code{BitTable}, a closed itemset miner. \begin{example}{The same blocks from three traditions}{binary:same}
+\extask Run the three enumerators on the toy matrix with at least two rows and two columns. Do they agree?
+
+\pysnippet{examples/01_foundations/plot_03_four_names.py}{toy}
+
+\pysnippet{examples/01_foundations/plot_03_four_names.py}{same}
+
+\exresult All three return the same four blocks. The four blocks are $A$ ($4\times 3$), $B$ ($4\times 3$), the two rows 2--3 with the five columns 0--4 ($2\times 5$), and the three rows 2, 3 and 7 with the columns 0 and 4 ($3\times 2$). The last one is the least obvious: row 7 has ones in columns 0 and 4 only, and rows 2 and 3 share these two columns with it. Nothing in the definition of a closed block prefers $A$ and $B$ to these two; they are all equally maximal. 
+
+\exlesson The three algorithms come from different traditions and work in different ways, but they compute the same mathematical object. Nothing in the definition prefers the blocks a person would draw: ``all blocks'' and ``the blocks a person would draw'' are different sets, a theme that returns throughout the book.
+\end{example}
+
+\subsection{The concept lattice}\label{sec:fourviews:lattice}
+
+The closed pairs are ordered by the inclusion of their row sets, which is the reverse inclusion of their column sets: $(\Rs_1,\Cs_1)\le(\Rs_2,\Cs_2)$ when $\Rs_1\subseteq\Rs_2$, equivalently $\Cs_2\subseteq\Cs_1$. With this order they form a complete lattice, the \emph{concept lattice} \cite{ganter:1999}. \Cref{fig:fourviews:lattice} draws it for the toy matrix, including the concepts with a single row or a single column and the two trivial ones at the top (all rows, no common column) and the bottom (no row, all columns).
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=2.25cm,y=1.25cm, every node/.style={font=\scriptsize}]
+\tikzset{cn/.style={draw=fcbrand, fill=fcbrand!8, rounded corners=2pt, inner sep=2.5pt, align=center}}
+\node[cn] (top) at (2.5,4) {rows 0--7\\ no column};
+\node[cn] (c5) at (0.5,3) {0,1,2,3,7\\ $\{0\}$};
+\node[cn] (c4) at (1.85,3) {0--5\\ $\{2\}$};
+\node[cn] (c6) at (3.15,3) {2,3,4,5,7\\ $\{4\}$};
+\node[cn] (c7) at (4.5,3) {6\\ $\{5\}$};
+\node[cn, fill=fcblue!20, draw=fcblue] (c0) at (0.5,2) {$A$: 0--3\\ $\{0,1,2\}$};
+\node[cn] (c3) at (1.85,2) {2,3,7\\ $\{0,4\}$};
+\node[cn, fill=fcverm!20, draw=fcverm] (c1) at (3.15,2) {$B$: 2--5\\ $\{2,3,4\}$};
+\node[cn] (c2) at (1.85,1) {2,3\\ $\{0,1,2,3,4\}$};
+\node[cn] (bot) at (2.5,0) {no row\\ all columns};
+\foreach \a/\b in {top/c5,top/c4,top/c6,top/c7,c5/c0,c5/c3,c4/c0,c4/c1,c6/c3,c6/c1,c0/c2,c3/c2,c1/c2,c2/bot,c7/bot}{\draw[fcgray, thick] (\a) -- (\b);}
+\end{tikzpicture}
+\caption[The concept lattice of the toy matrix]{The concept lattice of the toy matrix: every node is a closed pair (rows above, columns below); a line joins a pair to the larger pairs that cover it. Blocks $A$ and $B$ are coloured.}\label{fig:fourviews:lattice}
+\end{figure}
+
+The lattice is read from the top down. Moving down adds columns and loses rows: the concept of column 2 alone has six rows, adding columns 0 and 1 leaves the four rows of $A$, adding columns 3 and 4 as well leaves rows 2 and 3. The meet of two concepts (their greatest common lower bound) is their common refinement: the meet of $A$ and $B$ is the pair of rows 2--3 with the columns 0--4, the rows they share with the union of their columns. Concepts in which a row or a column first appears when moving down or up --- the \emph{object} and \emph{attribute concepts} --- are the natural anchors for reading a large lattice. The function \code{viz.plot\_lattice} draws the containment order of any set of blocks, which is the lattice when the blocks are all closed pairs (\cref{fig:01_foundations/plot_03_four_names_1} in \cref{sec:fourviews:bmf}).
+
+\section{Listing all closed blocks}\label{sec:enum:principle}
+
+The closure operator of \cref{sec:fourviews:closure} maps every set of columns to the closed set that contains it, $\Cs\mapsto\up{(\down{\Cs})}$. Every closed pair is therefore reached from many column sets, and a naive search would find it many times. The enumeration algorithms differ in how they make sure that each closed pair is generated exactly once, and in how they prune the search with minimum sizes.
+
+\emph{Close-by-One} (CbO) of Kuznetsov orders the columns and extends a closed set only by columns that come later than its last added column \cite{kuznetsov:2002}. After adding column $j$ to the closed set $\Cs$ and closing the result, the algorithm checks whether the closure added any column that comes before $j$ and is not in $\Cs$. If it did, the new closed set has been or will be generated from another branch, and this branch is abandoned. The test is called the \emph{canonicity test}, and it guarantees that every closed set is generated once, from its canonical parent. A minimum number of rows prunes the search naturally: adding columns can only remove rows, so once a branch has fewer than the minimum, all its extensions have too. \code{ClosedBiclusters} implements CbO with the rows of every column stored as an integer bitset, so that intersections of row sets are single machine operations on 64 rows at a time.
+
+The idea of the canonicity test is easiest to see on a trace. Every closed set has one \emph{canonical} path in the search tree: the path that adds its columns in increasing order and reaches it the first time. A branch that reaches a closed set by adding column $j$ while the closure also brings in a column $k<j$ that was not there before has found the set the ``wrong way round'': the same set will be, or has been, reached by the branch that adds $k$ first. The test compares the columns before $j$ in the old and in the new closed set, and accepts the branch only if they agree.
+
+\begin{algobox}{Close-by-One enumeration of closed biclusters}{enum:cbo}
+\begin{algorithm}[H]
+\KwIn{binary $\mB$, minimum rows $r$, minimum columns $c$}
+\KwOut{all closed pairs $(\Rs,\Cs)$ with $|\Rs|\ge r$, $|\Cs|\ge c$}
+\SetKwFunction{Ext}{Extend}
+\Ext{$\Rs=\Is_1$, $\Cs=\up{\Is_1}$, $y=0$}\;
+\SetKwProg{Fn}{procedure}{}{}
+\Fn{\Ext{$\Rs,\Cs,y$}}{
+  \lIf{$|\Cs|\ge c$}{output $(\Rs,\Cs)$}
+  \For{$j\leftarrow y$ \KwTo $m-1$, $j\notin\Cs$}{
+    $\Rs'\leftarrow\Rs\cap\down{\{j\}}$; \lIf{$|\Rs'|<r$}{\KwSty{continue}}
+    $\Cs'\leftarrow\up{\Rs'}$\tcp*{closure}
+    \If{$\Cs'\cap\{0,\dots,j-1\}=\Cs\cap\{0,\dots,j-1\}$}{\Ext{$\Rs',\Cs',j+1$}\tcp*{canonical}}
+  }
+}
+\end{algorithm}
+\end{algobox}
+
+\begin{example}{Close-by-One on the toy matrix}{binary:cbo}
+\extask List all closed blocks of the toy matrix with at least two rows and two columns, and watch how Close-by-One avoids finding a block twice.
+
+\excompute A plain-Python version of \cref{alg:enum:cbo} prints every step: the column added, the rows that remain, the closure, and the verdict of the canonicity test. The search starts from all rows and their common columns, the empty set.
+
+\pysnippet{examples/04_binary/plot_00_cbo_trace.py}{cbo}
+
+\exresult The trace has 21 steps. Adding column 0 to the empty set keeps rows 0, 1, 2, 3 and 7, whose closure is $\{0\}$; the branch is accepted. From there, adding column 1 keeps rows 0--3 and the closure jumps to $\{0,1,2\}$, block $A$: column 2 enters for free, which is allowed because $2>1$. In the same branch, adding column 2 gives the same rows and the same closure; the test compares the columns before 2 --- $\{0,1\}$ in the closure, $\{0\}$ in the parent --- and rejects the branch, because $A$ has already been found by adding column 1. At the top level, adding column 1 alone is rejected for the same reason: its closure contains column 0, which comes earlier. Branches that leave fewer than two rows are cut at once (``too few''). Four blocks are accepted: $A$, $B$, rows 2--3 with columns 0--4, and rows 2, 3, 7 with columns 0 and 4; the closed sets $\{0\}$, $\{2\}$ and $\{4\}$ are visited but have fewer than two columns. The last line checks the result against the package:
+
+\pysnippet{examples/04_binary/plot_00_cbo_trace.py}{check}
+
+\exlesson Each closed block is output exactly once, from its canonical parent, and the minimum number of rows prunes whole subtrees. The test needs no memory of the blocks found so far, which is what makes Close-by-One fast and easy to parallelise.
+\end{example}
+
+\emph{Bimax} of Preli\'c et al.\ divides instead of extending \cite{prelic:2006}. It works on a submatrix, at the start the whole matrix. If the submatrix is all ones, it is a block, and the recursion stops. Otherwise Bimax picks a row that has both ones and zeros in it and splits the columns into $\Cs_U$, where the row is one, and $\Cs_V$, the rest. The rows then fall into three groups: those with ones only in $\Cs_U$, those with ones only in $\Cs_V$, and those with ones in both. Every block of ones lies either within the columns $\Cs_U$ --- and then within the rows of the first and third group --- or uses at least one column of $\Cs_V$ --- and then lies within the rows of the second and third group. Bimax recurses into these two submatrices. To avoid finding a block in both, the second recursion carries $\Cs_V$ as a set of \emph{mandatory} columns: a block it returns must contain at least one of them. \Cref{fig:enum:bimax} shows one split on the toy matrix.
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[x=5mm,y=-5mm]
+\foreach \r [count=\i from 0] in \toyrows {\foreach \v [count=\j from 0] in \r {
+  \ifnum\v=1 \fill[fcgray!55] (\j,\i) rectangle ++(1,1);\fi
+  \draw[fcgray!40] (\j,\i) rectangle ++(1,1);}}
+\draw[fcverm, very thick] (0,0) rectangle (6,1);
+\node[font=\scriptsize, anchor=east] at (-0.2,0.5) {split row 0};
+\fill[fcblue, opacity=0.18] (0,0) rectangle (3,8);
+\fill[fcorange, opacity=0.18] (3,0) rectangle (6,8);
+\node[font=\scriptsize] at (1.5,-0.8) {$\Cs_U$}; \node[font=\scriptsize] at (4.5,-0.8) {$\Cs_V$};
+\draw[arrow] (6.6,2) -- (9,2);
+\begin{scope}[xshift=55mm]
+\fill[fcblue!25] (0,0) rectangle (3,4); \draw[fcblue] (0,0) rectangle (3,4);
+\node[font=\scriptsize, align=left, anchor=west] at (3.4,2) {rows 0--3, 7;\\columns $\Cs_U=\{0,1,2\}$};
+\fill[fcorange!25] (0,5) rectangle (6,8); \draw[fcorange] (0,5) rectangle (6,8);
+\node[font=\scriptsize, align=left, anchor=west] at (6.4,6.5) {rows 2--7; all columns,\\at least one of $\Cs_V=\{3,4,5\}$};
+\end{scope}
+\end{tikzpicture}
+\end{adjustbox}
+\caption[One split of Bimax]{One split of Bimax on the toy matrix. Row 0 is one in columns 0--2 ($\Cs_U$) and zero in columns 3--5 ($\Cs_V$). Blocks within $\Cs_U$ are searched among the rows that have ones there (top); blocks that use a column of $\Cs_V$ among the rows that have ones there (bottom), with $\Cs_V$ mandatory so that no block is found twice.}\label{fig:enum:bimax}
+\end{figure} Bimax was designed as the reference method of a benchmark: the simplest possible model, a block of ones, solved exactly, against which heuristic methods can be compared.
+
+Bimax returns the inclusion-maximal blocks, the same closed pairs as Close-by-One, and its recursion is easy to follow; but its running time depends on the order of the splits, and on dense matrices it is slower than Close-by-One.
+
+\emph{Closed itemset mining} reads the columns as items and the rows as transactions \cite{agrawal:1993,pasquier:1999,zaki:2002}. \code{BitTable} follows the bit-table algorithm of our group \cite{kiraly:2014:bittable}: the candidate itemsets of one level are the rows of a 0/1 matrix $\mathbf P$, the supports of all candidates are obtained at once from the matrix product $\mB\mathbf P\T$, and an itemset is closed when the AND of its supporting transactions adds no item. The level-wise organisation makes the method fast for sparse data with short patterns, and the matrix products use optimised linear algebra. \emph{BiBit} takes yet another route: every pair of rows defines a column pattern, their AND; all rows that contain the pattern form a bicluster \cite{rodriguezbaena:2011}. It finds the closed biclusters generated by two of their rows, which covers most closed pairs of interest at a cost quadratic in the rows. On the toy matrix, the AND of rows 0 and 4 is the single column 2; the rows that contain it are 0--5, which gives the closed pair $(\{0,\dots,5\},\{2\})$. The AND of rows 2 and 7 is $\{0,4\}$, and the rows that contain it are 2, 3 and 7. A closed pair whose column set is not the AND of any two of its rows --- possible only for pairs with a single row --- is missed, which matters little when blocks of at least two rows are wanted.
+
+\Cref{tab:enum:compare} compares the four strategies.
+
+\begin{table}[htbp]\centering\small
+\caption[Four enumeration strategies]{Four enumeration strategies for closed blocks. All return the same blocks of at least two rows; they differ in how they avoid repetitions and in the data they suit.}\label{tab:enum:compare}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+method & search & no repetition by & suits \\\midrule
+Close-by-One & extend column sets in order & canonicity test & any density; minimum rows prune \\
+Bimax & divide the matrix by a row & mandatory columns & small matrices, teaching, benchmarks \\
+BitTable & level-wise over itemsets & closedness check & sparse data, short patterns \\
+BiBit & AND of every pair of rows & duplicate removal & few rows, many columns \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Too many blocks: noise and its remedies}\label{sec:enum:output}
+
+The exact enumerators return the same blocks, a fact that the test suite of the package checks on random matrices. On the toy matrix there were four. The question is how many there are in realistic data.
+
+\begin{example}{How many closed blocks?}{binary:count}
+\extask Three blocks of ones with 10\% noise are planted in a simulated $60\times 30$ binary matrix, and the density of the background is varied from 0.05 to 0.2. How many closed biclusters of at least three rows and three columns does the matrix have?
+
+\pysnippet{examples/04_binary/plot_01_enumeration.py}{count}
+
+\exresult The number grows from 119 to 962 (\cref{fig:04_binary/plot_01_enumeration_1}, left), with three planted blocks in every case.
+
+\exlesson The output of an exact enumeration measures the noise and the density of the data more than the number of real blocks.
+\end{example} Two mechanisms drive the growth. A denser background creates more chance rectangles of the minimum size. And every zero inside a planted block breaks it into overlapping maximal pieces, each of which avoids that zero, so a noisy block of $20\times 10$ cells is replaced by dozens of slightly smaller closed blocks. The number of closed pairs can grow exponentially with the size of the matrix in the worst case, and enumeration algorithms are therefore judged by their time per output block rather than by their total time.
+
+\subsection{Remedies: aggregation and noise-tolerant search}\label{sec:enum:noise}
+
+Two remedies keep the output in hand. The first accepts the enumeration and \emph{post-processes} it: highly overlapping patterns are merged into one and the merged patterns that are not informative are dropped. This is the aggregation step of FCPMiner, the closed pattern miner of Király et al.\ \cite{kiraly:2014}, which also handles three-state data: every column $j$ yields two items, $j^+$ for the value $+1$ and $j^-$ for $-1$, so that a closed pattern may combine columns that change in opposite directions, as genes do when a regulator activates some targets and represses others. The second remedy \emph{changes the model}: it searches for blocks that are dense rather than complete. IBBiG of Gusenleitner et al.\ \cite{gusenleitner:2012} searches column sets with a genetic algorithm; the rows of a column set are those whose share of ones exceeds a threshold, the score is the weighted number of ones times one minus the entropy of the column densities, and after a module is accepted the weights of its cells are multiplied by a factor $\alpha<1$, so that later modules may overlap but are pushed to new regions.
+
+\begin{example}{Exact, aggregated and noise-tolerant blocks}{binary:noisy}
+\extask A simulated $100\times 40$ matrix has three disjoint blocks with 15\% noise and a background density of 0.08. Which of the binary methods finds the three blocks?
+
+\pysnippet{examples/04_binary/plot_01_enumeration.py}{noisy}
+
+\exresult On this matrix with three disjoint blocks with 15\% noise and a background density of 0.08 the differences are stark. The exact enumerators with at least four rows and four columns return 80 (\code{ClosedBiclusters}) and 51 (\code{BiBit}) blocks, each a fragment of a planted block or a chance rectangle, with a recovery of 0.44. FCPMiner aggregates its patterns into seven blocks with a recovery of 0.84; its relevance of 0.44 shows that some of the seven are still fragments or chance blocks. IBBiG returns exactly three modules with a recovery and relevance of 0.62: it finds the three blocks, but not their exact boundaries, and its result depends on the random search (\cref{fig:04_binary/plot_01_enumeration_1}). The \code{alpha} and \code{row\_threshold} parameters matter: with a row threshold of 0.75 instead of 0.6 the recovery falls to 0.28.
+
+\exf{04_binary/plot_01_enumeration_1}[Enumeration and noise-tolerant search]{Left: the number of closed biclusters of at least three rows and three columns as the density of the background grows. Middle and right: the blocks of FCPMiner and IBBiG on a matrix with three noisy blocks, rows and columns reordered; both find the three blocks, FCPMiner with extra fragments, IBBiG with blurred boundaries.}
+
+\exlesson Exact enumeration answers a precise question that noisy data do not ask. Aggregation repairs the fragments after the fact; a noise-tolerant model avoids them, at the price of a random search and parameters that matter.
+\end{example}
+
+\begin{hintbox}{Choosing among the binary methods}
+Enumerate when the matrix is sparse and the blocks are clean, or when you need a guarantee that nothing was missed, and set the minimum sizes as high as the question allows. Aggregate the output (FCPMiner, or the merge and tiling functions of \cref{ch:factors}) when the blocks are noisy. Use a noise-tolerant search such as IBBiG, or MDMBC of \cref{ch:mdmbc}, when you want a few dense blocks rather than all complete ones.
+\end{hintbox}
+
+\section{Boolean factors: a few rectangles that cover the ones}\label{sec:fourviews:bmf}
+
+The lattice of a real matrix has thousands of concepts. A Boolean factorization asks for a few of them that cover all ones of the matrix (an exact factorization) or most of them (an approximate one). Finding the smallest exact factorization is NP-hard \cite{miettinen:2008}, so practical algorithms are greedy. The GreConD algorithm of Belohlavek and Vychodil \cite{belohlavek:2010} builds the factors one at a time (\cref{alg:fourviews:grecond}). To build a factor it starts from the empty column set and grows it column by column: for every candidate column it computes the closed pair generated by the current columns plus the candidate, and counts how many \emph{still uncovered} ones that pair would cover; it adds the best candidate --- in fact the whole closure, which may bring further columns --- as long as the count grows. The finished concept becomes a factor, its ones are marked as covered, and the next factor is built on the ones that remain. \code{BooleanMF} implements it; with \code{coverage=1.0} it stops when all ones are covered, with a smaller value when that share of the ones is covered.
+
+\begin{algobox}{GreConD: greedy Boolean factors from concepts}{fourviews:grecond}
+\begin{algorithm}[H]
+\KwIn{binary $\mB$, required coverage $\gamma\in(0,1]$}
+\KwOut{factors $(\Rs_1,\Cs_1),\dots,(\Rs_k,\Cs_k)$, all closed pairs}
+$U\leftarrow\{(i,j):b_{ij}=1\}$\tcp*{ones not yet covered}
+\While{$|U|>(1-\gamma)\,|\{b_{ij}=1\}|$}{
+  $\Cs\leftarrow\emptyset$; $v\leftarrow0$\;
+  \Repeat{no candidate increases $v$}{
+    \ForEach{column $j\notin\Cs$}{$\Cs_j\leftarrow\up{(\down{(\Cs\cup\{j\})})}$; $v_j\leftarrow|U\cap(\down{\Cs_j}\times\Cs_j)|$}
+    $j^\ast\leftarrow\argmax_j v_j$\;
+    \lIf{$v_{j^\ast}>v$}{$\Cs\leftarrow\Cs_{j^\ast}$; $v\leftarrow v_{j^\ast}$}
+  }
+  output $(\down{\Cs},\Cs)$; $U\leftarrow U\setminus(\down{\Cs}\times\Cs)$\;
+}
+\end{algorithm}
+\end{algobox}
+
+\begin{example}{Four factors for the toy matrix}{binary:bmf}
+\extask Cover all ones of the toy matrix with as few closed blocks as possible.
+
+\pysnippet{examples/01_foundations/plot_03_four_names.py}{bmf}
+
+\exresult Four factors reconstruct the toy matrix exactly (\cref{fig:01_foundations/plot_03_four_names_1}, left): $A$, $B$, the $3\times 2$ concept that covers the ones of row 7, and the single cell of row 6. The two cells shared by $A$ and $B$ are covered twice, which the Boolean sum allows ($1\bor 1=1$); in an ordinary sum they would be counted twice. This is the difference between a Boolean factorization and the numeric factor models of \cref{ch:factors}. The first factor is $A$ because it covers 12 ones, as many as $B$, and comes first in the column order; once $A$ is covered, $B$ adds 10 new ones.
+
+\exf{01_foundations/plot_03_four_names_1}[Boolean factors and the containment order]{Left: the four Boolean factors that reconstruct the toy matrix; the two cells shared by $A$ and $B$ are covered twice. Right: the containment order of all its closed biclusters, as drawn by \code{viz.plot\_lattice}.}
+
+\exlesson Of the many closed blocks, a few suffice to explain the data; a greedy choice by newly covered ones finds them. The same idea, choosing a few blocks from many, returns for numeric data in \cref{ch:factors}.
+\end{example}
+
+\begin{hintbox}{Which view to use}
+Use the biclustering view when you want blocks and their quality; the itemset view when the matrix is large and sparse and you need support thresholds; the lattice when you want to understand how blocks nest and which attributes imply others; and Boolean factors when you want a short summary that covers the data.
+\end{hintbox}
+
+\section{From numbers to bits}\label{sec:bits:why}
+
+Binarization throws information away, and it is fair to ask why one would do it. There are three good reasons. The first is that the question is often binary to begin with: an alarm is active or not, a gene is up-regulated or not, a university is among the best quarter or not. The second is that binary blocks can be enumerated exactly, with the guarantees of the previous sections, while numeric blocks can only be searched for. The third is robustness: a binary block does not care whether a value is 3 or 30 standard deviations above the threshold, so a few extreme values cannot dominate it, and blocks from data on different scales become comparable.
+
+The price is the choice of the threshold. A threshold that is too low fills the matrix with ones and merges blocks with the background; one that is too high cuts the blocks into fragments. Biclustering studies have long noted that the result of binary methods depends strongly on the discretization \cite{prelic:2006,henriques:2015}, and \cref{sec:bits:sensitivity} measures how strongly.
+
+\subsection{Thresholds, states and levels}\label{sec:bits:coding}
+
+A threshold can be set for the whole matrix, for each column or for each row. A \emph{global} threshold treats all values alike, which is right when they are measured on the same scale, for example log ratios of expression. A \emph{column-wise} threshold puts every column on an equal footing: with the column median, half of every column is one, whatever its scale; with the 0.8-quantile, the top fifth of every column. It is the right choice when the columns are different variables, such as the indicators of a ranking. A \emph{row-wise} threshold does the same for the rows, for example for genes with very different baseline expression. \code{Threshold} supports all three through its \code{axis} argument.
+
+The value of the threshold can be chosen in five ways, each with its own meaning. An \emph{absolute} value comes from the meaning of the data: a pass mark, a log ratio of 1 (a twofold change), an alarm limit. A \emph{median} or a \emph{quantile} fixes the share of ones: the column median makes half of every column one, the 0.8-quantile a fifth; this is the right choice when the expected size of a block is known, and it makes the density of the binary matrix independent of the data. A \emph{z-score} threshold, the mean plus $k$ standard deviations, marks the values that are unusually high for their column; with $k=1$ about a sixth of a normal sample is one, but a skewed column gives more or fewer. Finally, \emph{Otsu's method} \cite{otsu:1979}, borrowed from image processing, lets the data choose: it tries every cut between two sorted values and takes the one that maximises the between-class variance
+\begin{equation}\label{eq:bits:otsu}
+\sigma_b^2(t)=w_0(t)\,w_1(t)\,\bigl(\mu_0(t)-\mu_1(t)\bigr)^2 ,
+\end{equation}
+where $w_0,w_1$ are the shares and $\mu_0,\mu_1$ the means of the values below and above the cut $t$. The criterion is large when the two classes are both well filled and well separated, so it works when the values of a column form two clear groups of comparable size, and it fails, as the example of \cref{sec:bits:sensitivity} shows, when the high values are a small minority in noise. \Cref{fig:bits:coding} summarises the coding schemes.
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[x=1cm,y=1.45cm, every node/.style={font=\footnotesize}]
+\newcommand{\codeaxis}[2]{\draw[fcgray, ->] (0,#1) -- (8.4,#1); \node[anchor=east, font=\footnotesize\bfseries] at (-0.2,#1) {#2};
+  \foreach \x in {0.4,0.9,1.3,1.6,2.0,2.3,2.7,3.0,3.4,3.9,4.6,5.9,6.4,6.9,7.5} {\fill[fcink] (\x,#1) circle (1.6pt);}}
+\codeaxis{4}{global or absolute}
+\draw[fcverm, thick] (5.2,3.65) -- (5.2,4.35); \node[fcverm, anchor=south] at (5.2,4.35) {$t$ (a pass mark)};
+\fill[fcblue!25] (5.2,3.8) rectangle (8.2,4.2); \node[anchor=west] at (8.5,4) {1 above $t$};
+\codeaxis{2.9}{quantile}
+\draw[fcverm, thick] (4.25,2.55) -- (4.25,3.25); \node[fcverm, anchor=south] at (4.25,3.25) {$Q_{0.75}$};
+\fill[fcblue!25] (4.25,2.7) rectangle (8.2,3.1); \node[anchor=west] at (8.5,2.9) {a fixed share is 1};
+\codeaxis{1.8}{Otsu}
+\draw[fcverm, thick] (5.25,1.45) -- (5.25,2.15); \node[fcverm, anchor=south] at (5.25,2.15) {best split of two groups};
+\fill[fcblue!25] (5.25,1.6) rectangle (8.2,2.0); \node[anchor=west] at (8.5,1.8) {data choose $t$};
+\codeaxis{0.7}{three states}
+\fill[fcsky!40] (0,0.5) rectangle (1.45,0.9); \fill[fcverm!30] (4.25,0.5) rectangle (8.2,0.9);
+\node at (0.7,0.3) {$-1$}; \node at (2.9,0.3) {0}; \node at (6.2,0.3) {$+1$};
+\node[anchor=west] at (8.5,0.7) {down, unchanged, up};
+\codeaxis{-0.4}{three levels}
+\draw[fcgreen!70!black, thick] (2.15,-0.75) -- (2.15,-0.05); \draw[fcgreen!70!black, thick] (3.65,-0.75) -- (3.65,-0.05);
+\node at (1.1,-0.65) {0}; \node at (2.9,-0.65) {1}; \node at (6.0,-0.65) {2};
+\node[anchor=west] at (8.5,-0.4) {ordinal levels};
+\end{tikzpicture}
+\end{adjustbox}
+\caption[Ways to code numbers]{Five ways to code the same fifteen values. A threshold makes two classes, three-state coding separates the low, the middle and the high values, and discretization makes ordinal levels. The schemes differ in who chooses the cut: the analyst (an absolute value), the expected share of ones (a quantile), or the data (Otsu's method).}\label{fig:bits:coding}
+\end{figure}
+
+\emph{Three-state coding} distinguishes the high values, the low values and the rest: $+1$ above an upper threshold, $-1$ below a lower one, 0 between. It is the coding of up- and down-regulation in expression data, and the coding used by our closed pattern miner to find groups of rows that change in opposite directions \cite{kiraly:2014}. \code{TriState} produces the coding, and its \code{split} method gives the two binary matrices of the up and the down states, which can be mined separately or side by side. \emph{Discretization} into a few ordinal levels is the input of the conserved-state methods xMotifs and QUBIC of \cref{ch:numeric} \cite{murali:2003,li:2009:qubic}. \code{Discretizer} offers three strategies. \emph{Equal-frequency} bins (\code{"quantile"}) put the same share of the values into every level. \emph{Equal-width} bins (\code{"uniform"}) cut the range between the minimum and the maximum into equal intervals, so that a few extreme values leave the middle levels crowded and the outer ones almost empty. \emph{k-means} bins (\code{"kmeans"}) run a one-dimensional k-means and cut halfway between neighbouring centres, which follows the gaps in the data.
+
+\begin{example}{Exam points in bits}{binary:coding}
+\extask Eight students have points out of 100 in five subjects. Code the table in the ways described above and compare the results.
+
+\pysnippet{examples/02_binarization/plot_00_coding.py}{data}
+
+\excompute Five thresholds --- a pass mark of 60 for the whole table and four per-subject thresholds --- are applied, followed by three-state coding at the quartiles and three-level discretization of the sport points.
+
+\pysnippet{examples/02_binarization/plot_00_coding.py}{thresholds}
+
+\pysnippet{examples/02_binarization/plot_00_coding.py}{states}
+
+\exf{02_binarization/plot_00_coding_1}[Exam points coded in several ways]{The exam points of eight students (top left), five binary codings, the three-state coding and three k-means levels of the same table. The pass mark finds who passed; the per-subject thresholds find who is good relative to the class, and they disagree about how many are good.}
+
+\exresult The pass mark gives 21 ones: it answers the question ``who passed'', and Hal, who failed everything, gets a row of zeros. The per-subject median gives 20 ones, half of every column by construction. The upper quartile and the mean plus one standard deviation both give 10 ones, the best two or so in every subject; their thresholds are close (79.8 against 83.3 in maths) because the points are roughly symmetric. Otsu's cut lies between the two groups of every subject --- 73.5 in history, between the humanities group (Dan, Eve, Fay) and the rest --- and gives 16 ones. The three-state coding shows the two profiles of the class at a glance: Ada and Bob are up in the sciences and down or neutral in the humanities, Dan and Eve the opposite. On the skewed sport column, where two students have more than 90 points and the others 30--45, the three discretizations disagree: equal-width bins put the six others into the lowest level, equal-frequency bins spread them over all three, and k-means separates the two athletes and splits the rest by the gap between 35 and 38.
+
+\exlesson The same numbers give different bits, and each coding answers a different question: an absolute threshold asks about a fixed standard, a quantile about rank within a column, Otsu's method about a natural split. Choose the coding by the question before looking at the blocks.
+\end{example}
+
+\subsection{How much the threshold matters}\label{sec:bits:sensitivity}
+
+The function \code{threshold\_sensitivity} binarizes the data at a list of quantiles, runs an estimator on each binary matrix and reports the number of blocks, their coverage and, if a ground truth is given, the recovery of the planted blocks.
+
+\begin{example}{The threshold decides what can be found}{binary:sensitivity}
+\extask Three blocks of 8--20 rows and 4--10 columns with the mean 2 are planted in a simulated $80\times 40$ matrix of standard normal noise, with noise of standard deviation 0.6 inside the blocks. How do the blocks found by Bimax depend on the binarization?
+
+\pysnippet{examples/02_binarization/plot_01_thresholds.py}{data}
+
+\pysnippet{examples/02_binarization/plot_01_thresholds.py}{three}
+
+\excompute The column median produces a matrix with density 0.5 in which the blocks are barely visible; the 0.8-quantile produces density 0.2, and the blocks stand out (\cref{fig:02_binarization/plot_01_thresholds_1}). The upper and lower states of the three-state coding with the quantiles 0.2 and 0.8 each have density 0.2; the blocks are all in the upper state. Bimax then enumerates all maximal blocks of at least five rows and four columns at five quantiles, with a cap of 300 blocks, and Otsu's method is tried as a threshold that needs no quantile.
+
+\pysnippet{examples/02_binarization/plot_01_thresholds.py}{sensitivity}
+
+\pysnippet{examples/02_binarization/plot_01_thresholds.py}{otsu}
+
+\exf{02_binarization/plot_01_thresholds_1}[Binarization and its effect on the blocks]{A numeric matrix with three planted blocks, its binarizations at the column median and at the column 0.8-quantile, and the effect of the quantile on the blocks found by Bimax: the coverage of the blocks, their agreement with the planted blocks (recovery) and the density of the binary matrix.}
+
+\exresult The numbers tell a clear story. At the median and at the 0.6-quantile the background is so dense that random rectangles of five rows and four columns abound, and the cap of 300 blocks is reached; the planted blocks are among them but drowned. At the 0.7-quantile the number of blocks falls to 171 and the recovery peaks at 0.70. At the 0.8-quantile only eight blocks remain and the recovery drops to 0.37, because the threshold now cuts into the blocks themselves: a block occupies 10--25\% of a column, so the top fifth of a column cannot contain all of its rows. At the 0.9-quantile nothing of five by four survives. The useful window is narrow, and where it lies depends on the size of the blocks, which is unknown. Otsu's method does not find it either: in every column the high values are a minority of a tenth to a quarter in a sea of noise, the between-class criterion prefers a split near the middle of the noise, and the binary matrix has density 0.49, with a recovery of 0.08.
+
+\exlesson Binary blocks exist only within a window of thresholds, and the window depends on the unknown size of the blocks. A data-driven cut helps only when the data really have two groups of comparable size.
+\end{example}
+
+\begin{hintbox}{Choosing a threshold}
+Start from the meaning of the data: a quantile that matches the expected share of ones in a block column, or a value with a physical meaning (a log ratio of 1, an alarm being active). Then check with \code{threshold\_sensitivity} that the result does not change abruptly around the chosen value. If it does, use the threshold stack of the next section.
+\end{hintbox}
+
+\subsection{Blocks that do not depend on the threshold}\label{sec:bits:stack}
+
+Instead of choosing one threshold, \code{ThresholdStack} binarizes the data at several and stacks the binary matrices along a new last dimension. The result is a binary $n\times m\times L$ array whose third dimension is the threshold level. A three-way block of this array selects rows, columns and threshold levels such that all its cells are one: the rows are above the threshold on the columns \emph{at every selected level}. A block that spans several levels does not depend on the exact threshold; a block that exists at a single level is an artefact of that level. The idea turns the choice of a parameter into a dimension of the data, and it lets the exact $N$-way enumeration of \cref{ch:multiway} do the robustness analysis.
+
+\begin{algobox}{Threshold-robust blocks}{bits:stack}
+\begin{algorithm}[H]
+\KwIn{numeric matrix $\mX$, quantiles $q_1<\dots<q_L$, minimum sizes $(r,c,\ell)$, merge threshold $\tau$}
+\KwOut{blocks of $\mX$ present at no fewer than $\ell$ threshold levels}
+\For{$k\leftarrow 1$ \KwTo $L$}{$\mB_{::k}\leftarrow[\,x_{ij}\ge Q_{q_k}(\mX_{:j})\,]$\tcp*{column-wise quantile}}
+$\Bs\leftarrow$ all closed 3-sets of $\mB$ with at least $r$ rows, $c$ columns and $\ell$ levels\;
+project every block of $\Bs$ to its rows and columns; remove the projections contained in others\;
+merge projections whose Jaccard similarity is at least $\tau$\;
+\Return the merged blocks\;
+\end{algorithm}
+\end{algobox}
+
+Because the levels are nested --- a cell that is one at a high threshold is one at every lower one --- a block present at levels $k_1<k_2$ is present at all levels between them, and the enumeration of closed 3-sets with at least $\ell$ levels returns exactly the blocks that are one at $\ell$ consecutive levels or more.
+
+\begin{example}{The threshold stack}{binary:stack}
+\extask A simulated $60\times30$ matrix has blocks with noise of standard deviation 0.4 around the mean 2.5. Find the blocks that are present at three or more of the column quantiles 0.6, 0.7, 0.8 and 0.9.
+
+\pysnippet{examples/02_binarization/plot_02_robust_blocks.py}{stack}
+
+\exresult The four levels of the stack are shown in \cref{fig:02_binarization/plot_02_robust_blocks_1}. Forty closed 3-sets of at least five rows, four columns and three levels are found. Their projections recover the planted blocks only with 0.44, because they are fragments: a block cell that falls below the threshold at one level breaks the all-ones condition, and each fragment avoids a different set of such cells. Merging fragments that overlap restores the blocks:
+
+\pysnippet{examples/02_binarization/plot_02_robust_blocks.py}{merge}
+
+Five merged blocks remain, with recovery 0.82 and relevance 0.72 (\cref{fig:02_binarization/plot_02_robust_blocks_2}). Two of the five are pieces of planted blocks that the merge kept separate; the relevance measures exactly this. The selection and merging of blocks is a topic in its own right, taken up in \cref{ch:factors}.
+
+\exf{02_binarization/plot_02_robust_blocks_1}[The threshold stack]{The four levels of the threshold stack: the same matrix binarized at the column 0.6-, 0.7-, 0.8- and 0.9-quantiles.}
+
+\exf[0.55\textwidth]{02_binarization/plot_02_robust_blocks_2}[Robust blocks]{The merged blocks that are present at three or more threshold levels, drawn on the numeric data: the planted blocks come out whole or in two pieces.}
+
+\exlesson Turning a parameter into a dimension of the data replaces a guess by a question the data can answer: which blocks survive every reasonable threshold. The price is fragmentation, which the merge repairs.
+\end{example}
+
+\label{sec:bits:graded}A threshold stack is one way to keep the uncertainty of a binarization; there are others. A threshold makes a sharp decision where the data are uncertain: a value just below it counts as zero, a value just above as one. Two alternatives keep the uncertainty. The threshold stack keeps it as a dimension, as above. Fuzzy methods keep it as a membership: the fuzzy MDMBC of \cref{ch:fuzzy} works on intensities in $[0,1]$ and gives every row and column of a block a graded membership, and the fuzzy co-clustering methods of the same chapter work on counts directly. For count data, the latent block model with a Poisson distribution (\cref{ch:cocluster}) avoids binarization altogether.
+
+\section{A classic: Davis' Southern Women}\label{sec:enum:women}
+
+The chapter closes with real data. The Southern Women data of Davis, Gardner and Gardner \cite{davis:1941} record which of 18 women attended which of 14 social events in a town of the American South in the 1930s. The data are a classic of social network analysis, where they are used to test methods that find groups in two-mode networks, and they are also a data set of the \code{cocross} toolbox. Cocross uses them to show how an order of the two layers reveals the groups \cite{abonyi:cocross:2026}; here they show what closed blocks add.
+
+\begin{example}{Groups of the Southern Women}{binary:women}
+\extask Which groups of women attended which events together?
+
+\excompute With at least four women and three events there are ten closed biclusters. A minimum-description-length tiling (\cref{ch:factors}) keeps six of them that together describe the matrix most economically:
+
+\pysnippet{examples/04_binary/plot_02_southern_women.py}{fit}
+
+\exresult The tiles show the two groups that the ethnographers described: Evelyn Jefferson, Laura Mandeville, Theresa Anderson, Brenda Rogers and Frances Anderson at the events E3, E5, E6 and E8, and Verne Sanderson, Myra Liddel, Katherina Rogers and Sylvia Avondale at E8, E9 and E12 (\cref{fig:04_binary/plot_02_southern_women_1}). The other tiles show the women who bridge the groups. Theresa Anderson, for instance, is in four of the six tiles, and event E8 is shared by both groups. 
+
+\exf[0.7\textwidth]{04_binary/plot_02_southern_women_1}[The Southern Women]{The minimum-description-length tiling of the Southern Women data: women in rows, events in columns, both reordered. The two groups of the ethnographers appear as the large tiles; the smaller tiles show the women and the events that bridge them.}
+
+\exlesson A partition of the women into two clusters, which is what a clustering method would return, cannot show the bridging members; overlapping closed blocks can, and a tiling keeps the readable few.
+\end{example}
+
+\begin{summarybox}{Binary blocks}
+\begin{itemize}
+\item The derivation operators $\up{\Rs}$ and $\down{\Cs}$ take rows to their shared columns and back; a pair is closed when each set is the image of the other, and the closed pairs are exactly the maximal all-ones blocks.
+\item The same closed pairs are inclusion-maximal biclusters, closed itemsets with their support sets, formal concepts and the building blocks of optimal Boolean factorizations, and bicliques of the bipartite graph; they form the concept lattice.
+\item Close-by-One lists them without repetition by its canonicity test; Bimax divides, bit-table mining computes supports by matrix products, BiBit closes the AND of pairs of rows. All return the same blocks.
+\item The number of closed blocks grows quickly with the density and the noise; aggregation (FCPMiner) merges fragments, noise-tolerant search (IBBiG) looks for dense blocks, GreConD chooses a few that cover the ones.
+\item Numbers become bits by absolute, quantile, z-score or Otsu thresholds, by three-state coding and by ordinal levels; the blocks exist only in a window of thresholds, and the threshold stack keeps those that do not depend on it.
+\end{itemize}
+\end{summarybox}
+
+The binary block is complete: every row of the block has every column. Numeric data allow finer patterns, and they also allow a different goal: instead of listing blocks one by one, partition the whole matrix at once. The next chapter takes this second road, co-clustering, which summarises a matrix by a small checkerboard of blocks; \cref{ch:numeric} then returns to local blocks in numeric data.
+
+\begin{exercises}
+\item Verify the Galois property $\Cs\subseteq\up{\Rs}\Leftrightarrow\Rs\subseteq\down{\Cs}$ for the toy matrix and $\Rs=\{2,3\}$, $\Cs=\{0,4\}$.
+\item Add a ninth row $(1,1,1,1,1,0)$ to the toy matrix. Which concepts change, and how does the lattice of \cref{fig:fourviews:lattice} change? Rerun the trace of \cref{ex:binary:cbo} to check.
+\item Show that the number of closed pairs is at most $\min(2^n,2^m)$, and construct a matrix that reaches the bound. (Hint: the complement of the identity matrix.)
+\item Run \code{BooleanMF(coverage=0.8)} on the toy matrix. Which ones remain uncovered, and why are they the last to be covered?
+\item Count the closed biclusters of a $60\times 30$ random matrix with density 0.2 and no planted blocks, with the minimum sizes $3\times 3$ and $4\times 4$. How many of the 962 blocks of \cref{ex:binary:count} would you expect by chance?
+\item Code the matrix of \cref{ex:binary:sensitivity} in three states (\code{TriState}) and run \code{FCPMiner}. Do the patterns combine up and down states?
+\item Run \code{IBBiG} with ten random seeds and plot the recovery. How stable is the result?
+\item Repeat the sensitivity analysis with blocks of 20--30 rows. How does the best quantile move, and why? Does Otsu's method work better now?
+\item Show that the levels of a threshold stack are nested, and explain why a closed 3-set of the stack has a contiguous set of levels.
+\item Use the two halves of a \code{TriState} coding as two slices of a binary array. What does a block that spans both slices mean?
+\end{exercises}

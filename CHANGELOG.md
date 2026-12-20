@@ -2,14 +2,23 @@
 
 ## Unreleased
 * The companion book *Finding Blocks in Data* in `book/` (LaTeX, PDF, EPUB and
-  web editions; 18 chapters in five parts, every figure produced by an example
-  script). Biclustering and co-clustering are now treated together in chapter 1,
-  co-clustering in one chapter, multi-way blocks in one chapter, and the
-  measures, with controlled distortions and TikZ illustrations, in a chapter of
-  their own.
+  web editions; 11 chapters in five parts). Every chapter opens with a roadmap
+  and ends with a summary and a transition; every example is a numbered box
+  with task, computation, results and lesson; every algorithm is traced step
+  by step on a small example; a statement on how the book was made, a reading
+  guide with a map of the chapters and a list of notation precede the text.
 * Gallery reorganised into twelve sections that follow the chapters of the book
-  (30 examples; new: biclustering vs co-clustering, seriation co-clustering,
-  how the external measures react).
+  (39 examples; new: shopping baskets, exam points coded in bits,
+  Close-by-One step by step, co-clustering a loan table step by step, the
+  numeric algorithms step by step, factors and fuzzy memberships step by
+  step, baskets over four weeks, customers--products--suppliers as linked
+  tables, SRD by hand, biclustering vs co-clustering, seriation
+  co-clustering, how the external measures react).
+* Binarization: `Threshold(method="zscore")` and `method="otsu"` (Otsu's
+  between-class variance criterion, also as `binarize.otsu_threshold`);
+  `Discretizer(strategy="uniform" | "kmeans")` besides equal-frequency bins.
+* Example scripts formatted with black to 72 columns, so that the listings fit
+  the example boxes of the book.
 * scikit-learn compatibility: every two-way estimator passes
   `sklearn.utils.estimator_checks.check_estimator` (input validation through
   `validate_data`, sparse input, estimator tags, capped group numbers).

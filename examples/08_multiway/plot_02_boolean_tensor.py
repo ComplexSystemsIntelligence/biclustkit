@@ -16,17 +16,33 @@ import biclustkit as bk
 
 # [snippet:fit]
 X, truth = bk.datasets.make_planted_blocks(
-    (40, 30, 8), n_blocks=3, kind="binary", noise=0.1, background=0.05, overlap=True,
-    random_state=2, block_size=[(8, 12), (6, 10), (3, 4)])
-walk = bk.WalkNMerge(n_walks=300, min_density=0.8, random_state=0).fit(X)
+    (40, 30, 8),
+    n_blocks=3,
+    kind="binary",
+    noise=0.1,
+    background=0.05,
+    overlap=True,
+    random_state=2,
+    block_size=[(8, 12), (6, 10), (3, 4)],
+)
+walk = bk.WalkNMerge(n_walks=300, min_density=0.8, random_state=0).fit(
+    X
+)
 cp = bk.BooleanCP(rank=3, init="walk", random_state=0).fit(X)
 for name, m in [("Walk'n'Merge", walk), ("BooleanCP", cp)]:
     rec = bk.metrics.recovery(m.blocks_, truth)
     rel = bk.metrics.relevance(m.blocks_, truth)
-    print(f"{name:13s} blocks {len(m.blocks_):3d}  recovery {rec:.2f}"
-          f"  relevance {rel:.2f}")
-print("cells not explained by the CP model:", cp.reconstruction_error_, "of",
-      int(X.sum()), "ones")
+    print(
+        f"{name:13s} blocks {len(m.blocks_):3d}  recovery {rec:.2f}"
+        f"  relevance {rel:.2f}"
+    )
+print(
+    "cells not explained by the CP model:",
+    cp.reconstruction_error_,
+    "of",
+    int(X.sum()),
+    "ones",
+)
 # [/snippet:fit]
 
 # %%
@@ -49,8 +65,14 @@ ax[0].set_title("Error of the Boolean CP model")
 J = bk.metrics.jaccard_matrix(cp.blocks_, truth)
 im = ax[1].imshow(J, vmin=0, vmax=1, cmap="Blues")
 for (i, j), v in np.ndenumerate(J):
-    ax[1].text(j, i, f"{v:.2f}", ha="center", va="center",
-               color="white" if v > 0.5 else "black")
+    ax[1].text(
+        j,
+        i,
+        f"{v:.2f}",
+        ha="center",
+        va="center",
+        color="white" if v > 0.5 else "black",
+    )
 ax[1].set_xlabel("planted block")
 ax[1].set_ylabel("CP component")
 ax[1].set_title("Jaccard similarity, rank 3")

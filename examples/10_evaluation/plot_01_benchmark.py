@@ -14,10 +14,18 @@ import matplotlib.pyplot as plt
 import biclustkit as bk
 
 # [snippet:suite]
-datasets = bk.benchmark.benchmark_suite(kinds=("constant", "additive"),
-                                        noise_levels=(0.5, 1.0, 1.5, 2.0),
-                                        overlap=(False, True), random_state=0)
-print(len(datasets), "data sets:", [name for name, X, truth in datasets][:3], "...")
+datasets = bk.benchmark.benchmark_suite(
+    kinds=("constant", "additive"),
+    noise_levels=(0.5, 1.0, 1.5, 2.0),
+    overlap=(False, True),
+    random_state=0,
+)
+print(
+    len(datasets),
+    "data sets:",
+    [name for name, X, truth in datasets][:3],
+    "...",
+)
 # [/snippet:suite]
 
 # [snippet:run]
@@ -27,22 +35,27 @@ methods = {
     "LAS": bk.LAS(3, random_state=0),
     "FABIA": bk.FABIA(3, random_state=0),
     "SSVD": bk.SSVD(3, random_state=0),
-    "ChengChurch": bk.ChengChurch(3, delta=0.5, random_state=0)
+    "ChengChurch": bk.ChengChurch(3, delta=0.5, random_state=0),
 }
 results = bk.benchmark.run_benchmark(methods, datasets)
 print(results.head())
-table = results[results.measure == "recovery"].pivot(index="dataset",
-                                                     columns="method", values="value")
+table = results[results.measure == "recovery"].pivot(
+    index="dataset", columns="method", values="value"
+)
 print(table.round(2))
 # [/snippet:run]
 
 fig, ax = plt.subplots(1, 2, figsize=(11, 3.6), sharey=True)
 rec = results[results.measure == "recovery"]
 rec = rec.assign(
-    noise=rec["dataset"].str.extract(r"noise([0-9.]+)", expand=False).astype(float),
-    overlap=rec["dataset"].str.endswith("-ov"))
-for k, (ov, title) in enumerate([(False, "Disjoint blocks"),
-                                 (True, "Overlapping blocks")]):
+    noise=rec["dataset"]
+    .str.extract(r"noise([0-9.]+)", expand=False)
+    .astype(float),
+    overlap=rec["dataset"].str.endswith("-ov"),
+)
+for k, (ov, title) in enumerate(
+    [(False, "Disjoint blocks"), (True, "Overlapping blocks")]
+):
     for name, g in rec[rec.overlap == ov].groupby("method"):
         m = g.groupby("noise")["value"].mean()
         ax[k].plot(m.index, m.values, marker="o", label=name)

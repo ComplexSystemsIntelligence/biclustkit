@@ -13,10 +13,48 @@ from sklearn.base import BaseEstimator, TransformerMixin
 
 from .core.base import check_array_nd
 
-__all__ = ["Threshold", "TriState", "Discretizer", "ThresholdStack", "threshold_sensitivity"]
+__all__ = ["Threshold", "TriState", "Discretizer", "ThresholdStack", "threshold_sensitivity",
+           "otsu_threshold"]
 
 
-def _stat(X, method, q, axis):
+def otsu_threshold(x):
+    """Otsu's threshold of a 1-D sample: the cut that maximises the between-class variance.
+
+    For a cut ``t`` the sample splits into the values below and the values at or
+    above ``t``, with shares ``w0, w1`` and means ``m0, m1``; Otsu (1979) chooses
+    the ``t`` that maximises ``w0 * w1 * (m0 - m1) ** 2``, which is the same as
+    minimising the within-class variance.  The cut is placed halfway between
+    two consecutive sorted values.
+    """
+    v = np.sort(np.asarray(x, dtype=float).ravel())
+    v = v[np.isfinite(v)]
+    n = v.size
+    if n < 2 or v[0] == v[-1]:
+        return float(v[0]) if n else 0.0
+    csum = np.cumsum(v)
+    k = np.arange(1, n)                       # k values below the cut
+    w0, w1 = k / n, (n - k) / n
+    m0 = csum[:-1] / k
+    m1 = (csum[-1] - csum[:-1]) / (n - k)
+    between = w0 * w1 * (m0 - m1) ** 2
+    between[v[1:] == v[:-1]] = -1.0           # no cut between equal values
+    best = int(np.argmax(between))
+    return float((v[best] + v[best + 1]) / 2)
+
+
+def _along(X, func, axis):
+    if axis is None:
+        return np.asarray(func(X))
+    return np.expand_dims(np.apply_along_axis(func, axis, X), axis)
+
+
+def _stat(X, method, q, axis, k=1.0):
+    if method == "zscore":
+        m = np.mean(X, axis=axis, keepdims=axis is not None)
+        sd = np.std(X, axis=axis, keepdims=axis is not None)
+        return m + k * sd
+    if method == "otsu":
+        return _along(X, otsu_threshold, axis)
     if method == "median":
         return np.median(X, axis=axis, keepdims=axis is not None)
     if method == "mean":
@@ -31,9 +69,14 @@ class Threshold(BaseEstimator, TransformerMixin):
 
     Parameters
     ----------
-    method : {'median', 'mean', 'quantile', 'absolute'}
+    method : {'median', 'mean', 'quantile', 'zscore', 'otsu', 'absolute'}
+        ``'zscore'`` puts the threshold ``k`` standard deviations above the
+        mean; ``'otsu'`` chooses the cut that best separates two classes of
+        values (Otsu's method), with no parameter.
     q : float
         Quantile for ``method='quantile'``.
+    k : float
+        Number of standard deviations for ``method='zscore'``.
     value : float
         Threshold for ``method='absolute'``.
     axis : int or None
@@ -45,9 +88,11 @@ class Threshold(BaseEstimator, TransformerMixin):
         Use ``>`` instead of ``>=``.
     """
 
-    def __init__(self, method="median", q=0.5, value=0.0, axis=0, direction="above", strict=False):
+    def __init__(self, method="median", q=0.5, value=0.0, axis=0, direction="above", strict=False,
+                 k=1.0):
         self.method = method
         self.q = q
+        self.k = k
         self.value = value
         self.axis = axis
         self.direction = direction
@@ -58,7 +103,7 @@ class Threshold(BaseEstimator, TransformerMixin):
         if self.method == "absolute":
             self.thresholds_ = np.asarray(self.value, dtype=float)
         else:
-            self.thresholds_ = _stat(X, self.method, self.q, self.axis)
+            self.thresholds_ = _stat(X, self.method, self.q, self.axis, self.k)
         return self
 
     def transform(self, X):
@@ -111,17 +156,58 @@ class TriState(BaseEstimator, TransformerMixin):
         return (T > 0).astype(np.int8), (T < 0).astype(np.int8)
 
 
-class Discretizer(BaseEstimator, TransformerMixin):
-    """Equal-frequency discretization into ``n_bins`` ordinal levels (per column)."""
+def _kmeans_edges(x, n_bins, n_iter=100):
+    """Bin edges of a 1-D k-means (Lloyd) with centres started at the quantiles."""
+    v = np.sort(np.asarray(x, dtype=float).ravel())
+    c = np.quantile(v, (np.arange(n_bins) + 0.5) / n_bins)
+    for _ in range(n_iter):
+        edges = (c[1:] + c[:-1]) / 2
+        lab = np.searchsorted(edges, v, side="right")
+        new = np.array([v[lab == b].mean() if np.any(lab == b) else c[b] for b in range(n_bins)])
+        if np.allclose(new, c):
+            break
+        c = np.sort(new)
+    return (c[1:] + c[:-1]) / 2
 
-    def __init__(self, n_bins=3, axis=0):
+
+class Discretizer(BaseEstimator, TransformerMixin):
+    """Discretization into ``n_bins`` ordinal levels 0, ..., n_bins-1 (per column by default).
+
+    Parameters
+    ----------
+    n_bins : int
+    strategy : {'quantile', 'uniform', 'kmeans'}
+        ``'quantile'``: equal-frequency bins (every level holds the same share
+        of the values); ``'uniform'``: equal-width bins between the minimum and
+        the maximum; ``'kmeans'``: the bins of a one-dimensional k-means, whose
+        edges lie halfway between neighbouring centres.
+    axis : int or None
+    """
+
+    def __init__(self, n_bins=3, axis=0, strategy="quantile"):
         self.n_bins = n_bins
         self.axis = axis
+        self.strategy = strategy
 
     def fit(self, X, y=None):
         X = check_array_nd(X, min_ndim=1)
-        qs = np.linspace(0, 1, self.n_bins + 1)[1:-1]
-        self.edges_ = np.quantile(X, qs, axis=self.axis, keepdims=self.axis is not None)
+        keep = self.axis is not None
+        if self.strategy == "quantile":
+            qs = np.linspace(0, 1, self.n_bins + 1)[1:-1]
+            self.edges_ = np.quantile(X, qs, axis=self.axis, keepdims=keep)
+        elif self.strategy == "uniform":
+            lo = np.min(X, axis=self.axis, keepdims=keep)
+            hi = np.max(X, axis=self.axis, keepdims=keep)
+            fr = np.linspace(0, 1, self.n_bins + 1)[1:-1]
+            self.edges_ = np.stack([lo + f * (hi - lo) for f in fr])
+        elif self.strategy == "kmeans":
+            if self.axis is None:
+                self.edges_ = _kmeans_edges(X, self.n_bins).reshape(-1, *([1] * X.ndim))
+            else:
+                e = np.apply_along_axis(lambda x: _kmeans_edges(x, self.n_bins), self.axis, X)
+                self.edges_ = np.moveaxis(np.expand_dims(e, self.axis + 1), self.axis, 0)
+        else:
+            raise ValueError(f"unknown strategy {self.strategy!r}")
         return self
 
     def transform(self, X):

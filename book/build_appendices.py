@@ -40,17 +40,17 @@ MODULES = [
 
 SECTIONS = {
     "01_foundations": ("Foundations", "ch:local"),
-    "02_binarization": ("From numbers to bits", "ch:bits"),
+    "02_binarization": ("From numbers to bits", "sec:bits:why"),
     "03_partitional": ("Co-clustering: spectral, model-based and seriation", "ch:cocluster"),
-    "04_binary": ("Exact enumeration of binary blocks", "ch:enum"),
+    "04_binary": ("Exact enumeration of binary blocks", "sec:enum:principle"),
     "05_numeric": ("Biclusters in numeric data", "ch:numeric"),
-    "06_factors": ("Factor models and pattern selection", "ch:factors"),
-    "07_fuzzy": ("Fuzzy biclustering", "ch:fuzzy"),
+    "06_factors": ("Factors, selection and fuzzy co-clustering", "ch:factors"),
+    "07_fuzzy": ("Fuzzy biclustering", "sec:fuzzy:idea"),
     "08_multiway": ("Multi-way blocks", "ch:multiway"),
     "09_multiblock": ("Multi-block data and linked tables", "ch:multiblock"),
-    "10_evaluation": ("Measures, significance and benchmarks", "ch:measures"),
+    "10_evaluation": ("Measures, significance and benchmarks", "ch:evaluation"),
     "11_visualization": ("Seeing blocks", "ch:seeing"),
-    "12_cases": ("Case studies", "ch:yeast"),
+    "12_cases": ("Case studies", "ch:cases1"),
 }
 
 UNI = {"–": "--", "—": "---", "×": r"$\times$", "≥": r"$\geq$", "≤": r"$\leq$", "²": r"$^2$", "−": "$-$",

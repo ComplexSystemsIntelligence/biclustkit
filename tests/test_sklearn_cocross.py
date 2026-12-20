@@ -63,3 +63,22 @@ def test_block_order_keeps_blocks_contiguous():
     for b in truth:
         pos = np.flatnonzero(b.masks[0][ro])
         assert pos.max() - pos.min() + 1 == len(pos)
+
+
+def test_otsu_and_discretizer_strategies():
+    import numpy as np
+
+    from biclustkit.binarize import Discretizer, Threshold, otsu_threshold
+
+    x = np.r_[np.zeros(30), np.full(10, 5.0)]
+    assert 0 < otsu_threshold(x) < 5
+    X = np.c_[x, x[::-1]]
+    B = Threshold("otsu", axis=0).fit_transform(X)
+    assert B.sum() == 20
+    Z = Threshold("zscore", k=1.0, axis=0).fit_transform(X)
+    assert Z.shape == X.shape
+    skew = np.array([[98], [30], [35], [40], [32], [38], [45], [94.0]])
+    lv = {s: Discretizer(3, strategy=s).fit_transform(skew)[:, 0].tolist()
+          for s in ("quantile", "uniform", "kmeans")}
+    assert lv["uniform"] == [2, 0, 0, 0, 0, 0, 0, 2]
+    assert lv["kmeans"][0] == 2 and lv["kmeans"][-1] == 2

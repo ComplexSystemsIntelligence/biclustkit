@@ -9,9 +9,46 @@ The book grew out of the work of our research group at the University of Pannoni
 
 The package belongs to a family of open toolboxes of the group, and the book uses them where they fit: \code{fuzzyclust} for fuzzy clustering, \code{cocross} for seriation, \code{hatvis} for hypergraphs, \code{srdkit} for the sum of ranking differences, and \code{alarmkit} for the industrial alarm data of one of the case studies. The examples of the book overlap deliberately with the examples of these toolboxes, so that a reader who knows one of them meets familiar data.
 
-The book is written for data scientists who meet local structure in their data, for researchers in bioinformatics, scientometrics and process engineering, and for students who want to understand a field that is often presented as a list of algorithms. Each chapter starts with a short roadmap and a card that states the data, the question and the tools; it explains the problem, develops the method on a small example, shows how to run it with the package, and ends with a summary and exercises. Every figure that shows a computed result is produced by an example script of the package, and the code shown in the text is cut from these scripts, so what you read is what runs.
+The book is written for data scientists who meet local structure in their data, for researchers in bioinformatics, scientometrics and process engineering, and for students who want to understand a field that is often presented as a list of algorithms. It assumes some familiarity with matrices, with basic probability and with Python, and nothing about biclustering; every concept is introduced with a small example before it is formalised, and the first examples need no background in any application field.
 
-Part~I lays the foundations: what local structure is, how biclustering and co-clustering differ, what a block looks like and how it is measured, the four names of a binary block, and the binarization of numeric data. Part~II covers the matrix methods: co-clustering by graph cuts, information, seriation and latent block models, exact enumeration, the classic numeric algorithms, factor models and fuzzy biclustering. Part~III moves to arrays with more than two dimensions and to data in several tables. Part~IV is about evaluation: the measures of a set of blocks and the tests of a single one, benchmarks and the ranking of methods, and visualisation. Part~V applies the methods to four real data sets: the yeast cell cycle, the alarm and operator-action log of an alkylation plant, the Leiden Ranking in four dimensions, and a benchmark of 35 cancer gene-expression data sets.
+\section*{How to read this book}
+
+Every chapter follows the same pattern. A short \emph{roadmap} says what the chapter covers and why, and a \emph{task card} states the data, the question, the input, the output and the tools. Each method is motivated first --- what problem it was invented for and what it expresses --- then defined, then summarised in an algorithm box and traced step by step on a small example. Every example stands in a coloured box with four parts: the task, the computation, the results with their evaluation, and the lesson. The code in an example is cut from an example script of the package, so what you read is what runs; the margin links of every listing open the script in the online gallery and as a notebook in Colab. Every figure that shows a computed result is produced by such a script. Simulated data are marked as simulated. A chapter ends with a summary box, a paragraph that leads to the next chapter, and exercises.
+
+The book has five parts (\cref{fig:preface:map}). Part~I lays the foundations: what local structure is, how biclustering and co-clustering differ, what a block looks like and how it is measured, and the binary block under its four names, with its exact enumeration and the binarization of numeric data. Part~II covers the matrix methods: co-clustering by graph cuts, information, ordering and latent block models; the classic numeric biclustering algorithms; and factor models, the selection of blocks and fuzzy co-clustering. Part~III moves to arrays with more than two dimensions, including MDMBC, and to data held in several linked tables. Part~IV is about evaluation: the measures of a set of blocks, the tests of a single one, the ranking of methods, and pictures. Part~V applies the methods to four real data sets: the yeast cell cycle, a benchmark of 35 cancer data sets, the alarm and operator-action log of an alkylation plant, and the Leiden Ranking in four dimensions.
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[x=1cm,y=-1cm, ch/.style={process, text width=3.3cm, minimum height=9mm, align=center, font=\small}, pt/.style={font=\small\bfseries, text=fcbrand, anchor=east}]
+\node[pt] at (-0.3,0) {I}; \node[pt] at (-0.3,1.6) {II}; \node[pt] at (-0.3,3.2) {III}; \node[pt] at (-0.3,4.8) {IV}; \node[pt] at (-0.3,6.4) {V};
+\node[ch] (c1) at (2,0) {1 Local structure};
+\node[ch] (c2) at (6,0) {2 Binary blocks};
+\node[ch] (c3) at (2,1.6) {3 Co-clustering};
+\node[ch] (c4) at (6,1.6) {4 Numeric biclusters};
+\node[ch] (c5) at (10,1.6) {5 Factors, layers, fuzzy blocks};
+\node[ch] (c6) at (6,3.2) {6 Multi-way blocks, MDMBC};
+\node[ch] (c7) at (10,3.2) {7 Linked tables};
+\node[ch] (c8) at (2,4.8) {8 Measures and methods};
+\node[ch] (c9) at (6,4.8) {9 Seeing blocks};
+\node[ch, fill=fcgreen!10, draw=fcgreen] (c10) at (2,6.4) {10 Genes and cancer};
+\node[ch, fill=fcgreen!10, draw=fcgreen] (c11) at (6,6.4) {11 Plants and universities};
+\draw[arrow] (c1) -- (c2);
+\draw[arrow] (c1) -- (c3);
+\draw[arrow] (c2) -- (c4);
+\draw[arrow] (c4) -- (c5);
+\draw[arrow] ([xshift=-1.3cm]c2.south) |- (4.0,0.8) |- (c6.west);
+\draw[arrow] (c6) -- (c7);
+\draw[arrow] (c5) -- (c7);
+\draw[arrow] (c3) -- (c8);
+\draw[arrow] (c8) -- (c9);
+\draw[arrow] (c8) -- (c10);
+\draw[arrow] (c9) -- (c11);
+\end{tikzpicture}
+\end{adjustbox}
+\caption[The structure of the book]{The structure of the book. Rows are the five parts; an arrow means that a chapter builds on another. A reader who wants the binary methods only can read chapters 1, 2 and 6; a reader interested in partitions chapters 1, 3 and 8; the case studies (green) draw on all parts.}\label{fig:preface:map}
+\end{figure}
+
+Three paths through the book suit different readers. For a first course, read chapters 1--4 and 8, and one case study. For the exact, binary methods and their multi-way extensions, read chapters 1, 2, 6 and 7. For co-clustering and model-based methods, read chapters 1, 3, 5 and 8. The notation is listed after this preface; it is the same throughout the book and in the code.
 
 I thank my colleagues and former students whose work this book builds on, in particular András Király, Zsolt Tibor Kosztyán, Attila Telcs, Gyula Dörgő and László Bántay, and the members of the HUN-REN--PE Complex Systems Research Group for many discussions. The data of the alkylation plant were collected with the MOL Group. The Leiden Ranking data are published by CWTS under a CC0 licence.
 

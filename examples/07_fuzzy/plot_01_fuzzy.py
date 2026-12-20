@@ -19,19 +19,33 @@ import biclustkit as bk
 rng = np.random.default_rng(0)
 
 # [snippet:fccm]
-zr, zc = rng.permutation(np.arange(120) % 3), rng.permutation(np.arange(60) % 3)
+zr, zc = rng.permutation(np.arange(120) % 3), rng.permutation(
+    np.arange(60) % 3
+)
 rate = np.where(zr[:, None] == zc[None, :], 1.8, 0.15)
-mixed = rng.choice(120, 20, replace=False)  # 20 objects share two clusters
+mixed = rng.choice(
+    120, 20, replace=False
+)  # 20 objects share two clusters
 other = (zr[mixed] + 1) % 3
-rate[mixed] = 0.5 * rate[mixed] + 0.5 * np.where(other[:, None] == zc[None, :], 1.8,
-                                                 0.15)
+rate[mixed] = 0.5 * rate[mixed] + 0.5 * np.where(
+    other[:, None] == zc[None, :], 1.8, 0.15
+)
 X = rng.poisson(rate).astype(float)
-fccm = bk.FCCM(n_clusters=3, lambda_u=0.3, lambda_w=0.3, random_state=0).fit(X)
+fccm = bk.FCCM(
+    n_clusters=3, lambda_u=0.3, lambda_w=0.3, random_state=0
+).fit(X)
 U = fccm.object_memberships_
 pure = np.setdiff1d(np.arange(120), mixed)
-print("ARI of the pure objects:", round(ari(zr[pure], U[pure].argmax(1)), 2))
-print("mean largest membership: pure", U[pure].max(1).mean().round(2), " mixed",
-      U[mixed].max(1).mean().round(2))
+print(
+    "ARI of the pure objects:",
+    round(ari(zr[pure], U[pure].argmax(1)), 2),
+)
+print(
+    "mean largest membership: pure",
+    U[pure].max(1).mean().round(2),
+    " mixed",
+    U[mixed].max(1).mean().round(2),
+)
 # [/snippet:fccm]
 
 # %%
@@ -40,14 +54,22 @@ print("mean largest membership: pure", U[pure].max(1).mean().round(2), " mixed",
 
 # [snippet:three]
 za, zb, zc3 = (rng.permutation(np.arange(n) % 3) for n in (60, 30, 12))
-lam = np.where((za[:, None, None] == zb[None, :, None])
-               & (zb[None, :, None] == zc3[None, None, :]), 2.0, 0.2)
+lam = np.where(
+    (za[:, None, None] == zb[None, :, None])
+    & (zb[None, :, None] == zc3[None, None, :]),
+    2.0,
+    0.2,
+)
 T = rng.poisson(lam).astype(float)
 fm3 = bk.FCCM(n_clusters=3, random_state=0).fit(T)
 codok = bk.FuzzyCoDoK(n_clusters=3, random_state=0).fit(T)
 for name, m in [("FCCM", fm3), ("FuzzyCoDoK", codok)]:
-    print(f"{name:10s} ARI objects {ari(za, m.object_memberships_.argmax(1)):.2f}",
-          " ARI second mode", round(ari(zb, m.mode_weights_[0].argmax(1)), 2))
+    print(
+        f"{name:10s} ARI objects",
+        round(ari(za, m.object_memberships_.argmax(1)), 2),
+        " ARI second mode",
+        round(ari(zb, m.mode_weights_[0].argmax(1)), 2),
+    )
 # [/snippet:three]
 
 # %%
@@ -55,20 +77,37 @@ for name, m in [("FCCM", fm3), ("FuzzyCoDoK", codok)]:
 # -----------
 
 # [snippet:fmdmbc]
-Xf, truth = bk.datasets.make_fuzzy_blocks((60, 40), 3, kind="none", noise=0.05,
-                                          random_state=1)
-fm = bk.FuzzyMDMBC(min_purity=0.6, temperature=0.08, random_state=0).fit(Xf)
-print("fuzzy recovery:", round(bk.metrics.fuzzy_recovery(fm.blocks_, truth), 2),
-      " crisp recovery:", round(bk.metrics.recovery(fm.blocks_, truth), 2))
+Xf, truth = bk.datasets.make_fuzzy_blocks(
+    (60, 40), 3, kind="none", noise=0.05, random_state=1
+)
+fm = bk.FuzzyMDMBC(
+    min_purity=0.6, temperature=0.08, random_state=0
+).fit(Xf)
+print(
+    "fuzzy recovery:",
+    round(bk.metrics.fuzzy_recovery(fm.blocks_, truth), 2),
+    " crisp recovery:",
+    round(bk.metrics.recovery(fm.blocks_, truth), 2),
+)
 # [/snippet:fmdmbc]
 
 fig, ax = plt.subplots(1, 3, figsize=(13, 3.3))
 order = np.lexsort((-U.max(1), U.argmax(1)))
-ax[0].stackplot(np.arange(len(order)), U[order].T,
-                colors=["#56B4E9", "#E69F00", "#009E73"], alpha=0.85)
+ax[0].stackplot(
+    np.arange(len(order)),
+    U[order].T,
+    colors=["#56B4E9", "#E69F00", "#009E73"],
+    alpha=0.85,
+)
 is_mixed = np.isin(order, mixed)
-ax[0].plot(np.flatnonzero(is_mixed), np.full(is_mixed.sum(), 1.03), "v",
-           color="#D55E00", ms=3, clip_on=False)
+ax[0].plot(
+    np.flatnonzero(is_mixed),
+    np.full(is_mixed.sum(), 1.03),
+    "v",
+    color="#D55E00",
+    ms=3,
+    clip_on=False,
+)
 ax[0].set_xlabel("objects, by cluster and membership")
 ax[0].set_ylabel("membership")
 ax[0].set_title("FCCM memberships (triangles: mixed objects)")

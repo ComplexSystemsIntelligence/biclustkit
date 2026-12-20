@@ -15,9 +15,15 @@ import numpy as np
 import biclustkit as bk
 
 # [snippet:data]
-X, truth = bk.datasets.make_planted_blocks((150, 60), n_blocks=3, kind="constant",
-                                           signal=3.0, noise=0.5, overlap=True,
-                                           random_state=11)
+X, truth = bk.datasets.make_planted_blocks(
+    (150, 60),
+    n_blocks=3,
+    kind="constant",
+    signal=3.0,
+    noise=0.5,
+    overlap=True,
+    random_state=11,
+)
 print([b.shape for b in truth])
 # [/snippet:data]
 
@@ -26,8 +32,11 @@ fab = bk.FABIA(n_components=3, random_state=0).fit(X)
 ssvd = bk.SSVD(n_blocks=3, random_state=0).fit(X)
 for name, m in [("FABIA", fab), ("SSVD", ssvd)]:
     rep = bk.metrics.external_report(m.blocks_, truth)
-    print(f"{name:6s} blocks {rep['n_found']}  recovery {rep['recovery']:.2f}"
-          f"  relevance {rep['relevance']:.2f}")
+    print(
+        f"{name:6s} blocks {rep['n_found']}"
+        f"  recovery {rep['recovery']:.2f}"
+        f"  relevance {rep['relevance']:.2f}"
+    )
 # [/snippet:fabia]
 
 # %%
@@ -41,10 +50,18 @@ for name, m in [("FABIA", fab), ("SSVD", ssvd)]:
 # -------------------------------------
 
 # [snippet:stability]
-stab = bk.SSVD(n_blocks=3, stability=True, n_subsamples=30, stability_threshold=0.6,
-               random_state=0).fit(X)
-print("stable SSVD recovery", round(bk.metrics.recovery(stab.blocks_, truth), 2),
-      [b.shape for b in stab.blocks_])
+stab = bk.SSVD(
+    n_blocks=3,
+    stability=True,
+    n_subsamples=30,
+    stability_threshold=0.6,
+    random_state=0,
+).fit(X)
+print(
+    "stable SSVD recovery",
+    round(bk.metrics.recovery(stab.blocks_, truth), 2),
+    [b.shape for b in stab.blocks_],
+)
 # [/snippet:stability]
 
 # %%
@@ -60,18 +77,33 @@ closed = bk.ClosedBiclusters(5, 5).fit(B).blocks_
 greedy = bk.select.greedy_tiling(closed, k=5)
 mdl = bk.select.mdl_tiling(closed, B)
 merged = bk.select.merge_similar(closed, threshold=0.3)
-for name, bs in [("closed", closed), ("greedy tiling", greedy), ("MDL tiling", mdl),
-                 ("merged", merged)]:
-    rec, rel = bk.metrics.recovery(bs, truth), bk.metrics.relevance(bs, truth)
-    print(f"{name:14s} {len(bs):4d} blocks  recovery {rec:.2f}  relevance {rel:.2f}")
+for name, bs in [
+    ("closed", closed),
+    ("greedy tiling", greedy),
+    ("MDL tiling", mdl),
+    ("merged", merged),
+]:
+    rec, rel = bk.metrics.recovery(bs, truth), bk.metrics.relevance(
+        bs, truth
+    )
+    print(
+        f"{name:14s} {len(bs):4d} blocks  recovery {rec:.2f}"
+        f"  relevance {rel:.2f}"
+    )
 # [/snippet:tiling]
 
 fig, ax = plt.subplots(1, 3, figsize=(13, 3.4))
 L = fab.loadings_
-ax[0].imshow(np.abs(L[np.argsort(-np.abs(L[:, 0]))]), aspect="auto", cmap="Greys")
+ax[0].imshow(
+    np.abs(L[np.argsort(-np.abs(L[:, 0]))]), aspect="auto", cmap="Greys"
+)
 ax[0].set_title("FABIA loadings (rows sorted by factor 0)")
 ax[0].set_xlabel("factor")
 ax[0].set_ylabel("rows")
-bk.viz.plot_blocks(X, fab.blocks_, ax=ax[1], cmap="RdBu_r", title="FABIA biclusters")
-bk.viz.plot_blocks(B, greedy, ax=ax[2], title="Greedy tiling of the binarized data")
+bk.viz.plot_blocks(
+    X, fab.blocks_, ax=ax[1], cmap="RdBu_r", title="FABIA biclusters"
+)
+bk.viz.plot_blocks(
+    B, greedy, ax=ax[2], title="Greedy tiling of the binarized data"
+)
 plt.tight_layout()

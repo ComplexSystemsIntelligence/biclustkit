@@ -1,0 +1,186 @@
+\chapter{Plants and universities}\label{ch:cases2}
+\begin{roadmap}
+The last chapter applies the binary and multi-way methods to two kinds of data far from biology. The first case is the alarm and operator-action log of an industrial alkylation plant: blocks of traces pair alarm situations with the responses of the operators, an acceptance rule steers MDMBC towards such blocks, and a randomisation test shows that the blocks follow the structure of the plant, which the search did not see. The second case is the Leiden Ranking of universities as a four-way array of universities, indicators, fields and periods: MDMBC finds profiles of excellence that a single ranking merges, and blocks that hold in some periods only describe change.
+\end{roadmap}
+
+\section{Alarms and operator actions}\label{ch:alarms}
+
+The alarm and event log of a chemical plant records what went wrong and what the operators did about it. This chapter turns the log of an industrial alkylation plant into a matrix of traces and events, removes the routine, and uses MDMBC with an acceptance rule to find blocks that pair a situation --- a group of alarms --- with the response to it --- a group of operator actions. A randomisation test checks that the blocks are anchored in the plant sections.
+
+
+
+\taskcard{An alarm and operator-action log: 28,536 events in 3,956 traces}
+{Which alarms and which operator actions recur together?}
+{A trace $\times$ event occurrence matrix}
+{Blocks of traces with the alarms and actions they share}
+{\code{alarmkit.datasets.load\_alkylation}, \code{MDMBC(accept=...)}}
+
+\subsection{The log}\label{sec:alarms:log}
+
+The alarm system of a process plant warns the operators of abnormal conditions, and the operators respond by actions on the control system: changing set points, switching equipment, acknowledging. Both are recorded in the event log of the distributed control system. The log analysed here comes from an HF alkylation plant and was published, anonymised, with the work of Bántay and Abonyi on the visualisation of frequent event sequences \cite{bantay:2024}; the \code{alarmkit} toolbox of our group loads it as an \code{AlarmLog}. It holds 28,536 events from September to December 2020: alarms (event codes 100--499, named \code{A<code>}) and operator actions (codes above 1000, named \code{O<code>}), each with the plant section it belongs to (its \code{tag}) and the \emph{trace} it is part of. A trace groups the events that belong to one episode of operation, so the 3,956 traces are the natural rows of a matrix.
+
+\Cref{fig:alarms:flow} shows the steps of the analysis, from the event log of the control system to blocks that are checked against the plant sections. The plant itself is anonymised in the published log: its units are known only by their section codes, so the analysis, and the drawing, work with the sections rather than with a flowsheet of the plant.
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[node distance=4mm and 5mm, every node/.style={font=\small}]
+\node[data, text width=2.3cm, align=center] (log) {event log of the control system};
+\node[process, right=of log, text width=2.2cm] (tr) {cut into traces};
+\node[process, right=of tr, text width=2.4cm] (mat) {trace $\times$ event matrix, filtered};
+\node[process, right=of mat, text width=2.4cm] (md) {MDMBC with an acceptance rule};
+\node[data, right=of md, text width=2.3cm, align=center] (bl) {situation--response blocks};
+\node[decision, below=6mm of md, text width=2.6cm] (test) {share of the main plant section vs.\ random};
+\node[data, left=of test, text width=2.6cm, align=center] (tags) {section code of every event};
+\foreach \a/\b in {log/tr,tr/mat,mat/md,md/bl}{\draw[arrow] (\a) -- (\b);}
+\draw[arrow] (bl.south) |- (test.east);
+\draw[arrow] (tags) -- (test);
+\end{tikzpicture}
+\end{adjustbox}
+\caption[From an alarm log to tested blocks]{From an alarm log to tested blocks. The section codes of the events are not used by the search; they serve as independent evidence that the blocks describe real situations of the plant.}\label{fig:alarms:flow}
+\end{figure}
+
+\begin{example}{From an event log to a binary matrix}{cases:alarmdata}
+\extask Turn the alarm and operator-action log into a binary matrix of traces and events.
+
+\pysnippet{examples/12_cases/plot_02_alarms.py}{data}
+
+\exresult The trace $\times$ event matrix records whether an event occurred in a trace. Three filters make it informative. Traces with fewer than five events are dropped: they are routine and carry no pattern. Events that occur in fewer than 20 traces are dropped as too rare to form a block, and events that occur in a fifth of the traces or more are dropped as routine: an action that the operators take in most episodes would join every block and explain nothing. What remains is a binary matrix of 726 traces and 98 events, 16 alarms and 82 actions, with a density of 0.066. Without the filter on routine events, MDMBC finds blocks made of a handful of frequent actions only, present in hundreds of traces; they describe the routine of the control room, which is not the question.
+
+\exlesson Filtering rare and routine events is part of the model: routine actions would join every block and explain nothing.
+\end{example}
+
+\subsection{Situations and responses}\label{sec:alarms:blocks}
+
+A block of the matrix is a group of traces in which the same events occur. The interesting blocks contain both alarms and actions: a situation and the response to it. Blocks of actions only describe procedures, such as start-ups, that do not involve alarms; blocks of alarms only describe alarm floods without a response. MDMBC can be told to keep only the blocks of interest, through its \code{accept} argument (\cref{ch:mdmbc}). The rule below accepts a block if its events include at least one alarm and at least one action; because it acts inside the search, the effort of the search goes to such blocks.
+
+\begin{example}{Situations and responses}{cases:alarmblocks}
+\extask Find blocks of traces whose events include at least one alarm and at least one operator action.
+
+\pysnippet{examples/12_cases/plot_02_alarms.py}{fit}
+
+\exresult MDMBC with a minimum purity of 0.75 finds 34 such blocks. The largest pairs the alarms A235 and A240 with the action O1150, all in plant section CH, in 18 traces; the second pairs the alarm A223 with the actions O1036 and O1118, all in section U1, in 17 traces. Several blocks share the alarm A235 with different actions (O1150, O1086 with O1149, O1150 with O1237): the same alarm is answered in different ways in different traces, which is worth a look by the engineers of the plant, because consistent responses to an alarm are a goal of alarm management. One block of four traces combines the alarm A309 with nine actions in three sections; it is a larger episode in which the response to one alarm involved several units. \Cref{fig:12_cases/plot_02_alarms_1} (left) shows six blocks on the traces they cover.
+
+\exlesson An acceptance rule inside the search directs the effort to the blocks that answer the question.
+\end{example}
+
+\subsection{Do the blocks follow the plant?}\label{sec:alarms:sections}
+
+The search knew nothing about the plant sections. If the blocks reflect real situations, their events should tend to come from one section, because an alarm is usually answered by an action on the same unit. The share of the events of a block that belong to its most frequent section measures this, and a randomisation test compares it with blocks of the same sizes made of random events:
+
+\begin{example}{Do the blocks follow the plant?}{cases:alarmsections}
+\extask Test whether the events of a block come from one plant section more often than random event sets of the same size.
+
+\pysnippet{examples/12_cases/plot_02_alarms.py}{sections}
+
+\exresult On average 72\% of the events of a block come from its main section, against 57\% for random event sets of the same sizes; none of 500 random sets reached 0.72 ($p=0.002$, \cref{fig:12_cases/plot_02_alarms_1}, right). The blocks follow the structure of the plant, which the search did not see. This is the kind of external evidence that a real application needs in place of a ground truth: a property of the blocks that the method could not have optimised.
+
+\exf{12_cases/plot_02_alarms_1}[Situation--response blocks of the alkylation plant]{Left: six blocks of traces (rows) with alarms and operator actions (columns), on the traces of the blocks. Right: the mean share of the events of a block in its main plant section, against 500 random event sets of the same sizes.}
+
+\exlesson A property that the search could not have optimised is the best evidence that blocks are real.
+\end{example}
+
+\subsection{From blocks to alarm management}\label{sec:alarms:use}
+
+The blocks are candidates, not findings; their use is in the review of the alarm system. A block in which an alarm is always followed by the same action suggests that the action could be automated or the alarm redesigned. A block in which the same alarm is followed by different actions in different traces suggests that the response procedure is unclear. A block of alarms in several sections that recur together suggests a common cause upstream. In every case the next step is the event sequence: in which order the alarms and actions came, and how long after each other, which is the subject of sequence mining in \code{alarmkit} \cite{bantay:2024}. The block tells where to look.
+
+\section{The Leiden Ranking in four dimensions}\label{ch:leiden}
+
+A university ranking reduces many indicators, fields and periods to one number per university. This chapter keeps the dimensions: it arranges the CWTS Leiden Ranking Open Edition 2026 as a four-way array of universities, indicators, fields and periods, binarizes every indicator within its field and period, and lets MDMBC find groups of universities that stand out together on some indicators in some fields and periods. The blocks show profiles --- impact, international collaboration, open access --- and the countries that share them, which no single ranking shows.
+
+
+
+\taskcard{812 universities $\times$ 10 indicators $\times$ 5 main fields $\times$ 3 periods}
+{Which universities excel together, on which indicators, in which fields and periods?}
+{The array binarized at the upper quartile of every indicator, field and period}
+{Four-way blocks with their members and the countries of their universities}
+{\code{datasets.load\_leiden\_2026}, \code{Threshold}, \code{MDMBC}, \code{significance.dimension\_tests}}
+
+\subsection{The data}\label{sec:leiden:data}
+
+The CWTS Leiden Ranking measures the scientific performance of universities from their publications in the Web of Science \cite{waltman:2012}. Its Open Edition, based on open bibliographic data, is published with all indicators under a CC0 licence \cite{cwts:2026}. The package bundles an extract of the 2026 edition: 3049 universities, the five main fields (biomedical and health sciences; life and earth sciences; mathematics and computer science; physical sciences and engineering; social sciences and humanities), three non-overlapping four-year periods (2009--2012, 2015--2018, 2021--2024) and ten indicators, all computed with full counting of core publications:
+\begin{itemize}
+\item \emph{impact}: the mean normalised citation score (MNCS) and the shares of publications among the top 1\% and the top 10\% most cited of their field and year (PP\_top\_1, PP\_top\_10);
+\item \emph{collaboration}: the shares of publications co-authored with another institution, with another country, with industry, and over a long distance (PP\_collab, PP\_int\_collab, PP\_industry\_collab, PP\_long\_dist\_collab);
+\item \emph{open access}: the shares of open access publications in total, gold and green (PP\_OA, PP\_gold\_OA, PP\_green\_OA).
+\end{itemize}
+Indicators computed from few publications are unstable, so the analysis keeps the 812 universities with at least 100 publications in every field and period; the loader returns the array and the labels of its four dimensions.
+
+\begin{example}{A four-way array of excellence}{cases:leidendata}
+\extask Load the Leiden Ranking extract and binarize every indicator within every field and period at the top quarter.
+
+\pysnippet{examples/12_cases/plot_03_leiden.py}{data}
+
+\exresult The indicators are on different scales and differ between fields, so they are binarized within every combination of indicator, field and period: a university gets a one where it is among the top quarter of the 812 universities. The array has a density of 0.25 by construction, and a block of it is a group of universities that are in the top quarter together on a set of indicators, in a set of fields, in a set of periods.
+
+\exlesson Binarizing within each combination of indicator, field and period puts all indicators on an equal footing and gives a block a clear meaning: top quarter together.
+\end{example}
+
+\subsection{Blocks of excellence}\label{sec:leiden:blocks}
+
+\begin{example}{Blocks of excellence}{cases:leidenblocks}
+\extask Find dense four-way blocks of universities, indicators, fields and periods with MDMBC.
+
+\pysnippet{examples/12_cases/plot_03_leiden.py}{fit}
+
+\exresult MDMBC with a purity of 0.8 finds 32 blocks (the table shows the first eight, with the fields abbreviated by their initials). They fall into three families.
+
+The first family is \emph{citation impact}. The largest block contains 88 universities that are in the top quarter on all three impact indicators in all five fields and all three periods; 49 of them are in the United States, 13 in the United Kingdom and 7 in Switzerland. Related blocks restrict the fields: 89 universities with high impact in the life and earth sciences and the social sciences (45 in the United States, 22 in the United Kingdom), 58 with high impact together with long-distance collaboration in the life and physical sciences (35 in the United States, 4 in Australia).
+
+The second family combines \emph{impact with international collaboration and open access}. A block of 42 universities is in the top quarter on impact, international collaboration and open access in all fields and periods; 21 are in the United Kingdom, 9 in the Netherlands, 7 in Switzerland, and only a handful in the United States. Without the impact indicators, the profile of international collaboration and open access is shared by 83 universities, again led by the United Kingdom (31), the Netherlands (10) and Switzerland (9), with Sweden and Belgium following.
+
+The third family is \emph{open access} alone, especially green open access through repositories (63 universities, United Kingdom, Netherlands, Switzerland, the United States and Australia), with variants in some fields and periods.
+
+The two first families separate two profiles of research excellence that a single ranking merges. The universities of the impact block, mostly North American, combine very high citation impact with a share of international co-authorship that is not in the top quarter, which is consistent with a large national science system in which strong partners are found at home. The universities of the second family, mostly Western European, combine high impact with intense international collaboration and a high share of open access, which is consistent with smaller national systems and with funders that have required open access for many years. Such explanations are hypotheses that the blocks suggest, not conclusions they prove. \Cref{fig:12_cases/plot_03_leiden_1} shows the profiles of the first two blocks over all indicators and fields, and the countries of the first four blocks.
+
+\exf{12_cases/plot_03_leiden_1}[Blocks of the Leiden Ranking]{Left and middle: the share of the universities of block 0 and block 1 in the top quarter, for every indicator and field (all periods pooled); the cells of the block are framed. Right: the countries of the universities of the first four blocks.}
+
+\exlesson The blocks separate profiles of excellence that a single ranking merges.
+\end{example}
+
+\subsection{Change over time}\label{sec:leiden:time}
+
+Most blocks span all three periods: excellence is persistent. Nine of the 32 blocks hold in two periods only, and they describe change. A block of 50 universities is in the top quarter on impact, international and long-distance collaboration in mathematics and the physical sciences in 2015--2018 and 2021--2024 but not in 2009--2012; 19 of them are in the United Kingdom and 15 in Australia. Two open-access blocks hold in the two earlier periods or in the two later ones, with different members, which is how the spread of open access over the period shows in the data. A four-way analysis finds such changes without being asked: the period is a dimension of the block like any other.
+
+\subsection{Testing the blocks}\label{sec:leiden:tests}
+
+\begin{example}{Testing the blocks}{cases:leidentests}
+\extask Test every dimension of every block against its dimensional negation.
+
+\pysnippet{examples/12_cases/plot_03_leiden.py}{tests}
+
+\exresult All 32 blocks are significant in every testable dimension: the universities, indicators, fields and periods of a block are each in the top quarter more often inside the block than in its dimensional negation. A dimension in which a block contains every category, such as the periods of the largest block, has no negation and is not tested (\cref{ch:mdmbc}). As \cref{sec:significance:questions} explains, the tests describe the blocks rather than confirm them, because they use the data that selected the blocks; the persistence of the blocks over periods, which were not used to define them, and their clear geographical pattern, which the search did not see, are stronger evidence.
+
+\exlesson All dimensions contribute; the tests describe the blocks, and their stability would confirm them.
+\end{example}
+
+\subsection{Using the blocks}\label{sec:leiden:use}
+
+The blocks are profiles, not ranks. For a university they answer the question with whom it shares its strengths, on what and since when: a university in the impact block but not in the collaboration block has a different profile from one in both, whatever their positions in a ranking. For a research policy, the blocks show which combinations of strengths occur and where, and which change. For a smaller university that does not reach 100 publications in every field, the same analysis can be repeated with a lower threshold or with fewer fields: the University of Pannonia, for instance, is in the data, but not in every main field with enough publications to enter this analysis. The bundled extract makes such analyses a few lines of code.
+
+\begin{summarybox}{Plants and universities}
+\begin{itemize}
+\item The trace $\times$ event matrix of the alkylation log is filtered to remove short traces, rare events and routine events present in a fifth of the traces or more.
+\item MDMBC with an acceptance rule that requires an alarm and an action in every block finds 34 situation--response blocks.
+\item The events of a block come mostly from one plant section, far more than for random event sets ($p=0.002$), although the search did not use the sections.
+\item The blocks point the review of the alarm system to consistent responses, inconsistent responses and common causes.
+
+\item The Leiden Ranking Open Edition 2026 forms a four-way array of universities, indicators, fields and periods; binarizing each indicator within its field and period at the upper quartile makes the scales comparable.
+\item MDMBC finds 32 blocks in three families: citation impact (led by the United States), impact with international collaboration and open access (led by the United Kingdom, the Netherlands and Switzerland), and open access.
+\item Blocks that hold in two of three periods describe change, such as the rise of a group of universities in mathematics and the physical sciences.
+\item The blocks are profiles of shared strengths, a complement to rankings by a single number.
+\end{itemize}
+\end{summarybox}
+
+This chapter closes the book. Across the case studies the same lessons recur: decide what a block should look like before choosing a method, prepare the data so that the method can see it, prefer evidence the method could not have optimised, and report the blocks as candidates for the experts of the domain. The appendices list the functions of the package and the example scripts from which every figure of the book was made.
+
+\begin{exercises}
+\item Lower the routine threshold from 0.2 to 0.1. How do the blocks change, and which actions disappear from them?
+\item Replace the acceptance rule by one that requires at least two alarms. What kind of blocks does MDMBC find now?
+\item Build the linked tables trace $\times$ alarm and trace $\times$ action and run \code{LinkedBlocks}. Compare the linked blocks with the blocks of this chapter.
+\item Compute the stability of the five largest blocks with subsamples of the traces.
+
+\item Binarize at the upper tenth instead of the upper quarter. Which blocks survive, and which countries lead them?
+\item Run fuzzy MDMBC (\cref{ch:fuzzy}) on the shares of the five binarization levels 0.5, 0.6, 0.7, 0.8 and 0.9 at which a university is above the threshold. Which universities have intermediate memberships in the impact block?
+\item Repeat the analysis with the universities of one country and compare their blocks with the international ones.
+\item Lower \code{min\_publications} to 50 and find the blocks that contain Central European universities.
+\end{exercises}

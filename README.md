@@ -15,7 +15,7 @@ toolbox family of the [AbonyiLab](https://www.abonyilab.com) research group
 
 ## The book
 
-The book is in [`book/`](book): 18 chapters in five parts (foundations, biclustering a
+The book is in [`book/`](book): 11 chapters in five parts (foundations, biclustering a
 matrix, beyond two dimensions, evaluation, case studies), with every figure produced by an
 example script of [`examples/`](examples) and every code listing cut from them. Case studies
 use the yeast cell-cycle data, the alarm and operator-action log of an alkylation plant

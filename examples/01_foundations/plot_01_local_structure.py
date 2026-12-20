@@ -19,8 +19,16 @@ import biclustkit as bk
 
 # [snippet:data]
 X, truth = bk.datasets.make_planted_blocks(
-    (120, 200), n_blocks=3, kind="constant", signal=1.5, noise=1.0,
-    block_size=[(20, 30), (8, 12)], overlap=False, shuffle=True, random_state=3)
+    (120, 200),
+    n_blocks=3,
+    kind="constant",
+    signal=1.5,
+    noise=1.0,
+    block_size=[(20, 30), (8, 12)],
+    overlap=False,
+    shuffle=True,
+    random_state=3,
+)
 print(X.shape, [b.shape for b in truth])
 # [/snippet:data]
 
@@ -35,8 +43,10 @@ row_label = np.full(X.shape[0], -1)
 for k, b in enumerate(truth):
     row_label[b.masks[0]] = k
 km = KMeans(4, n_init=10, random_state=0).fit(X)
-print("ARI of k-means rows vs planted rows:",
-      round(adjusted_rand_score(row_label, km.labels_), 2))
+print(
+    "ARI of k-means rows vs planted rows:",
+    round(adjusted_rand_score(row_label, km.labels_), 2),
+)
 # [/snippet:kmeans]
 
 # %%
@@ -54,8 +64,13 @@ ax[0].set_title("Data as recorded")
 order = np.argsort(km.labels_, kind="stable")
 ax[1].imshow(X[order], aspect="auto", cmap="RdBu_r", vmin=-3, vmax=3)
 ax[1].set_title("Rows ordered by k-means")
-bk.viz.plot_blocks(X, plaid.blocks_, ax=ax[2], cmap="RdBu_r",
-                   title="Rows and columns ordered by Plaid")
+bk.viz.plot_blocks(
+    X,
+    plaid.blocks_,
+    ax=ax[2],
+    cmap="RdBu_r",
+    title="Rows and columns ordered by Plaid",
+)
 for a in ax:
     a.set_xlabel("columns")
 ax[0].set_ylabel("rows")

@@ -214,7 +214,6 @@
 \newtheoremstyle{fcrem}{8pt}{8pt}{\normalfont}{}{\fcsemi\color{fcink}}{.}{0.5em}{}
 \theoremstyle{fcdef}
 \newtheorem{definition}{Definition}[chapter]
-\newtheorem{example}{Example}[chapter]
 \newtheorem{proposition}{Proposition}[chapter]
 \theoremstyle{fcrem}
 \newtheorem{remark}{Remark}[chapter]
@@ -294,11 +293,20 @@
     \IfNoValueTF{#3}{\caption{#4}}{\caption[{#3}]{#4}}\label{fig:#5}
   \end{figure}}
 % \exf[width]{section/script_n}[short caption]{caption}: the label is fig:section/script_n
-\NewDocumentCommand{\exf}{O{\textwidth} m o m}{%
+\makeatletter
+\newcommand{\fc@exfinline}[4]{%
+  \par\medskip{\centering
+  \ifdim#1=\textwidth\def\fc@exfw{\linewidth}\else\def\fc@exfw{#1}\fi
+  \includegraphics[width=\fc@exfw]{figures/#2.pdf}\par
+  \IfNoValueTF{#3}{\captionof{figure}{#4}}{\captionof{figure}[{#3}]{#4}}\label{fig:#2}\par}\medskip}
+\newcommand{\fc@exffloat}[4]{%
   \begin{figure}[htbp]\centering
     \includegraphics[width=#1]{figures/#2.pdf}
     \IfNoValueTF{#3}{\caption{#4}}{\caption[{#3}]{#4}}\label{fig:#2}
   \end{figure}}
+\NewDocumentCommand{\exf}{O{\textwidth} m o m}{%
+  \iffcinexample\expandafter\fc@exfinline\else\expandafter\fc@exffloat\fi{#1}{#2}{#3}{#4}}
+\makeatother
 \renewcommand{\topfraction}{0.85}
 \renewcommand{\bottomfraction}{0.6}
 \renewcommand{\textfraction}{0.12}
@@ -331,6 +339,19 @@
 % practical hints
 \newtcolorbox{hintbox}[1]{fcbase=fcorange, unbreakable,
   title={#1}}
+% worked example: \begin{example}{Title}{label} ... \end{example}
+% numbered per chapter ("Example 4.2"), with run-in heads for its four parts;
+% a figure inside an example stays in place (\exf switches to \captionof)
+\newif\iffcinexample
+\newtcolorbox[auto counter, number within=chapter, crefname={example}{examples},
+  Crefname={Example}{Examples}]{example}[2]{fcbase=fcsky, breakable, left=6pt, right=3pt,
+  title={Example \thetcbcounter\enspace\textcolor{fcink}{#1}}, label={ex:#2},
+  before upper={\tcbtitle\par\vspace{3pt}\fcinexampletrue\lstset{xleftmargin=2pt, framesep=3pt}}}
+\newcommand{\exhead}[1]{\par\smallskip\noindent{\fcbold\small\color{fcsky!60!black}#1.}\enspace}
+\newcommand{\extask}{\exhead{Task}}
+\newcommand{\excompute}{\exhead{Computation}}
+\newcommand{\exresult}{\exhead{Results}}
+\newcommand{\exlesson}{\exhead{Lesson}}
 % roadmap at the beginning of every chapter
 \newtcolorbox{roadmap}{enhanced, sharp corners, frame hidden, boxrule=0pt,
   borderline west={2.2pt}{0pt}{fcverm}, colback=fcpaper,

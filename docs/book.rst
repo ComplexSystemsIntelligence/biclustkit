@@ -21,35 +21,28 @@ Contents
 Part I, Foundations
 
 1. Local structure: biclustering and co-clustering; what a block looks like, its patterns and internal measures, structures of block sets, a map of the methods
-2. One rectangle, four names: biclusters, closed itemsets, formal concepts, Boolean factors and bicliques; the concept lattice
-3. From numbers to bits: thresholds, three-state coding, sensitivity to the threshold, threshold-robust blocks
+2. Binary blocks: the closure operators, four names of one rectangle (biclusters, closed itemsets, formal concepts, Boolean factors, bicliques), the concept lattice, Close-by-One traced step by step, Bimax, BitTable, BiBit, noise and its remedies, Boolean factors, from numbers to bits (absolute, quantile, z-score and Otsu thresholds, three states, ordinal levels, the threshold stack), the Southern Women
 
 Part II, Biclustering a matrix
 
-4. Co-clustering: spectral, modularity and information-theoretic partitions, seriation and cell formation (cocross), the latent block model, ICL, sparse biclustering
-5. Enumerating binary blocks: Close-by-One, Bimax, bit tables, BiBit, FCPMiner, IBBiG, the Southern Women
-6. Biclusters in numeric data: Cheng and Church, ISA, LAS, Plaid, xMotifs, QUBIC, UniBic
-7. Factors, layers and the selection of blocks: FABIA, the sparse SVD, tiling, minimum description length
-8. Fuzzy biclustering: FCCM, Fuzzy CoDoK, fuzzy MDMBC
+3. Co-clustering: spectral, modularity and information-theoretic partitions, ordering and cutting with cocross (crossings, barycentric ordering, grouping efficacy, structure test), the latent block model, ICL, sparse biclustering
+4. Biclusters in numeric data: Cheng and Church, ISA, LAS, Plaid, xMotifs, QUBIC, UniBic, each traced step by step
+5. Factors, layers and fuzzy blocks: FABIA, the sparse SVD, tiling and minimum description length, FCCM and Fuzzy CoDoK
 
-Part III, Beyond two dimensions
+Part III, Beyond the matrix
 
-9. Multi-way blocks: closed n-sets, Boolean tensor factorization and Walk'n'Merge, tensor block models and triclustering
-10. Multidimensional multiblock clustering (MDMBC)
-11. Multi-block data and linked tables: CLUSTATIS, linked blocks, cocross schemas
+6. Multi-way blocks: closed n-sets, Boolean tensor factorization, MDMBC with a traced hill climb, fuzzy MDMBC, tensor block models and triclustering
+7. Multi-block data and linked tables: CLUSTATIS, linked blocks, cocross schemas
 
 Part IV, Evaluation
 
-12. Measuring blocks: Jaccard, recovery, relevance, consensus, RNIA, cell measures under controlled distortions; internal measures; significance and stability
-13. Choosing a method: benchmarks and the sum of ranking differences
-14. Seeing blocks
+8. Measuring blocks and choosing methods: Jaccard, recovery, relevance, consensus, RNIA and cell measures under controlled distortions; internal measures; significance and stability; benchmarks and the sum of ranking differences
+9. Seeing blocks
 
 Part V, Case studies
 
-15. Gene expression: the yeast cell cycle
-16. Alarms and operator actions in an alkylation plant
-17. The Leiden Ranking in four dimensions
-18. Choosing a method on 35 cancer data sets
+10. Genes and cancer: the yeast cell cycle; 35 cancer data sets
+11. Plants and universities: alarms and operator actions in an alkylation plant; the Leiden Ranking in four dimensions
 
 Appendices: API reference and catalogue of the example scripts.
 

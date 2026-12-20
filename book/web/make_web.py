@@ -81,8 +81,10 @@ def page_list() -> list[dict]:
     """Pages in reading order with their new file names and titles."""
     n_ch = len(list(STAGE.glob("main_webch*.html")))
     n_ap = len(list(STAGE.glob("main_webap*.html")))
-    order = ["main_webli1.html"] + [f"main_webch{i}.html" for i in range(1, n_ch + 1)] + \
-        [f"main_webap{i}.html" for i in range(1, n_ap + 1)] + ["main_webli2.html"]
+    n_li = len(list(STAGE.glob("main_webli*.html")))   # unnumbered: front matter ..., bibliography
+    order = [f"main_webli{i}.html" for i in range(1, n_li)] + \
+        [f"main_webch{i}.html" for i in range(1, n_ch + 1)] + \
+        [f"main_webap{i}.html" for i in range(1, n_ap + 1)] + [f"main_webli{n_li}.html"]
     pages = []
     for old in order:
         soup = BeautifulSoup((STAGE / old).read_text(encoding="utf-8"), "lxml")

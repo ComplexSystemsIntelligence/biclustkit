@@ -1,0 +1,101 @@
+\chapter{Seeing blocks}\label{ch:seeing}
+\begin{roadmap}
+A list of index sets is hard to read; a good picture of the same blocks is read at a glance. This chapter presents the pictures the package draws: the matrix reordered so that the blocks come together, the profiles of the rows of a block, the overlap matrix of the blocks, the blocks as a hypergraph, the containment order of closed blocks, and the memberships of fuzzy blocks. It also says what each picture can and cannot show, and it closes with a guide that matches the question a reader asks to the picture that answers it.
+\end{roadmap}
+
+\taskcard{Any data with a set of blocks}
+{How do the blocks look in the data, how do they relate to each other, and who belongs to several?}
+{The data and a \code{BlockSet}}
+{Reordered heatmaps, profiles, overlap matrices, hypergraphs, lattices}
+{\code{viz.block\_order}, \code{ordering.seriate}, \code{viz.plot\_blocks}, \code{viz.plot\_bigraph}, \code{viz.plot\_profiles}, \code{viz.plot\_overlap}, \code{viz.to\_hypergraph}, \code{viz.plot\_lattice}, \code{viz.plot\_memberships}, \code{viz.plot\_tensor\_block}}
+
+\section{Reordering and profiles}\label{sec:seeing:order}
+
+The order of the rows and columns of a data matrix is usually arbitrary --- alphabetical, by identifier, by time of recording --- and in that order blocks are invisible (\cref{fig:01_foundations/plot_01_local_structure_1}). Reordering the rows and columns so that related ones are next to each other is the oldest technique of visual data analysis, studied as \emph{seriation} or matrix reordering for more than a century \cite{liiv:2010}. Two situations differ. Without blocks, a seriation method looks for an order that makes the matrix look structured; the \code{cocross} toolbox of our group provides fifteen of them, from the barycenter and sifting heuristics of graph drawing through the spectral order, the bond energy algorithm (\code{bea}), rank order clustering (\code{roc}) and the optimal leaf ordering of a dendrogram (\code{olo}) to an exact search for small matrices; \code{ordering.seriate} calls them by name, and \cref{sec:cocluster:order} compares five on one matrix. With blocks, the order should bring the members of every block together. \code{block\_order} sorts the categories of every dimension lexicographically by their membership pattern: first the members of the first block, among them first those that are also in the second, and so on; categories with the same pattern, and the categories outside every block, are then ordered by a \code{cocross} seriation, so that the structure inside and between the blocks also shows. Disjoint blocks become contiguous rectangles, nested blocks nested rectangles; overlapping blocks cannot in general all be contiguous at once, and the lexicographic order favours the earlier blocks of the list, which is why the blocks should be sorted by importance before drawing.
+
+\code{plot\_blocks} draws the reordered matrix as a heatmap and colours the cells of every block, blending the colours where blocks overlap and labelling every block at its centre. For binary data the ones are drawn in a light grey so that the colours stay readable; for small matrices a grid separates the cells, and labels can be given for both dimensions.
+
+\begin{example}{The Southern Women reordered}{seeing:heatmap}
+\extask Draw the Southern Women data of \cref{ex:binary:women} with five tiles chosen greedily from the closed biclusters of at least three women and three events, and show how much the tiles overlap.
+
+\pysnippet{examples/11_visualization/plot_01_seeing.py}{fit}
+
+\exf{11_visualization/plot_01_seeing_1}[Reordered heatmap and overlap matrix]{Left: the Southern Women data with five greedy tiles, women and events reordered by their membership in the tiles. Right: the cell Jaccard similarity of every pair of tiles; the light matrix says that the tiles are not redundant.}
+
+\exresult In the reordered heatmap (\cref{fig:11_visualization/plot_01_seeing_1}, left) the two groups of the ethnographers occupy the top left and the middle; women who belong to several tiles, such as Theresa Anderson, link them. The overlap matrix (right) is light, with darker cells only for the tiles that share the bridging women.
+
+\exlesson Reordering by membership turns the tiles into rectangles; the overlap matrix tells whether the set of blocks is redundant.
+\end{example}
+
+\label{sec:seeing:profiles}A heatmap shows where a block is; a profile plot shows what it is. \code{plot\_profiles} draws every row of a block as a line over all columns, with the columns of the block first and shaded, so that the pattern of the block and its contrast with the rest of the columns can be compared (\cref{fig:05_numeric/plot_01_numeric_1}, right). For order-preserving blocks the columns should be sorted in the common order of the block (\cref{fig:05_numeric/plot_02_order_1}); for time-course data in time order, with the block columns marked (\cref{ch:yeast}).
+
+\section{How the blocks relate}\label{sec:seeing:relations}
+
+Several pictures show the relations between the blocks rather than the blocks in the data. The \emph{overlap matrix} of \code{plot\_overlap} shows the cell Jaccard similarity of every pair of blocks (\cref{fig:11_visualization/plot_01_seeing_1}, right). A set of blocks found by a method should have a light overlap matrix, with a few darker cells where blocks share members by design; a dark matrix signals redundant blocks that should be merged (\cref{ch:factors}).
+
+The \emph{hypergraph} view treats the blocks as hyperedges over the members of one dimension: every block is a set of women, of genes or of universities. \code{to\_hypergraph} returns a \code{hatvis.Hypergraph} (with weighted incidences for fuzzy blocks), which the \code{hatvis} toolbox draws as hulls around the members of every hyperedge and analyses with the measures of hypergraph theory: centrality of members, overlap of hyperedges, communities. Members that sit in several hulls are the bridges between the blocks.
+
+\begin{example}{Tiles as a hypergraph, blocks as a lattice}{seeing:hypergraph}
+\extask Draw the five tiles of \cref{ex:seeing:heatmap} as hyperedges over the women, and the containment order of all closed biclusters of at least three women and three events.
+
+\pysnippet{examples/11_visualization/plot_01_seeing.py}{hypergraph}
+
+\exf{11_visualization/plot_01_seeing_2}[Hypergraph and containment order]{Left: the five tiles as hyperedges over the women, drawn by \code{hatvis}. Right: the containment order of the closed biclusters of at least three women and three events.}
+
+\exresult In the hypergraph (\cref{fig:11_visualization/plot_01_seeing_2}, left) every tile is a hull around its women; the women inside several hulls are the bridges between the groups. The containment order (right) shows which closed blocks refine which; for a data set of this size it is still readable.
+
+\exlesson The hypergraph puts the members first and shows who connects the groups; the lattice puts the blocks first and shows how they nest.
+\end{example}
+
+The \emph{containment order} of the blocks, drawn by \code{plot\_lattice}, connects every block to the smallest blocks that contain it. For the closed biclusters of a binary matrix it is the concept lattice of \cref{sec:fourviews:names}; for any other set of blocks it shows which blocks refine which (\cref{fig:11_visualization/plot_01_seeing_2}, right). The lattice of a real data set grows quickly; restrict it to the largest blocks or to a part of interest.
+
+The fourth picture is the bipartite graph of \cref{fig:01_foundations/plot_03_four_names_2}. \code{plot\_bigraph} draws the rows and columns as two layers of nodes and the block edges in the colours of the blocks; it suits small matrices and blocks whose members should be named, and for binary relations it is the natural picture of a block as a biclique. For larger graphs the \code{cocross} drawing of \code{ordering.plot\_bipartite} orders both layers to reduce the crossings, and its crossing counts measure how far the relation is from a set of disjoint blocks.
+
+\label{sec:seeing:fuzzy}Two kinds of blocks need pictures of their own. A fuzzy block has a membership for every category of every dimension, and a sorted bar chart of the memberships per dimension, drawn by \code{plot\_memberships}, shows its core, its rim and its outside (\cref{fig:07_fuzzy/plot_01_fuzzy_1}, right). An $N$-way block cannot be drawn as a heatmap at once. \code{plot\_tensor\_block} shows the sub-matrix of two of its dimensions averaged over the others; the slice densities of every dimension, as in \cref{fig:08_multiway/plot_03_mdmbc_1}, show which categories of each dimension carry the block; and for blocks with interpretable categories, a table of the members with their slice densities is often the clearest picture of all (\cref{ch:leiden}).
+
+\section{Which picture for which question}\label{sec:seeing:guide}
+
+\Cref{fig:seeing:guide} matches the questions a reader asks about a set of blocks to the pictures that answer them. The questions come in a natural order: first whether there is any structure, then where the blocks are, what they look like, how they relate, and finally who the members are.
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[node distance=3.5mm, q/.style={decision, text width=5.6cm, align=left}, p/.style={process, text width=5.8cm, align=left}]
+\node[q] (q1) {Is there structure at all?};
+\node[q, below=of q1] (q2) {Where are the blocks in the data?};
+\node[q, below=of q2] (q3) {What pattern does a block follow?};
+\node[q, below=of q3] (q4) {How do the blocks relate?};
+\node[q, below=of q4] (q5) {Who belongs to several blocks?};
+\node[q, below=of q5] (q6) {Fuzzy or multi-way blocks?};
+\node[p, right=12mm of q1] (p1) {seriation (\code{ordering.seriate}), structure test};
+\node[p, right=12mm of q2] (p2) {reordered heatmap (\code{plot\_blocks})};
+\node[p, right=12mm of q3] (p3) {profiles (\code{plot\_profiles})};
+\node[p, right=12mm of q4] (p4) {overlap matrix, containment order (\code{plot\_overlap}, \code{plot\_lattice})};
+\node[p, right=12mm of q5] (p5) {hypergraph (\code{to\_hypergraph}), bipartite graph (\code{plot\_bigraph})};
+\node[p, right=12mm of q6] (p6) {memberships, slice densities (\code{plot\_memberships}, \code{plot\_tensor\_block})};
+\foreach \i in {1,...,6}{\draw[arrow] (q\i) -- (p\i);}
+\foreach \i/\j in {1/2,2/3,3/4,4/5,5/6}{\draw[arrow] (q\i) -- (q\j);}
+\end{tikzpicture}
+\end{adjustbox}
+\caption[Which picture for which question]{Questions about a set of blocks, in the order in which they are usually asked (left), and the pictures of the package that answer them (right).}\label{fig:seeing:guide}
+\end{figure}
+
+\begin{hintbox}{Good pictures of blocks}
+Sort the blocks by importance before drawing, so that the reordering favours the important ones. Draw at most six to eight blocks in one heatmap; beyond that the colours cannot be told apart. Always show the data around the blocks, not only the blocks: the contrast with the rest of the matrix is what makes a block a block. And label the members whenever the labels mean something to the reader.
+\end{hintbox}
+
+\begin{summarybox}{Seeing blocks}
+\begin{itemize}
+\item Reordering by block membership turns blocks into rectangles; without blocks, seriation (\code{cocross}) reveals structure.
+\item Heatmaps show where the blocks are, profiles what pattern they follow.
+\item The overlap matrix, the hypergraph of the members (\code{hatvis}), the containment order and the bipartite graph show how the blocks relate.
+\item Fuzzy blocks are shown by their membership profiles, multi-way blocks by two-dimensional projections and slice densities.
+\end{itemize}
+\end{summarybox}
+
+The methods, measures and pictures of the book are now in place. The last part applies them to real data: gene expression and cancer, an industrial alarm log, and a university ranking.
+
+\begin{exercises}
+\item Draw the closed biclusters of the toy matrix with \code{plot\_blocks} in two different orders of the block list. Which blocks become contiguous in each case?
+\item Seriate the yeast data of \cref{ch:yeast} with \code{cocross} and compare the result with the reordering by the blocks of a biclustering method.
+\item Use \code{hatvis} to compute the degree centrality of the women in the hypergraph of the tiles. Who are the most central women, and are they the bridges seen in the heatmap?
+\end{exercises}

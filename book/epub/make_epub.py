@@ -65,7 +65,13 @@ def make_preamble() -> str:
         "\\newenvironment{summarybox}[1]{\\par\\noindent\\textbf{In a nutshell: #1}\\par}{\\par}\n"
         "\\newenvironment{hintbox}[1]{\\par\\noindent\\textbf{#1}\\par}{\\par}\n"
         "\\newenvironment{roadmap}{\\par}{\\par}\n"
-        "\\newenvironment{apibox}[1]{\\par\\noindent\\textbf{\\code{#1}}\\par}{\\par}\n\n") + s[j:]
+        "\\newenvironment{apibox}[1]{\\par\\noindent\\textbf{\\code{#1}}\\par}{\\par}\n"
+        "\\newif\\iffcinexample\n"
+        "\\newcommand{\\exhead}[1]{\\par\\noindent\\textbf{#1.}\\enspace}\\newcommand{\\extask}{\\exhead{Task}}"
+        "\\newcommand{\\excompute}{\\exhead{Computation}}\\newcommand{\\exresult}{\\exhead{Results}}\\newcommand{\\exlesson}{\\exhead{Lesson}}\n"
+        "\\newcounter{fcexample}[chapter]\\renewcommand{\\thefcexample}{\\thechapter.\\arabic{fcexample}}\n"
+        "\\crefname{fcexample}{example}{examples}\\Crefname{fcexample}{Example}{Examples}\n"
+        "\\newenvironment{example}[2]{\\par\\refstepcounter{fcexample}\\label{ex:#2}\\noindent\\textbf{Example \\thefcexample: #1}\\par}{\\par}\n\n") + s[j:]
     return s + "\n\\renewcommand{\\index}[1]{}\n"
 
 

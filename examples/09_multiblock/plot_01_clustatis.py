@@ -19,7 +19,9 @@ rng = np.random.default_rng(0)
 
 # [snippet:data]
 n = 30
-views = [rng.normal(size=(n, 2)) for _ in range(3)]  # three latent configurations
+views = [
+    rng.normal(size=(n, 2)) for _ in range(3)
+]  # three latent configurations
 tables, groups = [], []
 for g, V in enumerate(views):
     for _ in range(5):
@@ -40,7 +42,9 @@ print("RV with the compromise:", cs.rv_.round(2))
 # [/snippet:fit]
 
 # [snippet:rv]
-R = np.array([[bk.rv_coefficient(a, b) for b in tables] for a in tables])
+R = np.array(
+    [[bk.rv_coefficient(a, b) for b in tables] for a in tables]
+)
 # [/snippet:rv]
 
 fig, ax = plt.subplots(1, 2, figsize=(10, 3.8))

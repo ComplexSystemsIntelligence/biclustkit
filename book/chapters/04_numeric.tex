@@ -1,0 +1,348 @@
+\chapter{Biclusters in numeric data}\label{ch:numeric}
+\begin{roadmap}
+Most biclustering algorithms were written for numeric matrices, above all gene expression. This chapter presents the classic ones by the pattern they look for: Cheng and Church for low residue, the iterative signature algorithm and large average submatrices for high levels, the plaid model for additive layers, xMotifs and QUBIC for conserved states, and UniBic for preserved order. Every algorithm is first traced step by step on a small simulated matrix whose block is known, so that the reader can follow each deletion, iteration and score by hand; on larger planted data the methods then behave very differently, and the reasons are instructive.
+\end{roadmap}
+
+\taskcard{A numeric matrix: expression values, ratings, measurements}
+{Which groups of rows have a common pattern on which groups of columns?}
+{A real matrix, usually standardised; for the state methods a discretized one}
+{Overlapping biclusters with their scores}
+{\code{ChengChurch}, \code{ISA}, \code{LAS}, \code{Plaid}, \code{XMotifs}, \code{QUBIC}, \code{UniBic}}
+
+\Cref{fig:numeric:strategies} previews the five search strategies of the chapter. They differ less in their mathematics than in the question they put to a candidate block: is it coherent, is it high, does it explain the data, does it repeat a state, or does it repeat an order?
+
+\begin{figure}[htbp]\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[x=4mm,y=-4mm, ttl/.style={font=\small\bfseries, align=center}, txt/.style={font=\footnotesize, align=center, text width=27mm, anchor=north}]
+% 1 Cheng and Church
+\begin{scope}
+\node[ttl] at (3,-1.6) {Cheng--Church};
+\draw[fcgray!50] (0,0) grid (6,6);
+\draw[fcgray!80!black, thick] (0,0) rectangle (6,6);
+\draw[fcblue, thick, dashed] (0.5,0.5) rectangle (5.5,5.5);
+\fill[fcblue!35] (1,1) rectangle (4,4); \draw[fcblue!80!black, very thick] (1,1) rectangle (4,4);
+\draw[arrow] (5.8,5.8) -- (4.3,4.3);
+\node[txt] at (3,6.6) {start from all; delete rows and columns of high residue; add back those that fit};
+\end{scope}
+% 2 ISA
+\begin{scope}[xshift=32mm]
+\node[ttl] at (3,-1.6) {ISA};
+\draw[fcgray!50] (0,0) grid (6,6); \draw[fcgray!80!black, thick] (0,0) rectangle (6,6);
+\fill[fcverm!40] (0,1) rectangle (6,3); \fill[fcverm!40] (2,0) rectangle (4,6); \fill[fcverm!75] (2,1) rectangle (4,3);
+\node[txt] at (3,6.6) {score columns on the rows, rows on the columns, threshold, repeat to a fixed point};
+\end{scope}
+% 3 Plaid
+\begin{scope}[xshift=64mm]
+\node[ttl] at (3,-1.6) {Plaid};
+\fill[fcgray!15] (0,0) rectangle (6,6); \draw[fcgray!80!black, thick] (0,0) rectangle (6,6);
+\fill[fcgreen!45, opacity=0.8] (0.5,0.5) rectangle (3.5,3.5);
+\fill[fcblue!45, opacity=0.8] (2.5,2.5) rectangle (5.5,5.5);
+\node[font=\scriptsize] at (2,2) {$\theta_1$}; \node[font=\scriptsize] at (4,4) {$\theta_2$};
+\node[txt] at (3,6.6) {data $=$ background $+$ layer $1$ $+$ layer $2$ $+\dots$; overlaps add up};
+\end{scope}
+% 4 xMotifs / QUBIC
+\begin{scope}[xshift=96mm]
+\node[ttl] at (3,-1.6) {xMotifs, QUBIC};
+\draw[fcgray!50] (0,0) grid (6,6); \draw[fcgray!80!black, thick] (0,0) rectangle (6,6);
+\foreach \i/\r in {0/{a,c,b,c,a,b},1/{b,a,b,c,c,a},2/{c,a,b,c,b,b},3/{a,b,b,c,a,c},4/{b,c,a,a,b,c},5/{c,a,b,c,c,a}}{
+  \foreach \v [count=\j from 0] in \r {\node[font=\scriptsize] at (\j+0.5,\i+0.5) {\v};}}
+\draw[fcverm!80!black, very thick] (2,0) rectangle (4,1); \draw[fcverm!80!black, very thick] (2,2) rectangle (4,3);
+\draw[fcverm!80!black, very thick] (2,5) rectangle (4,6);
+\node[txt] at (3,6.6) {discretize to states; find rows that share one state on each block column};
+\end{scope}
+% 5 UniBic
+\begin{scope}[xshift=128mm]
+\node[ttl] at (3,-1.6) {UniBic};
+\draw[fcgray!80!black, thick] (0,0) rectangle (6,6);
+\draw[fcblue, thick] (0.5,5) -- (2,4) -- (3.5,2.5) -- (5.5,1);
+\draw[fcverm, thick] (0.5,4) -- (2,3.6) -- (3.5,2) -- (5.5,0.6);
+\draw[fcgreen!70!black, thick] (0.5,5.6) -- (2,5) -- (3.5,4.2) -- (5.5,2.5);
+\node[txt] at (3,6.6) {rank each row; a common subsequence of ranks gives rows that rise and fall together};
+\end{scope}
+\end{tikzpicture}
+\end{adjustbox}
+\caption[Five search strategies for numeric biclusters]{Five search strategies for numeric biclusters: greedy deletion and addition under a residue bound, alternating signatures, additive layers, conserved discrete states and preserved order.}\label{fig:numeric:strategies}
+\end{figure}
+
+\section{Low residue: Cheng and Church}\label{sec:numeric:cc}
+
+Gene expression experiments of the late 1990s measured thousands of genes under dozens of conditions, and biologists looked for genes that respond \emph{alike}: rise together and fall together, even if one gene is always expressed at a higher level than another. Cheng and Church turned this idea into the additive pattern of \cref{sec:taxonomy:patterns} and into a measure of how far a submatrix is from it, the mean squared residue $H$ of \eqref{eq:taxonomy:msr} \cite{cheng:2000}. A \emph{$\delta$-bicluster} is a submatrix with $H\le\delta$. Finding the largest one is NP-hard, so they proposed a greedy procedure that starts from the whole matrix and deletes rows and columns until the residue is small enough.
+
+The procedure rests on the contributions of single rows and columns to the residue. For the current submatrix $(\Rs,\Cs)$ the \emph{row residue} of row $i$ and the \emph{column residue} of column $j$ are the means of the squared residuals in that row and column,
+\begin{equation}\label{eq:numeric:rowres}
+d(i)=\frac{1}{|\Cs|}\sum_{j\in\Cs}r_{ij}^2,\qquad e(j)=\frac{1}{|\Rs|}\sum_{i\in\Rs}r_{ij}^2,\qquad r_{ij}=x_{ij}-x_{i\Cs}-x_{\Rs j}+x_{\Rs\Cs},
+\end{equation}
+and $H$ is their mean. A row with a large $d(i)$ does not follow the common pattern, and removing it lowers $H$. The algorithm has three phases (\cref{alg:numeric:cc}).
+\begin{description}
+\item[Multiple deletion.] As long as the matrix is large, all rows with $d(i)>\alpha H$ are removed at once, then all columns with $e(j)>\alpha H$, with a factor $\alpha>1$. This removes the clearly deviating rows and columns quickly.
+\item[Single deletion.] Then the row or column with the largest residue is removed, one at a time, and the residues are recomputed, until $H\le\delta$.
+\item[Addition.] Finally, rows and columns that were deleted but fit the pattern of the final submatrix --- their residue with respect to it is at most $H$ --- are added back, first columns, then rows; optionally also rows that follow the pattern with the opposite sign, $x_{ij}\approx -x_{i\Cs}+x_{\Rs j}-x_{\Rs\Cs}$, as genes do when they are repressed by the same regulator that activates others.
+\end{description}
+A found bicluster is masked with random values before the next search, so that the next run finds a different one.
+
+\begin{algobox}{Cheng and Church: $\delta$-biclusters by deletion and addition}{numeric:cc}
+\begin{algorithm}[H]
+\KwIn{$\mX$, residue limit $\delta$, deletion factor $\alpha>1$, number of biclusters $K$}
+\KwOut{$K$ biclusters with $H\le\delta$}
+\For{$k\leftarrow1$ \KwTo $K$}{
+  $\Rs\leftarrow$ all rows; $\Cs\leftarrow$ all columns\;
+  \While{$H(\Rs,\Cs)>\delta$ and the matrix is large}{remove all rows with $d(i)>\alpha H$; recompute; remove all columns with $e(j)>\alpha H$}
+  \While{$H(\Rs,\Cs)>\delta$}{remove the row or column with the largest $d(i)$ or $e(j)$}
+  add every column $j\notin\Cs$ whose residue with respect to $(\Rs,\Cs)$ is at most $H$\;
+  add every row $i\notin\Rs$ whose residue with respect to $(\Rs,\Cs)$ is at most $H$\;
+  output $(\Rs,\Cs)$; replace its cells in $\mX$ by random values\;
+}
+\end{algorithm}
+\end{algobox}
+
+\begin{example}{Cheng and Church step by step}{numeric:ccsteps}
+\extask The simulated daily returns of 12 shares over 10 days contain one additive block: five shares of one sector move together on five days of sector news, each at its own level. Find the block by deletion and addition with $\delta=0.1$.
+
+\pysnippet{examples/05_numeric/plot_00_steps.py}{ccdata}
+
+\excompute The residue and the row and column residues \eqref{eq:numeric:rowres} take three lines:
+
+\pysnippet{examples/05_numeric/plot_00_steps.py}{residue}
+
+Single deletion removes the worst row or column until $H\le\delta$; the matrix is small, so the multiple deletion phase is skipped:
+
+\pysnippet{examples/05_numeric/plot_00_steps.py}{ccdelete}
+
+Then the deleted columns and rows are tried for addition, and the result is compared with the estimator of the package:
+
+\pysnippet{examples/05_numeric/plot_00_steps.py}{ccadd}
+
+\pysnippet{examples/05_numeric/plot_00_steps.py}{ccpkg}
+
+\exf{05_numeric/plot_00_steps_1}[Small matrices for the numeric algorithms]{Left: the simulated returns of 12 shares over 10 days. Middle: the five shares of the block on its five days, parallel lines at different levels --- the additive pattern. Right: the matrix with a block of high level used for LAS, ISA, Plaid and QUBIC.}
+
+\exresult The residue of the whole matrix is 3.79. The deletion removes column 9 first, the day on which the returns deviate most from the additive fit, then rows 6, 11 and 0, and continues until, after twelve deletions, the $5\times5$ submatrix of shares 1, 3, 4, 7, 10 and days 0, 2, 5, 6, 8 remains with $H=0.009$. In the addition phase the residue of every deleted column (1.32 and more) and row (3.33 and more) with respect to the block is far above 0.009, so nothing is added. The bicluster is the planted block, and \code{ChengChurch} returns the same.
+
+\exlesson The residue rewards the shape of a pattern, not its level: the block shares move by different amounts but in parallel (\cref{fig:05_numeric/plot_00_steps_1}, middle), and the deletion strips away everything that is not parallel to them. It works here because the background varies more than the block does; \cref{ex:numeric:seven} shows what happens otherwise.
+\end{example}
+
+The procedure reflects its origin. On the yeast cell-cycle data of \cref{ch:yeast}, with $\delta=300$ on integer-scaled log ratios, it finds large groups of genes with a common shape over many time points, as in the original paper. On data in which the blocks are islands of a different level in a noisy background, it fails in a characteristic way, shown in \cref{sec:numeric:compare}.
+
+\section{High level: ISA and LAS}\label{sec:numeric:level}
+
+The \emph{iterative signature algorithm} (ISA) of Bergmann, Ihmels and Barkai looks for transcription modules: sets of genes that are strongly expressed together under a set of conditions \cite{ihmels:2002,bergmann:2003}. The data are standardised twice, once per row ($\mathbf E_r$) and once per column ($\mathbf E_c$). The idea is a pair of \emph{signatures}. A set of genes defines a signature over the conditions: the average of the genes in each condition. The conditions in which this signature is unusually high are the ones in which the genes are active together. Conversely, a set of conditions defines a signature over the genes, and the genes that are unusually high in it are the ones active in those conditions. A module is a pair of a gene set and a condition set that define each other in this way, a fixed point of the two maps. Formally, starting from a random set of rows $\mathbf r$ (an indicator vector), the column score $\mathbf E_r\T\mathbf r$ is thresholded at \code{thr\_col} standard deviations above its mean to get a column set $\mathbf c$, the row score $\mathbf E_c\mathbf c$ is thresholded at \code{thr\_row} to get a new row set, and the two steps alternate until the sets stop changing (\cref{alg:numeric:isa}). Many random seeds give many modules, of which the duplicates are removed. The thresholds set the resolution: low thresholds give large, loose modules, high thresholds small, tight ones. The two standardisations matter: the column scores use row-standardised data, so that every gene counts equally whatever its overall level, and the row scores use column-standardised data, so that every condition counts equally. The construction resembles the closure of \cref{sec:fourviews:closure}: a set of rows is mapped to its columns and back, with ``high'' in place of ``one''.
+
+\begin{algobox}{The iterative signature algorithm (Bergmann, Ihmels and Barkai 2003)}{numeric:isa}
+\begin{algorithm}[H]
+\KwIn{$\mX$, thresholds $t_r$, $t_c$, number of seeds}
+\KwOut{modules $(\Rs,\Cs)$}
+$\mathbf E_r\leftarrow\mX$ standardised per row; $\mathbf E_c\leftarrow\mX$ standardised per column\;
+\ForEach{seed}{
+  $\Rs\leftarrow$ a random set of rows\;
+  \Repeat{$\Rs$ no longer changes}{
+    $s_j\leftarrow$ mean of $\mathbf E_r$ over the rows of $\Rs$ in column $j$; $\Cs\leftarrow\{j:s_j>\bar s+t_c\,\mathrm{sd}(s)\}$\;
+    $g_i\leftarrow$ mean of $\mathbf E_c$ over the columns of $\Cs$ in row $i$; $\Rs\leftarrow\{i:g_i>\bar g+t_r\,\mathrm{sd}(g)\}$\;
+  }
+  keep $(\Rs,\Cs)$ unless it duplicates a module already found\;
+}
+\end{algorithm}
+\end{algobox}
+
+\emph{Large average submatrices} (LAS) of Shabalin et al.\ score a $k\times l$ submatrix of a standardised matrix by how improbable its average $\tau$ is under pure noise, with a Bonferroni correction for the number of submatrices of that size \cite{shabalin:2009}:
+\begin{equation}
+S(\Rs,\Cs)=-\log\Bigl[\tbinom{n}{k}\tbinom{m}{l}\,\Phi\bigl(-\tau\sqrt{kl}\bigr)\Bigr].
+\end{equation}
+Read from the inside out, the score has a simple meaning. The average of $kl$ independent standard normal cells is normal with standard deviation $1/\sqrt{kl}$, so $\Phi(-\tau\sqrt{kl})$ is the probability that one random $k\times l$ submatrix has an average of at least $\tau$. There are $\binom nk\binom ml$ such submatrices, and their number times the probability bounds the chance that \emph{any} of them reaches $\tau$; the score is the negative logarithm of this bound. A large score is therefore strong evidence against noise. The score balances size against level: a large block with a modest mean and a small block with a large mean can score the same, and a single cell, however high, scores little because there are $nm$ cells to choose from. The search alternates between the best rows for the current columns and the best columns for the current rows --- for fixed columns, the best rows of a given number are simply those with the largest sums over the columns, and the best number is found by trying all --- from random starts; the best block is subtracted (its mean is removed from its cells) and the search is repeated.
+
+\begin{example}{The signature and the score of a high block}{numeric:isalas}
+\extask A simulated $12\times10$ matrix of standard normal noise contains a $4\times4$ block of mean 2.5 in rows 0, 2, 5, 9 and columns 1, 3, 4, 8 (\cref{fig:05_numeric/plot_00_steps_1}, right). How does the LAS score rate the block and its neighbours, and how does ISA reach it from a poor seed?
+
+\pysnippet{examples/05_numeric/plot_00_steps.py}{highdata}
+
+\excompute The LAS score of four candidate submatrices is computed by its formula:
+
+\pysnippet{examples/05_numeric/plot_00_steps.py}{las}
+
+ISA starts from the seed rows 0, 4 and 9 --- two of them in the block, one not --- with thresholds of 0.5 standard deviations, low because the matrix is tiny:
+
+\pysnippet{examples/05_numeric/plot_00_steps.py}{isa}
+
+\exresult The planted block has the mean 2.32 and the score 34.6. Two of its rows have a slightly higher mean, 2.38, but only half the cells, and the score falls to 15.9; adding two noise rows lowers the mean to 1.65 and the score to 23.4; the single highest cell, with the value 3.30, scores 2.9. The block wins because it combines level and size. ISA reaches the block in two iterations: the seed rows make columns 1, 4 and 8 stand out, these columns bring in exactly the four block rows (row 4 drops out), and the four rows add column 3. The next iteration returns the same sets, a fixed point.
+
+\exlesson LAS asks how unlikely a block is under noise, which trades level against size automatically; ISA asks for a pair of sets that select each other, which corrects a poor seed in a few steps. Both look for high blocks and need standardised data.
+\end{example}
+
+\section{Additive layers: the plaid model}\label{sec:numeric:plaid}
+
+Lazzeroni and Owen modelled the matrix as a sum of overlapping layers \cite{lazzeroni:2002}:
+\begin{equation}
+x_{ij}=\sum_{k=0}^{K}\bigl(\mu_k+\alpha_{ik}+\beta_{jk}\bigr)\rho_{ik}\kappa_{jk}+\varepsilon_{ij},
+\end{equation}
+where layer 0 is the background, $\rho_{ik},\kappa_{jk}\in\{0,1\}$ say whether row $i$ and column $j$ belong to layer $k$, and each layer is an additive block. The layers are fitted one at a time to the residual of the previous ones. Turner, Bailey and Krzanowski replaced the original continuous relaxation of $\rho$ and $\kappa$ by binary least squares, which is faster and more accurate \cite{turner:2005}. A layer is kept only if its sum of squares exceeds that of the best layer fitted to row-wise permutations of the residual, a permutation test built into the search; rows and columns that explain too little of the layer's variance are released from it. Because the layers add up, overlapping blocks are represented correctly: a cell in two blocks carries the sum of both effects.
+
+Fitting one layer alternates two steps (\cref{alg:numeric:plaid}). With the members fixed, the layer parameters are the obvious means: $\mu_k$ is the mean of the residual in the layer's cells, $\alpha_{ik}$ the mean of row $i$ minus $\mu_k$, $\beta_{jk}$ the mean of column $j$ minus $\mu_k$. With the parameters fixed, a row joins the layer if including it reduces the sum of squared residuals, that is if its cells are closer to $\mu_k+\alpha_{ik}+\beta_{jk}$ than to zero, and similarly a column. The layer starts from a seed, for example the rows and columns with the largest values in the leading singular vectors of the residual, and the two steps are repeated until the members stop changing.
+
+\begin{algobox}{The plaid model, one layer at a time (Turner, Bailey and Krzanowski 2005)}{numeric:plaid}
+\begin{algorithm}[H]
+\KwIn{$\mX$, maximum number of layers $K$, number of permutations}
+\KwOut{layers with their members and parameters}
+$\mathbf Z\leftarrow\mX$ minus the background layer (overall, row and column means)\;
+\For{$k\leftarrow1$ \KwTo $K$}{
+  seed $\rho,\kappa$ from the leading singular vectors of $\mathbf Z$\;
+  \Repeat{$\rho,\kappa$ are stable}{
+    $\mu,\alpha_i,\beta_j\leftarrow$ means of $\mathbf Z$ over the layer's cells, rows and columns\;
+    $\rho_i\leftarrow[\,\sum_{j:\kappa_j}(z_{ij}-\theta_{ij})^2<\sum_{j:\kappa_j}z_{ij}^2\,]$ with $\theta_{ij}=\mu+\alpha_i+\beta_j$; likewise $\kappa_j$\;
+  }
+  release rows and columns that explain little of the layer\;
+  \lIf{the layer's sum of squares is below that of layers fitted to permuted $\mathbf Z$}{\KwSty{stop}}
+  output the layer; $\mathbf Z\leftarrow\mathbf Z-\theta\,\rho\kappa\T$\;
+}
+\end{algorithm}
+\end{algobox}
+
+\begin{example}{One plaid layer}{numeric:plaidlayer}
+\extask Fit one plaid layer to the matrix of \cref{ex:numeric:isalas}.
+
+\pysnippet{examples/05_numeric/plot_00_steps.py}{plaid}
+
+\exresult The layer contains the four block columns and the four block rows, plus row 10. Its mean is 1.8, the row effects of the block rows are between $-0.03$ and $0.62$, and row 10 enters with the effect $-0.93$: its cells in the block columns are positive but low, and with its effect the additive fit is still better than zero.
+
+\exlesson A layer is an additive block with explicit parameters, so its members can be judged by their effects; a row with a large negative effect, like row 10 here, is a weak member that a stricter release threshold would remove.
+\end{example}
+
+\section{Conserved states: xMotifs and QUBIC}\label{sec:numeric:states}
+
+Measurements of different genes or sensors are often not comparable in value, but they can be compared in \emph{state}: high, normal or low relative to their own range. Two methods build biclusters from such states.
+
+Murali and Kasif's xMotifs look for \emph{conserved gene expression motifs}: genes that are in the same discrete state (for example ``high'') across a subset of samples \cite{murali:2003}. The data are discretized first (\cref{sec:bits:coding}). For a random seed sample and a random small set of further samples, the genes whose state is the same on all of them are collected, and the samples on which all these genes keep that state form the motif; many random sets are tried and the largest motif is reported, its genes removed, and the search repeated. The random small sets serve as witnesses: if a motif exists, a few of its samples, drawn at random, already pin down its genes, and the more samples are drawn, the fewer chance genes survive.
+
+QUBIC of Li et al.\ codes every row qualitatively: values in its lowest $q$ quantile become $-1$, in its highest $q$ quantile $+1$, the rest 0 \cite{li:2009:qubic}. Seeds are pairs of rows that share many equal non-zero labels; a seed grows by adding the row that keeps the block largest, as long as a share \code{consistency} of the cells of every column agree. The quantile $q$ must be at least as large as the share of a row's columns that belong to a block, or the block columns cannot all carry the label. \Cref{alg:numeric:qubic} summarises the procedure.
+
+\begin{algobox}{QUBIC: biclusters of consistent qualitative states (Li et al.\ 2009)}{numeric:qubic}
+\begin{algorithm}[H]
+\KwIn{$\mX$, quantile $q$, consistency $\gamma$, number of biclusters $K$}
+\KwOut{biclusters with consistent states}
+$L_{ij}\leftarrow+1$ if $x_{ij}$ is in the top $q$ of row $i$, $-1$ if in the bottom $q$, else 0\;
+weight of a row pair $(i,i')\leftarrow$ number of columns with $L_{ij}=L_{i'j}\neq0$\;
+\ForEach{row pair in decreasing weight, until $K$ biclusters}{
+  $\Rs\leftarrow\{i,i'\}$; $\Cs\leftarrow$ columns where they agree\;
+  \Repeat{no row can be added}{
+    add the row that keeps $|\Rs|\cdot|\Cs'|$ largest, where $\Cs'$ are the columns on which at least $\gamma|\Rs|$ rows share the label\;
+  }
+  keep $(\Rs,\Cs')$ if it overlaps little with earlier biclusters\;
+}
+\end{algorithm}
+\end{algobox}
+
+\begin{example}{States need a large enough quantile}{numeric:states}
+\extask Code the rows of the matrix of \cref{ex:numeric:isalas} in up states with $q=0.3$ and $q=0.4$, and count for every pair of rows the columns on which both are up. Do the block rows stand out as seeds?
+
+\pysnippet{examples/05_numeric/plot_00_steps.py}{states}
+
+\exresult With $q=0.3$ every row has three up-columns out of ten, but the block has four columns; the pairs of block rows share only two or three of them, and the best pairs include two noise pairs, $(0,10)$ and $(3,7)$. With $q=0.4$ every row has four up-columns, the block pairs share three or four, and three of the four best pairs are block pairs.
+
+\exlesson The quantile caps the number of columns a row can contribute to a bicluster; set it at least as large as the share of the columns a block is expected to span, and let the consistency condition of the growth step remove the chance seeds.
+\end{example}
+
+\section{Preserved order: UniBic}\label{sec:numeric:order}
+
+Sometimes neither the level nor the shape of a profile matters, only its direction: a group of genes whose expression rises over the same stages of a process, each at its own speed. An order-preserving submatrix is a set of rows that rank a set of columns in the same order \cite{bendor:2003}. UniBic of Wang et al.\ finds such blocks through the \emph{longest common subsequence} (LCS) of the column orders of two rows \cite{wang:2016:unibic}: if each row is written as the sequence of its columns sorted by value, the LCS of two rows is the longest list of columns that both rows rank in the same order. For seed pairs of rows the LCS gives a column pattern, and the bicluster collects the rows that follow the pattern on at least a share \code{consistency} of its columns. The package computes the LCS of two permutations through a longest increasing subsequence, in $O(m\log m)$ time, ranks all seed pairs by the length of their LCS, and extends the best patterns by consistent columns.
+
+\begin{example}{A common subsequence of two rows}{numeric:lcs}
+\extask Two rows rank nine columns. Which columns do both rows rank in the same order?
+
+\pysnippet{examples/05_numeric/plot_00_steps.py}{lcs}
+
+\exresult Row $u$ orders the columns from lowest to highest as 4, 7, 0, 2, 5, 1, 3, 6, 8, row $v$ as 5, 1, 4, 3, 6, 0, 2, 8, 7. The longest list of columns that appears in this order in both sequences --- not necessarily adjacent --- is 5, 1, 3, 6, 8: on these five columns the two rows rise together. To compute it, the positions of $u$'s order are written in $v$'s ranking and the longest increasing run of positions is found by patience sorting, in $O(m\log m)$ time.
+
+\exlesson Two rows suffice to propose an order pattern; UniBic then collects all rows that follow it on most of its columns.
+\end{example}
+
+\begin{algobox}{UniBic: order-preserving biclusters from common subsequences}{numeric:unibic}
+\begin{algorithm}[H]
+\KwIn{$\mX$, number of blocks $K$, minimum columns $c$, consistency $\gamma$}
+\KwOut{$K$ order-preserving biclusters}
+$\pi_i\leftarrow$ columns of row $i$ sorted by value, for every row\;
+\For{$k\leftarrow1$ \KwTo $K$}{
+  \ForEach{seed pair $(i,i')$ among the unused rows}{$P\leftarrow\operatorname{LCS}(\pi_i,\pi_{i'})$}
+  take the longest patterns $P$ with $|P|\ge c$\;
+  $\Rs\leftarrow$ rows that follow $P$ on at least $\gamma|P|$ of its columns; extend $P$ by consistent columns\;
+  keep the pattern with the largest $|\Rs|\cdot|P|$; mark its rows as used\;
+}
+\end{algorithm}
+\end{algobox}
+
+\section{Seven methods on the same data}\label{sec:numeric:compare}
+
+The small examples showed how each algorithm works. On larger data with known blocks the methods can be compared, and the comparison reveals what each of them really assumes.
+
+\begin{example}{Seven methods on planted blocks}{numeric:seven}
+\extask Three disjoint blocks with the mean 2.5 and noise 0.5 are planted in a simulated $150\times 60$ standard normal matrix, once as constant blocks and once as additive blocks with row and column effects. Which methods find them?
+
+\excompute Each method is run with three blocks where it needs a number; xMotifs receives the data discretized into three equal-frequency levels per column.
+
+\pysnippet{examples/05_numeric/plot_01_numeric.py}{run}
+
+\exresult The table shows three groups. ISA, LAS and Plaid find the three blocks almost exactly, with recovery and relevance between 0.99 and 1.00 on both kinds of data. xMotifs finds a third of them (recovery 0.32--0.33): its motifs are sets of rows that share a state on a few columns, and with three levels a third of all cells are ``high'', so chance motifs compete with the real ones. Cheng and Church find nothing of the planted blocks (recovery 0.00), although the residue of each planted block, about 0.24, is below the limit $\delta=0.3$:
+
+\pysnippet{examples/05_numeric/plot_01_numeric.py}{msr}
+
+The blocks it does find are $14\times 16$, $14\times 13$ and $17\times 13$ regions of the background with a residue of 0.29. The reason is the deletion phase. On the full matrix the cells with the largest residue are exactly the cells of the planted blocks, which deviate most from the row and column means; the multiple deletion therefore removes the block rows first and ends in flat background, where enough rows and columns can always be removed to push the residue of noise below any $\delta$. The residue does not prefer high blocks to flat regions, as \cref{ch:local} warned. Cheng and Church work when the coherent blocks dominate the residue of the matrix, as in \cref{ex:numeric:ccsteps} and in the expression data they were designed for; Preli\'c et al.\ found the same weakness in their benchmark \cite{prelic:2006}, and so did later comparisons \cite{eren:2013,padilha:2017}.
+
+\exf{05_numeric/plot_01_numeric_1}[Numeric biclusters]{ISA on constant blocks and Plaid on additive blocks, with rows and columns reordered by the blocks, and the profiles of the rows of the first Plaid layer, block columns first: the rows are shifted copies of each other on the block columns.}
+
+\exlesson A method finds the pattern it was built for. Methods for high blocks find high blocks; the residue of Cheng and Church rewards flatness as much as coherence, and its deletion order removes strong blocks first.
+\end{example}
+
+\begin{example}{Order-preserving blocks}{numeric:order}
+\extask Two order-preserving blocks of 20--30 rows and 8--12 columns are planted in a simulated $120\times 40$ matrix. Can UniBic and QUBIC find them?
+
+\pysnippet{examples/05_numeric/plot_02_order.py}{data}
+
+\pysnippet{examples/05_numeric/plot_02_order.py}{fit}
+
+\exresult UniBic finds the first block exactly ($28\times 10$) and 15 of the 23 rows of the second, with a recovery of 0.69; every found block has an order score of at least 0.96. QUBIC, which looks for consistent up and down states rather than for a ranking, finds only fragments (recovery 0.20). On constant blocks of the same size, its own kind of pattern, it does better:
+
+\pysnippet{examples/05_numeric/plot_02_order.py}{qubic}
+
+\Cref{fig:05_numeric/plot_02_order_1} shows why order is a weak pattern to the eye and a strong one to an algorithm. The rows of the first UniBic block have different levels and different slopes, and a heatmap would not group them; plotted over the block columns in their common order, every row rises. The other rows, on the same columns, go up and down at random.
+
+\exf{05_numeric/plot_02_order_1}[An order-preserving bicluster]{Left: the rows of the first UniBic block over its columns in their common order; every row rises, at its own level and slope. Right: other rows over the same columns, which go up and down at random.}
+
+\exlesson Match the method to the pattern: a trend is invisible in a heatmap and to methods that look for levels or states, and obvious to a method that compares rankings.
+\end{example}
+
+\begin{hintbox}{Choosing a numeric method}
+For blocks of high (or low) level, use ISA or LAS on standardised data; for overlapping blocks whose effects add up, Plaid; for trends regardless of level, UniBic; for qualitative states in noisy data, QUBIC with $q$ above the block share. Use Cheng and Church when the coherent patterns, not the background, dominate the variability of the matrix, and compare its blocks with blocks found on shuffled data.
+\end{hintbox}
+
+\begin{summarybox}{Numeric biclusters}
+\begin{itemize}
+\item Cheng and Church minimise the mean squared residue by deletion and addition; the residue does not prefer high blocks to flat background, and the deletion removes strong blocks first.
+\item ISA iterates thresholded row and column signatures; LAS maximises a Bonferroni-corrected significance of the block average; both find blocks of high level.
+\item The plaid model fits additive layers one at a time and tests each against permuted residuals; overlapping effects add up.
+\item xMotifs and QUBIC look for conserved discrete states; UniBic for rows that share the order of the columns, through longest common subsequences.
+\end{itemize}
+\end{summarybox}
+
+\Cref{tab:numeric:compare} summarises the seven methods.
+
+\begin{table}[htbp]\centering\small
+\caption[Numeric biclustering methods compared]{The numeric biclustering methods of the chapter by the pattern they look for and the way they search.}\label{tab:numeric:compare}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.22\linewidth}@{}}\toprule
+method & pattern & search & main parameters \\\midrule
+Cheng--Church & additive (low residue) & greedy deletion and addition & $\delta$, $\alpha$ \\
+ISA & high level & fixed point of two signatures & thresholds $t_r,t_c$ \\
+LAS & high average & alternating maximisation of a significance score & number of blocks \\
+Plaid & additive layers & layer by layer, permutation test & number of layers, release \\
+xMotifs & conserved discrete state & random witness samples & number of seeds and sets \\
+QUBIC & consistent up/down states & growth from seed row pairs & $q$, consistency \\
+UniBic & preserved order & longest common subsequences & consistency, minimum columns \\\bottomrule
+\end{tabularx}
+\end{table}
+
+Each method of this chapter finds one block at a time and decides by itself which rows and columns belong to it. The next chapter takes a global view instead: it explains the whole matrix by a sum of a few factors or layers, and it chooses a few good blocks from the many that a search returns; it then relaxes the yes-or-no membership into graded memberships with fuzzy biclustering.
+
+\begin{exercises}
+\item Run \code{ChengChurch} on the first example with the blocks made four times larger. From which block size on does it find them?
+\item Vary the thresholds of ISA from 1 to 2.5. How do the number and the size of the modules change?
+\item Plant two overlapping additive blocks and compare Plaid with LAS. Which method estimates the cells in the overlap correctly?
+\item In \cref{ex:numeric:ccsteps}, set $\delta=0.5$. Where does the deletion stop, and what does the addition phase add?
+\item Rerun the ISA trace of \cref{ex:numeric:isalas} from the seed rows $\{3,7\}$, which contain no block row. Where does it end?
+\item Show that the LCS of two permutations of the same columns equals the longest increasing subsequence of one permutation written in the positions of the other.
+\end{exercises}

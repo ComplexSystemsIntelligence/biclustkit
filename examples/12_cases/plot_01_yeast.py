@@ -18,7 +18,9 @@ import pandas as pd
 import biclustkit as bk
 
 # [snippet:data]
-yeast = bk.datasets.load_yeast_tavazoie().dropna()  # two genes have missing values
+yeast = (
+    bk.datasets.load_yeast_tavazoie().dropna()
+)  # two genes have missing values
 yeast = yeast[yeast.std(axis=1) > 0]  # and some are constant
 X = yeast.values
 Z = np.log2(np.maximum(X, 1))
@@ -28,22 +30,29 @@ print(X.shape)
 
 # [snippet:fit]
 found = {
-    "Cheng-Church": bk.ChengChurch(n_blocks=5, delta=300,
-                                   random_state=0).fit(X).blocks_,
-    "UniBic": bk.UniBic(n_blocks=5, min_cols=6, random_state=0).fit(X).blocks_,
-    "FABIA": bk.FABIA(n_components=5, random_state=0).fit(Z).blocks_
+    "Cheng-Church": bk.ChengChurch(
+        n_blocks=5, delta=300, random_state=0
+    )
+    .fit(X)
+    .blocks_,
+    "UniBic": bk.UniBic(n_blocks=5, min_cols=6, random_state=0)
+    .fit(X)
+    .blocks_,
+    "FABIA": bk.FABIA(n_components=5, random_state=0).fit(Z).blocks_,
 }
 rows = []
 for name, bs in found.items():
     for k, b in enumerate(bs):
-        rows.append({
-            "method": name,
-            "block": k,
-            "genes": b.shape[0],
-            "times": b.shape[1],
-            "MSR (raw)": bk.metrics.msr(b, X),
-            "order": bk.metrics.order_score(b, X)
-        })
+        rows.append(
+            {
+                "method": name,
+                "block": k,
+                "genes": b.shape[0],
+                "times": b.shape[1],
+                "MSR (raw)": bk.metrics.msr(b, X),
+                "order": bk.metrics.order_score(b, X),
+            }
+        )
 print(pd.DataFrame(rows).round(2).to_string(index=False))
 # [/snippet:fit]
 
@@ -54,9 +63,10 @@ genes = {
 }
 for a in genes:
     jac = {
-        b: len(np.intersect1d(genes[a], genes[b])) /
-        len(np.union1d(genes[a], genes[b]))
-        for b in genes if b != a
+        b: len(np.intersect1d(genes[a], genes[b]))
+        / len(np.union1d(genes[a], genes[b]))
+        for b in genes
+        if b != a
     }
     print(a, {b: round(v, 2) for b, v in jac.items()})
 # [/snippet:agree]
@@ -66,7 +76,9 @@ for a, name in zip(ax, found):
     b = found[name][0]
     r, c = b.indices()
     for i in r[:150]:
-        a.plot(range(X.shape[1]), Z[i], color="#285780", alpha=0.08, lw=0.8)
+        a.plot(
+            range(X.shape[1]), Z[i], color="#285780", alpha=0.08, lw=0.8
+        )
     a.plot(range(X.shape[1]), Z[r].mean(0), color="#D55E00", lw=2)
     for j in c:
         a.axvspan(j - 0.5, j + 0.5, color="#E69F00", alpha=0.12, lw=0)

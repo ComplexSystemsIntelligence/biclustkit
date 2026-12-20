@@ -1,0 +1,241 @@
+\chapter{Factors, layers and fuzzy blocks}\label{ch:factors}
+\begin{roadmap}
+The methods of the previous chapter find one block at a time. This chapter takes a global view: it explains the whole matrix at once by a small number of blocks, and it relaxes the requirement that a row either belongs to a block or does not. A bicluster is a rank-one pattern restricted to its rows and columns, so a sum of sparse rank-one terms is a model of overlapping biclusters; the chapter shows on a small example why ordinary singular vectors do not separate such blocks and sparse factors do, and then presents two sparse factor models, FABIA and the sparse singular value decomposition with stability selection. It turns next to the companion problem of the enumeration methods of \cref{ch:binary}: how to choose a few good blocks from many, by merging, greedy tiling and the minimum description length. The last part replaces yes-or-no membership by degrees: fuzzy co-clustering gives every object a membership in every group and every item a typicality, so that objects that mix two groups become visible. Fuzzy blocks in arrays of any order follow in \cref{ch:multiway}.
+\end{roadmap}
+
+\taskcard{A numeric matrix with overlapping multiplicative patterns; a long list of candidate blocks; or a co-occurrence matrix whose objects belong to groups by degree}
+{Which few sparse factors explain the data? Which few blocks summarise many candidates? How strongly does each object belong to each group?}
+{A matrix $\mX$; or a \code{BlockSet} and the data; or a non-negative matrix or array}
+{Sparse factors with their biclusters; a small set of blocks; memberships and typicalities}
+{\code{FABIA}, \code{SSVD}, \code{select.merge\_similar}, \code{select.greedy\_tiling}, \code{select.mdl\_tiling}, \code{FCCM}, \code{FuzzyCoDoK}}
+
+\section{Biclusters as sparse factors}\label{sec:factors:sparse}
+
+A multiplicative bicluster has cells $x_{ij}=\lambda_i z_j$ for $i\in\Rs$, $j\in\Cs$ and zero elsewhere. As a matrix it is the outer product $\boldsymbol\lambda\mathbf z\T$ of a vector $\boldsymbol\lambda$ that is non-zero only on the rows of the block and a vector $\mathbf z$ that is non-zero only on its columns. A set of $p$ overlapping blocks is then a sum
+\begin{equation}\label{eq:factors:model}
+\mX=\sum_{k=1}^{p}\boldsymbol\lambda_k\mathbf z_k\T+\boldsymbol\Upsilon=\boldsymbol\Lambda\mZ+\boldsymbol\Upsilon ,
+\end{equation}
+a factor model in which both the loadings $\boldsymbol\Lambda$ and the factors $\mZ$ are sparse. Without sparseness, \eqref{eq:factors:model} is an ordinary factor analysis or a truncated singular value decomposition, whose factors are dense and say nothing about blocks. The models of this chapter differ in how they enforce sparseness. A small example shows why sparseness is the whole point.
+
+\begin{example}{Dense and sparse factors of two overlapping blocks}{factors:dense}
+\extask A simulated $10\times8$ matrix is the sum of two multiplicative blocks, rows 0--3 on columns 0--3 and rows 3--6 on columns 3--5, which share row 3 and column 3, plus a little noise. Do the singular vectors of the matrix show the two blocks?
+
+\pysnippet{examples/06_factors/plot_00_steps.py}{data}
+
+\excompute The singular value decomposition gives the best rank-two approximation; FABIA fits two sparse factors.
+
+\pysnippet{examples/06_factors/plot_00_steps.py}{svd}
+
+\pysnippet{examples/06_factors/plot_00_steps.py}{fabia}
+
+\exf{06_factors/plot_00_steps_1}[Small examples for factors and fuzzy memberships]{Left: two overlapping multiplicative blocks. Middle: the first two right singular vectors, which mix the blocks, and the sparse vector of \cref{ex:factors:soft}, which is exactly zero on the background columns. Right: the FCCM memberships of ten readers in \cref{ex:factors:fccm}; reader 9 belongs to two clusters.}
+
+\exresult Two singular values (12.03 and 6.77) stand far above the rest (0.91 and below), so the matrix is indeed of rank two plus noise. But the singular vectors do not match the blocks: the first right vector is large on all six block columns (with the largest entry, $-0.66$, on the shared column 3), and the second contrasts the two blocks with opposite signs. Any rotation of the two vectors fits the data equally well, and the SVD picks the one that makes them orthogonal, not the one that makes them sparse. FABIA, fitted without centring the rows (on so few columns, centring would move the zero background away from zero), returns one factor per block: its loadings are near 1 to 1.5 on the rows of one block and near zero elsewhere, and its biclusters are exactly rows 0--3 with columns 0--3 and rows 3--6 with columns 3--5. The blocks are listed by explained variance, so the first bicluster comes from the second column of the loading matrix.
+
+\exlesson A low-rank model fixes the space spanned by the blocks, not the blocks themselves; sparseness picks, among all bases of that space, the one whose vectors are zero outside the blocks.
+\end{example}
+
+
+\section{FABIA}\label{sec:factors:fabia}
+
+FABIA (factor analysis for bicluster acquisition) of Hochreiter et al.\ puts Laplace priors on both the loadings and the factors \cite{hochreiter:2010}. The Laplace distribution has a sharp peak at zero and heavy tails, so the posterior pushes most entries towards zero and lets a few be large. The model is fitted by variational expectation maximisation (\cref{alg:factors:fabia}). The trick that makes the Laplace prior tractable is that it can be written as the largest of a family of normal distributions with different variances; the E-step therefore treats the factors of every column as normal with a variational variance $\xi$ per factor, computes their posterior means and second moments by the usual linear-Gaussian formulas, and sets $\xi$ to the square root of the second moment. The M-step is a regression of the data on the expected factors, from which the Laplace prior on the loadings subtracts $\alpha\Psi_i\operatorname{sign}(\lambda_{ik})$, a shrinkage towards zero; a loading that would cross zero is set to zero. \code{alpha} sets the strength of this shrinkage.
+
+\begin{algobox}{FABIA by variational EM (Hochreiter et al.\ 2010)}{factors:fabia}
+\begin{algorithm}[H]
+\KwIn{$\mX$ ($n$ rows, $l$ columns), number of factors $p$, sparseness $\alpha$}
+\KwOut{sparse loadings $\boldsymbol\Lambda$, factors $\mZ$, biclusters}
+initialise $\boldsymbol\Lambda$ small and random, noise variances $\Psi$ from the rows, $\xi_j\leftarrow\mathbf 1$\;
+\Repeat{convergence or the maximal number of iterations}{
+  \ForEach{column $j$}{
+    $\mathbf M_j\leftarrow(\boldsymbol\Lambda\T\Psi^{-1}\boldsymbol\Lambda+\operatorname{diag}(\xi_j)^{-1})^{-1}$; $\mathrm E[\mathbf z_j]\leftarrow\mathbf M_j\boldsymbol\Lambda\T\Psi^{-1}\mathbf x_j$\;
+    $\mathrm E[\mathbf z_j\mathbf z_j\T]\leftarrow\mathbf M_j+\mathrm E[\mathbf z_j]\mathrm E[\mathbf z_j]\T$; $\xi_j\leftarrow\sqrt{\operatorname{diag}\mathrm E[\mathbf z_j\mathbf z_j\T]}$\;
+  }
+  $\boldsymbol\Lambda\leftarrow\bigl(\tfrac1l\sum_j\mathbf x_j\mathrm E[\mathbf z_j]\T-\alpha\Psi\operatorname{sign}(\boldsymbol\Lambda)\bigr)\bigl(\tfrac1l\sum_j\mathrm E[\mathbf z_j\mathbf z_j\T]\bigr)^{-1}$; zero the loadings that change sign\;
+  update $\Psi$ from the residual variance\;
+}
+scale the factors to unit variance; bicluster $k$: rows with large $|\lambda_{ik}|$, columns with $|z_{kj}|>$ \code{thresZ}\;
+\end{algorithm}
+\end{algobox} A factor $k$ yields a bicluster: the rows with $|\lambda_{ik}|$ above a threshold (by default half of the largest absolute loading of the factor) and the columns with $|z_{kj}|$ above \code{thresZ} after the factor is scaled to unit variance. The biclusters are ranked by the variance their factors explain. Because the factors are fitted jointly, overlapping blocks share the explanation of the cells in their intersection, which is what the sum in \eqref{eq:factors:model} prescribes.
+
+\section{The sparse SVD and stability selection}\label{sec:factors:ssvd}
+
+Lee, Shen, Huang and Marron obtained sparse singular vectors by penalising them \cite{lee:2010:ssvd}. For one layer, $\mX\approx d\,\mathbf u\mathbf v\T$ is fitted by alternating updates of $\mathbf u$ and $\mathbf v$, each an adaptive lasso regression \cite{zou:2006}: with $\mathbf u$ fixed, $\mathbf v$ minimises $\norm{\mX-\mathbf u\mathbf v\T}^2+\lambda_v\sum_j w_j|v_j|$, whose solution soft-thresholds $\mX\T\mathbf u$ entry by entry, with weights $w_j=|\tilde v_j|^{-\gamma}$ from the ordinary singular vector $\tilde{\mathbf v}$. The penalty $\lambda_v$ is chosen by the Bayesian information criterion of the layer. The package evaluates the criterion at every penalty at which one more entry becomes zero, so that every distinct sparsity pattern is considered. After a layer is found, it is subtracted and the next one is fitted to the residual.
+
+\begin{example}{One soft-threshold step}{factors:soft}
+\extask Carry out one update of the column vector $\mathbf v$ of the sparse SVD on the matrix of \cref{ex:factors:dense}, with the first left singular vector $\mathbf u$ fixed, $\gamma=2$ and $\lambda_v=0.15$.
+
+\pysnippet{examples/06_factors/plot_00_steps.py}{soft}
+
+\exresult The least-squares update $\mX\T\mathbf u$ is large on the six block columns ($-3.3$ to $-7.9$) and small on columns 6 and 7 (0.17 and $-0.20$). The adaptive weights $|\tilde v_j|^{-2}$ are about 2 to 13 on the block columns but several thousand on the background columns, whose ordinary singular vector entries are close to zero. The soft threshold subtracts $\lambda_vw_j/2$ from every absolute value: the block columns shrink a little, the background columns become exactly zero.
+
+\exlesson The adaptive weights make the lasso penalise small entries much more than large ones, so the sparse vector keeps the block columns almost unchanged and removes the background.
+\end{example}
+
+The result of a lasso depends on the data in a way that is hard to judge from one fit. Sill et al.\ applied \emph{stability selection} \cite{meinshausen:2010} to the sparse SVD \cite{sill:2011}: the layer is fitted to many random half-samples of the rows and the columns, and a row or column is kept only if it is selected in a large share of the half-samples in which it appears. \code{SSVD(stability=True)} implements this with \code{n\_subsamples} half-samples and the selection threshold \code{stability\_threshold}. \Cref{alg:factors:ssvd} summarises one layer.
+
+\begin{algobox}{One layer of the sparse SVD (Lee, Shen, Huang and Marron 2010)}{factors:ssvd}
+\begin{algorithm}[H]
+\KwIn{$\mX$, adaptive exponent $\gamma$}
+\KwOut{sparse $\mathbf u$, $\mathbf v$, scale $d$}
+$(\tilde{\mathbf u},\tilde d,\tilde{\mathbf v})\leftarrow$ leading singular triple of $\mX$; $\mathbf u\leftarrow\tilde{\mathbf u}$\;
+\Repeat{$\mathbf u,\mathbf v$ are stable}{
+  $\mathbf a\leftarrow\mX\T\mathbf u$; $w_j\leftarrow|\tilde v_j|^{-\gamma}$\;
+  \ForEach{candidate penalty $\lambda_v$ (one per sparsity pattern)}{$v_j\leftarrow\operatorname{sign}(a_j)(|a_j|-\lambda_vw_j/2)_+$; compute BIC}
+  keep the $\mathbf v$ of the smallest BIC; normalise\;
+  update $\mathbf u$ from $\mX\mathbf v$ in the same way, with weights $|\tilde u_i|^{-\gamma}$\;
+}
+$d\leftarrow\mathbf u\T\mX\mathbf v$; the bicluster is the support of $\mathbf u$ and $\mathbf v$\;
+\end{algorithm}
+\end{algobox}
+
+\subsection{Three overlapping blocks}\label{sec:factors:example}
+
+\begin{example}{Joint and greedy factors on overlapping blocks}{factors:three}
+\extask Three constant blocks of $18\times15$, $37\times10$ and $25\times11$ cells with the mean 3 are planted in a simulated $150\times60$ matrix of standard normal noise. The blocks overlap slightly: a few rows and columns belong to two of them. Which factor model separates them?
+
+\pysnippet{examples/06_factors/plot_01_factors.py}{data}
+
+\pysnippet{examples/06_factors/plot_01_factors.py}{fabia}
+
+\exresult FABIA with three factors finds the three blocks with recovery and relevance 0.93 (\cref{fig:06_factors/plot_01_factors_1}); the loadings of each factor are large on the rows of one block and near zero elsewhere. The sparse SVD finds blocks of $67\times28$, $42\times23$ and $62\times27$ cells, with recovery 0.22. Its first layer is the union of the three blocks: because they share rows and columns, their union is itself close to a rank-one pattern, and a single sparse layer that covers all of it explains more of the sum of squares than a layer that covers one block. The later layers fit what is left in the same way. Stability selection does not change this:
+
+\pysnippet{examples/06_factors/plot_01_factors.py}{stability}
+
+It confirms the union, because the union is stably selected. On disjoint blocks of the same size the sparse SVD recovers the planted blocks with relevance above 0.9, as the tests of the package check. 
+
+\exf{06_factors/plot_01_factors_1}[Sparse factors and tiling]{Left: the absolute FABIA loadings, rows sorted by the first factor; each factor is large on one block only. Middle: the three FABIA biclusters on the data. Right: a greedy tiling of five closed biclusters of the data binarized at the column 0.8-quantile (\cref{ex:factors:select}).}
+
+\exlesson The difference is structural: a sequence of rank-one layers fitted greedily cannot separate blocks whose union is nearly rank one, while a joint factor model can.
+\end{example}
+
+\section{Choosing a few blocks from many}\label{sec:factors:select}
+
+The enumeration methods of \cref{sec:enum:principle} and of \cref{ch:multiway} return every block that satisfies a definition, which may be hundreds or thousands of overlapping blocks for a few real ones. Selecting from them is a problem in its own right, studied as pattern set mining \cite{geerts:2004,vreeken:2011}. The package offers four tools, which can be combined.
+
+\begin{description}
+\item[Removing contained blocks.] \code{remove\_contained} drops every block that lies inside another. For closed blocks of one matrix this does nothing, since closed blocks are not contained in each other in both dimensions, but for blocks pooled from several runs or projected from higher dimensions it removes much.
+\item[Merging similar blocks.] \code{merge\_similar} merges, from the largest block down, every block whose cell Jaccard similarity with an already kept block reaches a threshold; with the data and \code{min\_purity} a merge is accepted only if the merged block keeps that share of ones. It turns fragments of a noisy block back into one block, as in \cref{ex:binary:stack}.
+\item[Greedy tiling.] A \emph{tiling} is a set of blocks that covers the ones of a binary matrix; Geerts, Goethals and Mielikäinen asked for the $k$ tiles of largest total area \cite{geerts:2004}. \code{greedy\_tiling} chooses, $k$ times, the block that adds the most uncovered cells, which has the usual $1-1/e$ approximation guarantee of greedy coverage.
+\item[Minimum description length.] The best set of blocks is the one that describes the data with the fewest bits \cite{vreeken:2011}. \code{mdl\_tiling} codes every tile by the indices of its members, $\sum_d|\Ms_d|\log_2n_d$ bits, and every cell where the union of the tiles disagrees with the data by its position, $\log_2(nm)$ bits; it adds tiles greedily while the total code length decreases. The criterion needs no number of tiles and balances coverage against complexity.
+\end{description}
+
+\begin{example}{Tiles for the toy matrix}{factors:tiles}
+\extask The toy matrix has eight closed blocks of at least one row and one column. How much do one to four greedy tiles cover, and how many tiles does the minimum description length keep?
+
+\pysnippet{examples/06_factors/plot_00_steps.py}{tiles}
+
+\exresult One tile, block $A$, covers 12 of the 25 ones; two tiles ($A$ and $B$) cover 22, three cover 24 and four all 25. The MDL tiling stops at two tiles, $A$ and $B$. The toy matrix has $8\times6=48$ cells, so a cell left uncovered costs $\log_2 48\approx5.6$ bits, while a tile costs the indices of its members, $\log_2 8=3$ bits per row and $\log_2 6\approx2.6$ bits per column. The third tile, rows 2, 3, 7 with columns 0, 4, would add only the two ones of row 7, about 11 bits, but costs about 14 bits; the single cell of row 6 costs a tile of 5.6 bits for one cell of 5.6 bits and is left as an exception.
+
+\exlesson The description length weighs every tile against the cells it explains, so it keeps the blocks a person would draw and treats isolated ones as noise.
+\end{example}
+
+\begin{example}{Selecting from many noisy blocks}{factors:select}
+\extask Select a few blocks from the closed biclusters of the data of \cref{ex:factors:three}, binarized at the column 0.8-quantile.
+
+\pysnippet{examples/06_factors/plot_01_factors.py}{tiling}
+
+\exresult On the binarized data binarized at the column 0.8-quantile, the 234 closed biclusters of at least $5\times5$ cells recover the planted blocks with 0.49 and a relevance of 0.14: they contain fragments of the blocks and many chance rectangles. The greedy tiling with five tiles keeps the recovery and raises the relevance to 0.33; the MDL tiling keeps 24 tiles, because on this noisy binarization many small tiles still pay for themselves; merging with a Jaccard threshold of 0.3 raises the recovery to 0.70 at the price of 78 blocks. None of them matches FABIA on the numeric data.
+
+\exlesson Selection repairs the output of an enumeration, but the information lost by a poor binarization is not recovered.
+\end{example}
+
+\begin{hintbox}{Selecting blocks}
+Remove contained blocks first, merge fragments with a threshold between 0.3 and 0.5, and then choose: greedy tiling when you know how many blocks you want, MDL when you want the data to decide. Check the selection with the external measures when a ground truth exists, and with the stability of \cref{sec:significance:questions} when it does not.
+\end{hintbox}
+
+\section{Fuzzy co-clustering}\label{sec:fuzzy:idea}\label{ch:fuzzy}
+
+So far a row either belongs to a block or does not. Membership is often a matter of degree. A document belongs mostly to one topic and a little to another, a keyword is more or less typical of a topic, a reader borrows mostly crime novels and sometimes romance. Fuzzy co-clustering keeps such degrees instead of rounding them away.
+
+Fuzzy clustering replaces the crisp assignment of an object to a cluster by a membership $u_{ci}\in[0,1]$ with $\sum_c u_{ci}=1$ \cite{bezdek:1981}; the \code{fuzzyclust} toolbox of our group covers the classic algorithms for objects described by vectors. For co-occurrence data the two dimensions play different roles. The objects (documents, samples) are \emph{partitioned}: each spreads a unit of membership over the clusters. The items (words, genes) are not partitioned but weighted: every cluster gives each item a \emph{typicality} $w_{cj}\ge0$ with $\sum_jw_{cj}=1$, which says how characteristic the item is of the cluster. A word can be typical of several topics, and most words are typical of none.
+
+The two kinds of weight meet in the \emph{aggregation degree} of a cluster,
+\begin{equation}
+\sum_i\sum_j u_{ci}\,w_{cj}\,r_{ij},
+\end{equation}
+where $r_{ij}$ is the normalised co-occurrence of object $i$ and item $j$. It is large when the objects of the cluster co-occur with the typical items of the cluster. Maximising it alone would give crisp memberships and put all typicality on one item; the methods differ in the regulariser that keeps the solution fuzzy.
+
+\subsection{FCCM and Fuzzy CoDoK}\label{sec:fuzzy:fccm}
+
+Oh, Honda and Ichihashi proposed fuzzy clustering for co-occurrence matrices (FCCM) with entropy regularisation \cite{oh:2001}:
+\begin{equation}\label{eq:fuzzy:fccm}
+\max_{U,W}\ \sum_c\sum_{i,j}u_{ci}w_{cj}r_{ij}-\lambda_u\sum_{c,i}u_{ci}\log u_{ci}-\lambda_w\sum_{c,j}w_{cj}\log w_{cj}.
+\end{equation}
+The Lagrangian conditions give closed-form updates of softmax type,
+\begin{equation}
+u_{ci}=\frac{\exp\bigl(\tfrac1{\lambda_u}\sum_jw_{cj}r_{ij}\bigr)}{\sum_{c'}\exp\bigl(\tfrac1{\lambda_u}\sum_jw_{c'j}r_{ij}\bigr)},\qquad
+w_{cj}=\frac{\exp\bigl(\tfrac1{\lambda_w}\sum_iu_{ci}r_{ij}\bigr)}{\sum_{j'}\exp\bigl(\tfrac1{\lambda_w}\sum_iu_{ci}r_{ij'}\bigr)},
+\end{equation}
+which are applied in turn (\cref{alg:fuzzy:fccm}). The updates have an intuitive reading: an object's membership in a cluster grows exponentially with how much it co-occurs with the typical items of the cluster, and an item's typicality grows exponentially with how much it co-occurs with the members of the cluster. The parameters $\lambda_u$ and $\lambda_w$ set the fuzziness: as they approach zero the memberships become crisp, as they grow they become uniform. \begin{algobox}{FCCM: fuzzy co-clustering of a co-occurrence matrix (Oh, Honda and Ichihashi 2001)}{fuzzy:fccm}
+\begin{algorithm}[H]
+\KwIn{non-negative $\mathbf R$ (objects $\times$ items), number of clusters $C$, fuzziness $\lambda_u,\lambda_w$}
+\KwOut{memberships $u_{ci}$ (columns sum to one), typicalities $w_{cj}$ (rows sum to one)}
+normalise $\mathbf R$; initialise $u$ from a k-means partition of the objects\;
+\Repeat{the change of $u$ and $w$ is below a tolerance}{
+  $w_{cj}\leftarrow\operatorname{softmax}_j\bigl(\tfrac1{\lambda_w}\sum_iu_{ci}r_{ij}\bigr)$\tcp*{typical items of each cluster}
+  $u_{ci}\leftarrow\operatorname{softmax}_c\bigl(\tfrac1{\lambda_u}\sum_jw_{cj}r_{ij}\bigr)$\tcp*{memberships of each object}
+}
+\end{algorithm}
+\end{algobox}
+
+\begin{example}{A reader between two groups}{factors:fccm}
+\extask Add a tenth reader to the loan table of \cref{ex:cocluster:library}, who borrows crime, romance, thriller and drama, and fit FCCM with three clusters.
+
+\pysnippet{examples/06_factors/plot_00_steps.py}{fccm}
+
+\exresult The nine original readers get a membership of 0.99 or 1.00 in their own cluster. Reader 9 gets 0.67 in the romance--drama cluster and 0.33 in the crime--thriller cluster (\cref{fig:06_factors/plot_00_steps_1}, right). The typicalities describe the clusters: romance and drama share the first cluster (0.50 each), crime (0.54) and thriller (0.46) the second, and science dominates the third (0.81) over history (0.19): the cluster's readers borrowed slightly more science (15 loans) than history (12), and the exponential of the update amplifies the difference.
+
+\exlesson Memberships expose objects that mix groups, which a crisp co-clustering would assign to one group without a trace of doubt; typicalities rank the items of a cluster by how characteristic they are.
+\end{example}
+
+Kummamuru, Dhawale and Krishnapuram's Fuzzy CoDoK uses a quadratic (Gini) regulariser instead of the entropy \cite{kummamuru:2003}; its updates are linear in the aggregation and are clipped at zero, so it can give an item a typicality of exactly zero.
+
+Honda, Suzuki, Ubukata and Notsu generalised both methods to three-mode data, for example customers $\times$ products $\times$ time \cite{honda:2017}: the first mode is partitioned, and each further mode gets its own typicalities, so the aggregation degree becomes $\sum u_{ci}w^{(2)}_{cj}w^{(3)}_{ck}r_{ijk}$. The package implements the same model for any number of modes. Two details make the methods easier to use than their original descriptions. The regularisation weights are scale-free by default (\code{scale\_lambda=True}): they are multiplied by the spread of the aggregation degrees, so the same $\lambda$ gives similar fuzziness on data of any size. And the memberships are initialised from a k-means partition of the objects rather than at random, which avoids the poor local optima that random starts often reach in three or more modes.
+
+\subsection{Mixed objects}\label{sec:fuzzy:example}
+
+\begin{example}{Mixed objects in a count matrix}{fuzzy:mixed}
+\extask A simulated $120\times60$ count matrix has three groups of objects and three groups of items, Poisson counts of mean 1.8 where an object group meets its item group and 0.15 elsewhere. Twenty objects are \emph{mixed}: their rates are the average of their own group and the next one. Do the memberships reveal them?
+
+\pysnippet{examples/07_fuzzy/plot_01_fuzzy.py}{fccm}
+
+\exresult FCCM with $\lambda_u=\lambda_w=0.3$ assigns all pure objects correctly (adjusted Rand index 1.0), with a mean largest membership of 0.99; the mixed objects have a mean largest membership of 0.71, so their double nature is visible in the memberships (\cref{fig:07_fuzzy/plot_01_fuzzy_1}, left). A crisp co-clustering would have assigned them to one group without a trace of doubt.
+
+\exf{07_fuzzy/plot_01_fuzzy_1}[Fuzzy co-clustering and fuzzy MDMBC]{Left: FCCM memberships of the objects, sorted by cluster and membership; the triangles mark the mixed objects, whose largest membership is clearly lower. Middle: a matrix with three fuzzy blocks. Right: the row and column memberships of the first fuzzy MDMBC block (\cref{ex:fuzzy:fmdmbc}), sorted.}
+
+\exlesson The size of the largest membership is a diagnostic: values near one mark typical objects, intermediate values mark objects between groups.
+\end{example}
+
+\begin{example}{Three modes}{fuzzy:three}
+\extask Recover the groups of a simulated three-mode array of $60\times30\times12$ counts with three planted co-clusters.
+
+\pysnippet{examples/07_fuzzy/plot_01_fuzzy.py}{three}
+
+\exresult On this array of $60\times30\times12$ counts with three planted co-clusters, Fuzzy CoDoK recovers the groups of the objects and of the second mode exactly; FCCM recovers the second mode exactly and the objects with an adjusted Rand index of 0.85.
+
+\exlesson The typicalities of the further modes extend co-clustering to arrays without any change in the logic of the method; the quadratic regulariser of Fuzzy CoDoK, which allows typicalities of exactly zero, is the more robust of the two here.
+\end{example}
+
+\begin{hintbox}{Fuzzy or crisp}
+Use FCCM or Fuzzy CoDoK when every object should belong to some group and the question is how strongly; start with $\lambda$ between 0.1 and 0.5 and look at the distribution of the largest memberships. When blocks are islands in a background and their boundaries are uncertain, use the fuzzy MDMBC of \cref{sec:fuzzy:fmdmbc}.
+\end{hintbox}
+
+\begin{summarybox}{Factors, selection and fuzzy blocks}
+\begin{itemize}
+\item Overlapping multiplicative biclusters are a factor model with sparse loadings and sparse factors; dense singular vectors span the right space but mix the blocks.
+\item FABIA uses Laplace priors and fits all factors jointly by variational EM; the sparse SVD fits adaptive-lasso layers one at a time, with the penalty chosen by BIC, and can add stability selection. Greedy rank-one layers merge overlapping blocks whose union is nearly rank one; joint factor models separate them.
+\item From many candidate blocks, remove the contained ones, merge fragments, and select by greedy tiling or by minimum description length, which weighs every tile against the cells it explains.
+\item Fuzzy co-clustering partitions the objects with memberships and weights the items with typicalities; FCCM regularises with entropy, Fuzzy CoDoK quadratically; both extend to any number of modes.
+\end{itemize}
+\end{summarybox}
+
+All methods so far work on a single matrix. Many data sets have more dimensions --- genes, samples and time; universities, indicators, fields and periods --- or consist of several tables that share some of their dimensions. The third part of the book moves to such data, starting with blocks in arrays of any order.
+
+\begin{exercises}
+\item Fit FABIA with five factors to the example of \cref{ex:factors:three}. What do the two extra factors capture, and how can their information content tell them apart?
+\item Plant three disjoint blocks and compare the sparse SVD with and without stability selection at noise levels 0.5, 1 and 2.
+\item Show that greedy tiling covers at least $1-1/e$ of the area of the best $k$-tiling. (Hint: the covered area is a monotone submodular function of the tile set.)
+\item Change the cell cost of \code{mdl\_tiling} to $2\log_2(nm)$. How does the number of tiles change on the toy matrix and on \cref{ex:factors:select}, and why?
+\item Derive the update of $u_{ci}$ in FCCM from \eqref{eq:fuzzy:fccm} with a Lagrange multiplier for $\sum_cu_{ci}=1$.
+\item Run FCCM on the mixed-object example with $\lambda_u\in\{0.1,0.3,1,3\}$ and plot the mean largest membership of the pure and the mixed objects. Which value separates them best?
+\end{exercises}
