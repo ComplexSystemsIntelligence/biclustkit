@@ -26,7 +26,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends texlive-latex-extra texlive-fonts-extra \
             texlive-science texlive-pictures texlive-extra-utils texlive-bibtex-extra texlive-plain-generic \
             biber latexmk poppler-utils dvisvgm tidy
-      - run: pip install -e ".[book]"
+      - run: pip install -e ".[book]" beautifulsoup4 lxml
       - run: book/build.sh
       - name: Show the LaTeX errors
         if: failure()
