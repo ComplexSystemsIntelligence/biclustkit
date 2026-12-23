@@ -4,20 +4,18 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>11 Plants and universities · Finding Blocks in Data</title>
-<meta name="description" content="The last chapter applies the binary and multi-way methods to two kinds of data far from biology." />
+<meta name="description" content="Open-access book on biclustering, multi-way and multi-block clustering in Python with the biclustkit toolbox: closed patterns and formal concepts, Boolean factors, latent block models, fuzzy co-clustering, MDMBC, closed n-sets, linked tables, evaluation, significance and case studies." />
 <meta name="author" content="Gyula Dörgő, László Bántay, János Abonyi" />
 <link rel="canonical" href="https://complexsystemsintelligence.github.io/biclustkit/book/11-plants-and-universities.html" />
 <meta property="og:title" content="11 Plants and universities · Finding Blocks in Data" />
 <meta property="og:type" content="book" />
 <meta property="og:url" content="https://complexsystemsintelligence.github.io/biclustkit/book/11-plants-and-universities.html" />
 <meta property="og:image" content="https://complexsystemsintelligence.github.io/biclustkit/book/cover.png" />
-<meta property="og:description" content="The last chapter applies the binary and multi-way methods to two kinds of data far from biology." />
+<meta property="og:description" content="Open-access book on biclustering, multi-way and multi-block clustering in Python with the biclustkit toolbox: closed patterns and formal concepts, Boolean factors, latent block models, fuzzy co-clustering, MDMBC, closed n-sets, linked tables, evaluation, significance and case studies." />
 <link rel="icon" href="../_static/favicon.png" />
 <link rel="stylesheet" href="main_web.css" />
 <link rel="stylesheet" href="web.css" />
 <script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script data-csi="chapter" type="application/ld+json">{"@context":"https://schema.org","@type":"Chapter","@id":"https://complexsystemsintelligence.github.io/biclustkit/book/11-plants-and-universities.html#chapter","name":"11 Plants and universities","url":"https://complexsystemsintelligence.github.io/biclustkit/book/11-plants-and-universities.html","description":"The last chapter applies the binary and multi-way methods to two kinds of data far from biology.","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Book","@id":"https://complexsystemsintelligence.github.io/biclustkit/book/#book","name":"Finding Blocks in Data","url":"https://complexsystemsintelligence.github.io/biclustkit/book/"},"about":{"@id":"https://complexsystemsintelligence.github.io/biclustkit/#software"},"author":{"@type":"Person","name":"János Abonyi","givenName":"János","familyName":"Abonyi","@id":"https://orcid.org/0000-0001-8593-1493","identifier":"https://orcid.org/0000-0001-8593-1493","sameAs":"https://orcid.org/0000-0001-8593-1493"}}</script>
-<link rel="alternate" type="text/markdown" href="https://complexsystemsintelligence.github.io/biclustkit/book/11-plants-and-universities.md">
 </head>
 <body class="">
 <header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Finding Blocks in Data</b><small>Biclustering, Multi-Way and Multi-Block Clustering in Python</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../biclustkit-book.pdf'>PDF</a><a href='../biclustkit-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/biclustkit' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
@@ -26,7 +24,7 @@
 <main class="content">
 
 <!-- l. 1 -->
-<h2 class="chapterHead"><span class="titlemark">Chapter 11</span><br/><a id="x14-13200011"></a>Plants and universities</h2>
+<h2 class="chapterHead" id="plants-and-universities"><span class="titlemark">Chapter 11</span><br/> <a id="x14-13200011"></a>Plants and universities</h2>
 <div class="box roadmap">
 <!-- l. 3 --><p class="indent">   The last chapter applies the binary and multi-way methods to two kinds of
 data far from biology. The first case is the alarm and operator-action log of an
@@ -72,7 +70,7 @@ sections.
   together?</span> </p></td>
 </tr><tr id="TBL-57-3-"><td class="td01" id="TBL-57-3-1" style="text-align:left;"><!-- l. 16 --><p class="noindent"><span class="ec-lmbx-10">Input</span> </p></td><td class="td10" id="TBL-57-3-2" style="text-align:left;"> <!-- l. 16 --><p class="noindent"><span class="ec-lmr-10">A
   trace</span>
-<!-- l. 16 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">×</mo></math>
+<!-- l. 16 --><math display="inline"><mo>×</mo></math>
 <span class="ec-lmr-10">event
   occurrence
   matrix</span> </p></td>
@@ -89,34 +87,31 @@ sections.
 </tr><tr id="TBL-57-5-"><td class="td01" id="TBL-57-5-1" style="text-align:left;"><!-- l. 16 --><p class="noindent"><span class="ec-lmbx-10">In
 biclustkit</span> </p></td><td class="td10" id="TBL-57-5-2" style="text-align:left;"> <!-- l. 16 --><p class="noindent"><span class="ec-lmtt-10">alarmkit.datasets.load_alkylation</span><span class="ec-lmr-10">,
   </span><span class="ec-lmtt-10">MDMBC(accept=...)</span> </p></td>
-</tr><tr id="TBL-57-6-"><td class="td01" id="TBL-57-6-1" style="text-align:left;"><!-- l. 16 --><p class="noindent"> </p></td>
 </tr></table>
-<!-- l. 18 --><p class="noindent">
-</p>
-<h4 class="subsectionHead"><span class="titlemark">11.1.1   </span> <a id="x14-13400011.1.1"></a>The log</h4>
+<h4 class="subsectionHead" id="the-log"><span class="titlemark">11.1.1   </span> <a id="x14-13400011.1.1"></a>The log</h4>
 <!-- l. 20 --><p class="noindent">The alarm system of a process plant warns the operators of abnormal conditions,
 and the operators respond by actions on the control system: changing set points,
+switching equipment, acknowledging. Both are recorded in the event log of the
                                                                      
 
                                                                      
-switching equipment, acknowledging. Both are recorded in the event log of the
 distributed control system. The log analysed here comes from an HF alkylation
 plant and was published, anonymised, with the work of Bántay and Abonyi on
-the visualisation of frequent event sequences [<a id="x14-134001"></a><a href="bibliography.html#cite.0@bantay:2024">84</a>]; the <span class="ec-lmtt-10x-x-109">alarmkit </span>toolbox of our
+the visualisation of frequent event sequences [<a id="x14-134001"></a><a id="page.402"></a><a href="#X0-bantay_2024">84</a>]; the <span class="ec-lmtt-10x-x-109">alarmkit </span>toolbox of our
 group loads it as an <span class="ec-lmtt-10x-x-109">AlarmLog</span>. It holds 28,536 events from September to
 December 2020: alarms (event codes 100–499, named <span class="ec-lmtt-10x-x-109">A&lt;code&gt;</span>) and operator
 actions (codes above 1000, named <span class="ec-lmtt-10x-x-109">O&lt;code&gt;</span>), each with the plant section it
 belongs to (its <span class="ec-lmtt-10x-x-109">tag</span>) and the <span class="ec-lmri-10x-x-109">trace </span>it is part of. A trace groups the events that
 belong to one episode of operation, so the 3,956 traces are the natural rows of a
 matrix.
-</p><!-- l. 22 --><p class="indent">   Figure <a href="#x14-134002r1">11.1</a> shows the steps of the analysis, from the event log of the control
+</p><!-- l. 22 --><p class="indent">   Figure <a href="#from-an-alarm-log-to-tested-blocks">11.1</a> shows the steps of the analysis, from the event log of the control
 system to blocks that are checked against the plant sections. The plant itself is
 anonymised in the published log: its units are known only by their section codes,
 so the analysis, and the drawing, work with the sections rather than with a
 flowsheet of the plant.
 </p>
 <figure class="figure">
-<!-- l. 25 --><p class="noindent"><img alt="Figure 11.1" src="main_web43x.svg"/>
+<!-- l. 25 --><p class="noindent" id="from-an-alarm-log-to-tested-blocks"><img alt="Figure 11.1" src="main_web43x.svg"/>
 <a id="x14-134002r1"></a>
 </p>
 <figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 11.1. </span></span><span class="content"><span class="ec-lmr-10">From an alarm log to tested blocks. The section codes of the events
@@ -124,41 +119,40 @@ are not used by the search; they serve as independent evidence that the blocks
 describe real situations of the plant.</span>
 </span></figcaption><!-- tex4ht:label?: x14-134002r1  -->
 </figure>
-<div class="box example">
+<div class="box example" id="examplescasesplotalarmspy">
 <a id="x14-134003r1"></a>
 <!-- l. 40 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 11.1: From an event log to a binary matrix</span>
 </p><!-- l. 41 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Task. </span>Turn the alarm and operator-action log into a binary matrix of traces and
 events.
 </p>
-<!-- l. 43 --><pre class="lstinputlisting" id="listing-112"><span class="label"><a id="x14-134005r22"></a></span><span style="color:#000000"><span class="ec-lmtt-9">df</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= ak.datasets.load_alkylation().df</span> 
-</span><span class="label"><a id="x14-134006r23"></a></span><span style="color:#000000"><span class="ec-lmtt-9">M</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= pd.crosstab(df[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">trace</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">],</span></span><span style="color:#000000"> <span class="ec-lmtt-9">df[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">alarm</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">])</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">clip</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
-<span class="label"><a id="x14-134007r24"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">upper=1</span> 
-</span><span class="label"><a id="x14-134008r25"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000">  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">trace x event occurrence</span> 
-</span><span class="label"><a id="x14-134009r26"></a></span><span style="color:#000000"><span class="ec-lmtt-9">M</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= M[M.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">sum</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">axis</span></span><span style="color:#000000"><span class="ec-lmtt-9">=1)</span></span><span style="color:#000000"> <span class="ec-lmtt-9">&gt;= 5]</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">traces with at least five events</span> 
-</span><span class="label"><a id="x14-134010r27"></a></span><span style="color:#000000"><span class="ec-lmtt-9">share</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= M.mean()</span> 
-</span><span class="label"><a id="x14-134011r28"></a></span><span style="color:#000000"><span class="ec-lmtt-9">M</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= M.loc[</span> 
-</span><span class="label"><a id="x14-134012r29"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">:, (M.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">sum</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">axis</span></span><span style="color:#000000"><span class="ec-lmtt-9">=0)</span></span><span style="color:#000000"> <span class="ec-lmtt-9">&gt;= 20) &amp; (share &lt; 0.2)</span> 
-</span><span class="label"><a id="x14-134013r30"></a></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span><span style="color:#000000">  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">neither rare nor routine events</span> 
-</span><span class="label"><a id="x14-134014r31"></a></span><span style="color:#000000"><span class="ec-lmtt-9">M</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= M[M.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">sum</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">axis</span></span><span style="color:#000000"><span class="ec-lmtt-9">=1)</span></span><span style="color:#000000"> <span class="ec-lmtt-9">&gt;= 3]</span> 
-</span><span class="label"><a id="x14-134015r32"></a></span><span style="color:#000000"><span class="ec-lmtt-9">kind</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.array(</span> 
-</span><span class="label"><a id="x14-134016r33"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">[c[0]</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">c</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">M.columns]</span> 
-</span><span class="label"><a id="x14-134017r34"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000">  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">’A’ alarm, ’O’ operator action</span> 
-</span><span class="label"><a id="x14-134018r35"></a></span><span style="color:#000000"><span class="ec-lmtt-9">section</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= df.drop_duplicates(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">alarm</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">set_index</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">alarm</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">tag</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span> 
-<span class="label"><a id="x14-134019r36"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
-<span class="label"><a id="x14-134020r37"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">M.shape,</span> 
-</span><span class="label"><a id="x14-134021r38"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">density</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
-<span class="label"><a id="x14-134022r39"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">M</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">values</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">mean</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">3),</span> 
-</span><span class="label"><a id="x14-134023r40"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">alarms</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
-<span class="label"><a id="x14-134024r41"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">(kind ==</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">A</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">sum</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
-<span class="label"><a id="x14-134025r42"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">actions</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
-<span class="label"><a id="x14-134026r43"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">(kind ==</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">O</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">sum</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
-<span class="label"><a id="x14-134027r44"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+<!-- l. 43 --><pre class="lstinputlisting" id="listing-112"><span class="label"><a id="x14-134004r22"></a></span><span style="color:#000000"><span class="ec-lmtt-9">df</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= ak.datasets.load_alkylation().df</span> 
+</span><span class="label"><a id="x14-134005r23"></a></span><span style="color:#000000"><span class="ec-lmtt-9">M</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= pd.crosstab(df[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">trace</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">],</span></span><span style="color:#000000"> <span class="ec-lmtt-9">df[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">alarm</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">])</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">clip</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x14-134006r24"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">upper=1</span> 
+</span><span class="label"><a id="x14-134007r25"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000">  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">trace x event occurrence</span> 
+</span><span class="label"><a id="x14-134008r26"></a></span><span style="color:#000000"><span class="ec-lmtt-9">M</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= M[M.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">sum</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">axis</span></span><span style="color:#000000"><span class="ec-lmtt-9">=1)</span></span><span style="color:#000000"> <span class="ec-lmtt-9">&gt;= 5]</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">traces with at least five events</span> 
+</span><span class="label"><a id="x14-134009r27"></a></span><span style="color:#000000"><span class="ec-lmtt-9">share</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= M.mean()</span> 
+</span><span class="label"><a id="x14-134010r28"></a></span><span style="color:#000000"><span class="ec-lmtt-9">M</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= M.loc[</span> 
+</span><span class="label"><a id="x14-134011r29"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">:, (M.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">sum</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">axis</span></span><span style="color:#000000"><span class="ec-lmtt-9">=0)</span></span><span style="color:#000000"> <span class="ec-lmtt-9">&gt;= 20) &amp; (share &lt; 0.2)</span> 
+</span><span class="label"><a id="x14-134012r30"></a></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span><span style="color:#000000">  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">neither rare nor routine events</span> 
+</span><span class="label"><a id="x14-134013r31"></a></span><span style="color:#000000"><span class="ec-lmtt-9">M</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= M[M.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">sum</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">axis</span></span><span style="color:#000000"><span class="ec-lmtt-9">=1)</span></span><span style="color:#000000"> <span class="ec-lmtt-9">&gt;= 3]</span> 
+</span><span class="label"><a id="x14-134014r32"></a></span><span style="color:#000000"><span class="ec-lmtt-9">kind</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.array(</span> 
+</span><span class="label"><a id="x14-134015r33"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">[c[0]</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">c</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">M.columns]</span> 
+</span><span class="label"><a id="x14-134016r34"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000">  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">’A’ alarm, ’O’ operator action</span> 
+</span><span class="label"><a id="x14-134017r35"></a></span><span style="color:#000000"><span class="ec-lmtt-9">section</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= df.drop_duplicates(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">alarm</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">set_index</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">alarm</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">tag</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span> 
+<span class="label"><a id="x14-134018r36"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x14-134019r37"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">M.shape,</span> 
+</span><span class="label"><a id="x14-134020r38"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">density</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x14-134021r39"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">M</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">values</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">mean</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">3),</span> 
+</span><span class="label"><a id="x14-134022r40"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">alarms</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x14-134023r41"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">(kind ==</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">A</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">sum</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x14-134024r42"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">actions</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x14-134025r43"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">(kind ==</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">O</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">sum</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x14-134026r44"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
    </pre>
-<!-- l. 43 --><p class="noindent"><span class="ec-lmr-8">Example
+<span class="ec-lmr-8">Example
                                                   </span><span class="ec-lmtt-8">12_cases/plot_02_alarms</span><span class="ec-lmr-8">:</span>
-<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/12_cases/plot_02_alarms.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 43 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
-<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/12_cases/plot_02_alarms.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
-</p><!-- l. 45 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>The trace <!-- l. 45 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">×</mo></math>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/12_cases/plot_02_alarms.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 43 --><math display="inline"><mo>⋅</mo></math> <a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/12_cases/plot_02_alarms.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+<!-- l. 45 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>The trace <!-- l. 45 --><math display="inline"><mo>×</mo></math>
 event matrix records whether an event occurred in a trace. Three filters make it
 informative. Traces with fewer than five events are dropped: they are routine and
 carry no pattern. Events that occur in fewer than 20 traces are dropped as too
@@ -174,52 +168,51 @@ question.
 would join every block and explain nothing.
 </p>
 </div>
-<h4 class="subsectionHead"><span class="titlemark">11.1.2   </span> <a id="x14-13500011.1.2"></a>Situations and responses</h4>
+<h4 class="subsectionHead" id="situations-and-responses"><span class="titlemark">11.1.2   </span> <a id="x14-13500011.1.2"></a>Situations and responses</h4>
 <!-- l. 52 --><p class="noindent">A block of the matrix is a group of traces in which the same events occur. The
 interesting blocks contain both alarms and actions: a situation and the response
+to it. Blocks of actions only describe procedures, such as start-ups, that do
                                                                      
 
                                                                      
-to it. Blocks of actions only describe procedures, such as start-ups, that do
 not involve alarms; blocks of alarms only describe alarm floods without
 a response. MDMBC can be told to keep only the blocks of interest,
-through its <span class="ec-lmtt-10x-x-109">accept </span>argument (section <a href="06-multi-way-blocks.html#x9-770006.3">6.3</a>). The rule below accepts a
+through its <span class="ec-lmtt-10x-x-109">accept </span>argument (section <a href="06-multi-way-blocks.html#dense-blocks-multidimensional-multiblock-clustering">6.3</a>). The rule below accepts a
 block if its events include at least one alarm and at least one action;
 because it acts inside the search, the effort of the search goes to such
 blocks.
 </p>
-<div class="box example">
+<div class="box example" id="examplescasesplotalarmspy1">
 <a id="x14-135001r2"></a>
 <!-- l. 54 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 11.2: Situations and responses</span>
 </p><!-- l. 55 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Task. </span>Find blocks of traces whose events include at least one alarm and at least
 one operator action.
 </p>
-<!-- l. 57 --><pre class="lstinputlisting" id="listing-113"><span class="label"><a id="x14-135003r50"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">def</span></span><span style="color:#000000"> <span class="ec-lmtt-9">situation_and_response(block):</span> 
-</span><span class="label"><a id="x14-135004r51"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">events = kind[block.masks[1]]</span> 
-</span><span class="label"><a id="x14-135005r52"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">return</span></span><span style="color:#000000"> <span class="ec-lmtt-9">(events ==</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">A</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">any</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">and</span></span><span style="color:#000000"> <span class="ec-lmtt-9">(events ==</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">O</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">any</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span> 
-<span class="label"><a id="x14-135006r53"></a></span> 
-<span class="label"><a id="x14-135007r54"></a></span> 
-<span class="label"><a id="x14-135008r55"></a></span><span style="color:#000000"><span class="ec-lmtt-9">model</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.MDMBC(</span> 
-</span><span class="label"><a id="x14-135009r56"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">n_cores=120,</span> 
-</span><span class="label"><a id="x14-135010r57"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">min_purity=0.75,</span> 
-</span><span class="label"><a id="x14-135011r58"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">min_size=3,</span> 
-</span><span class="label"><a id="x14-135012r59"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">search=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">population</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
-<span class="label"><a id="x14-135013r60"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">accept=situation_and_response,</span> 
-</span><span class="label"><a id="x14-135014r61"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">random_state=0,</span> 
-</span><span class="label"><a id="x14-135015r62"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">fit</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">M</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">values</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
-<span class="label"><a id="x14-135016r63"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">len</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">model</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">blocks_</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">blocks</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
-<span class="label"><a id="x14-135017r64"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">b</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">model.blocks_[:8]:</span> 
-</span><span class="label"><a id="x14-135018r65"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">r, c = b.indices()</span> 
-</span><span class="label"><a id="x14-135019r66"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
-<span class="label"><a id="x14-135020r67"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">{</span></span><span style="color:#008662"><span class="ec-lmtt-9">len</span></span><span style="color:#008662"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">r</span></span><span style="color:#008662"><span class="ec-lmtt-9">)</span></span><span style="color:#008662"><span class="ec-lmtt-9">:3</span></span><span style="color:#008662"><span class="ec-lmtt-9">d</span></span><span style="color:#008662"><span class="ec-lmtt-9">}</span></span><span style="color:#008662"> <span class="ec-lmtt-9">traces:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
-<span class="label"><a id="x14-135021r68"></a></span><span style="color:#000000">        </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">,</span></span><span style="color:#008662"> <span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">join</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">{</span></span><span style="color:#008662"><span class="ec-lmtt-9">e</span></span><span style="color:#008662"><span class="ec-lmtt-9">}</span></span><span style="color:#008662"> <span class="ec-lmtt-9">({section[e]})"</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">e</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">M.columns[c]),</span> 
-</span><span class="label"><a id="x14-135022r69"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">)</span></span>
+<!-- l. 57 --><pre class="lstinputlisting" id="listing-113"><span class="label"><a id="x14-135002r50"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">def</span></span><span style="color:#000000"> <span class="ec-lmtt-9">situation_and_response(block):</span> 
+</span><span class="label"><a id="x14-135003r51"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">events = kind[block.masks[1]]</span> 
+</span><span class="label"><a id="x14-135004r52"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">return</span></span><span style="color:#000000"> <span class="ec-lmtt-9">(events ==</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">A</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">any</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">and</span></span><span style="color:#000000"> <span class="ec-lmtt-9">(events ==</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">O</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">any</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span> 
+<span class="label"><a id="x14-135005r53"></a></span> 
+<span class="label"><a id="x14-135006r54"></a></span> 
+<span class="label"><a id="x14-135007r55"></a></span><span style="color:#000000"><span class="ec-lmtt-9">model</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.MDMBC(</span> 
+</span><span class="label"><a id="x14-135008r56"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">n_cores=120,</span> 
+</span><span class="label"><a id="x14-135009r57"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">min_purity=0.75,</span> 
+</span><span class="label"><a id="x14-135010r58"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">min_size=3,</span> 
+</span><span class="label"><a id="x14-135011r59"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">search=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">population</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x14-135012r60"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">accept=situation_and_response,</span> 
+</span><span class="label"><a id="x14-135013r61"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">random_state=0,</span> 
+</span><span class="label"><a id="x14-135014r62"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">fit</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">M</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">values</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x14-135015r63"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">len</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">model</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">blocks_</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">blocks</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x14-135016r64"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">b</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">model.blocks_[:8]:</span> 
+</span><span class="label"><a id="x14-135017r65"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">r, c = b.indices()</span> 
+</span><span class="label"><a id="x14-135018r66"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x14-135019r67"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">{</span></span><span style="color:#008662"><span class="ec-lmtt-9">len</span></span><span style="color:#008662"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">r</span></span><span style="color:#008662"><span class="ec-lmtt-9">)</span></span><span style="color:#008662"><span class="ec-lmtt-9">:3</span></span><span style="color:#008662"><span class="ec-lmtt-9">d</span></span><span style="color:#008662"><span class="ec-lmtt-9">}</span></span><span style="color:#008662"> <span class="ec-lmtt-9">traces:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x14-135020r68"></a></span><span style="color:#000000">        </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">,</span></span><span style="color:#008662"> <span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">join</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">{</span></span><span style="color:#008662"><span class="ec-lmtt-9">e</span></span><span style="color:#008662"><span class="ec-lmtt-9">}</span></span><span style="color:#008662"> <span class="ec-lmtt-9">({section[e]})"</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">e</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">M.columns[c]),</span> 
+</span><span class="label"><a id="x14-135021r69"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">)</span></span>
    </pre>
-<!-- l. 57 --><p class="noindent"><span class="ec-lmr-8">Example
+<span class="ec-lmr-8">Example
                                                   </span><span class="ec-lmtt-8">12_cases/plot_02_alarms</span><span class="ec-lmr-8">:</span>
-<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/12_cases/plot_02_alarms.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 57 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
-<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/12_cases/plot_02_alarms.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
-</p><!-- l. 59 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>MDMBC with a minimum purity of 0.75 finds 34 such blocks. The
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/12_cases/plot_02_alarms.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 57 --><math display="inline"><mo>⋅</mo></math> <a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/12_cases/plot_02_alarms.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+<!-- l. 59 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>MDMBC with a minimum purity of 0.75 finds 34 such blocks. The
 largest pairs the alarms A235 and A240 with the action O1150, all in
 plant section CH, in 18 traces; the second pairs the alarm A223 with
 the actions O1036 and O1118, all in section U1, in 17 traces. Several
@@ -229,15 +222,13 @@ in different traces, which is worth a look by the engineers of the plant,
 because consistent responses to an alarm are a goal of alarm management.
 One block of four traces combines the alarm A309 with nine actions in
 three sections; it is a larger episode in which the response to one alarm
-involved several units. Figure <a href="#x14-136033r2">11.2</a> (left) shows six blocks on the traces they
+involved several units. Figure <a href="#situationresponse-blocks-of-the-alkylation-plant">11.2</a> (left) shows six blocks on the traces they
 cover.
 </p><!-- l. 61 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Lesson. </span>An acceptance rule inside the search directs the effort to the blocks that
 answer the question.
 </p>
 </div>
-<!-- l. 64 --><p class="noindent">
-</p>
-<h4 class="subsectionHead"><span class="titlemark">11.1.3   </span> <a id="x14-13600011.1.3"></a>Do the blocks follow the plant?</h4>
+<h4 class="subsectionHead" id="do-the-blocks-follow-the-plant"><span class="titlemark">11.1.3   </span> <a id="x14-13600011.1.3"></a>Do the blocks follow the plant?</h4>
 <!-- l. 66 --><p class="noindent">The search knew nothing about the plant sections. If the blocks reflect real
 situations, their events should tend to come from one section, because an alarm is
 usually answered by an action on the same unit. The share of the events of
@@ -245,65 +236,64 @@ a block that belong to its most frequent section measures this, and a
 randomisation test compares it with blocks of the same sizes made of random
 events:
 </p>
-<div class="box example">
+<div class="box example" id="examplescasesplotalarmspy2">
 <a id="x14-136001r3"></a>
 <!-- l. 68 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 11.3: Do the blocks follow the plant?</span>
 </p><!-- l. 69 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Task. </span>Test whether the events of a block come from one plant section more often
 than random event sets of the same size.
 </p>
-<!-- l. 71 --><pre class="lstinputlisting" id="listing-114"><span class="label"><a id="x14-136003r74"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">def</span></span><span style="color:#000000"> <span class="ec-lmtt-9">main_section_share(events):</span> 
-</span><span class="label"><a id="x14-136004r75"></a></span><span style="color:#000000">    </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">"""</span></span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">Share</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">of the events in their most frequent plant section."""</span> 
-</span><span class="label"><a id="x14-136005r76"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">s = section[events]</span> 
-</span><span class="label"><a id="x14-136006r77"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">return</span></span><span style="color:#000000"> <span class="ec-lmtt-9">s.value_counts().iloc[0] /</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">len</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">s</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
-<span class="label"><a id="x14-136007r78"></a></span> 
-<span class="label"><a id="x14-136008r79"></a></span> 
-<span class="label"><a id="x14-136009r80"></a></span><span style="color:#000000"><span class="ec-lmtt-9">observed</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.mean(</span> 
-</span><span class="label"><a id="x14-136010r81"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">[main_section_share(M.columns[b.masks[1]])</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">b</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">model.blocks_]</span> 
-</span><span class="label"><a id="x14-136011r82"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
-<span class="label"><a id="x14-136012r83"></a></span><span style="color:#000000"><span class="ec-lmtt-9">rng</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.random.default_rng(0)</span> 
-</span><span class="label"><a id="x14-136013r84"></a></span><span style="color:#000000"><span class="ec-lmtt-9">null</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.array(</span> 
-</span><span class="label"><a id="x14-136014r85"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">[</span> 
-</span><span class="label"><a id="x14-136015r86"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">np.mean(</span> 
-</span><span class="label"><a id="x14-136016r87"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">[</span> 
-</span><span class="label"><a id="x14-136017r88"></a></span><span style="color:#000000">                <span class="ec-lmtt-9">main_section_share(</span> 
-</span><span class="label"><a id="x14-136018r89"></a></span><span style="color:#000000">                    <span class="ec-lmtt-9">rng.choice(M.columns, b.shape[1], replace=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">False</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
-<span class="label"><a id="x14-136019r90"></a></span><span style="color:#000000">                <span class="ec-lmtt-9">)</span> 
-</span><span class="label"><a id="x14-136020r91"></a></span><span style="color:#000000">                </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">b</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">model.blocks_</span> 
-</span><span class="label"><a id="x14-136021r92"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">]</span> 
-</span><span class="label"><a id="x14-136022r93"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">)</span> 
-</span><span class="label"><a id="x14-136023r94"></a></span><span style="color:#000000">        </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">_</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">range</span></span><span style="color:#000000"><span class="ec-lmtt-9">(500)</span></span> 
-<span class="label"><a id="x14-136024r95"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">]</span> 
-</span><span class="label"><a id="x14-136025r96"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
-<span class="label"><a id="x14-136026r97"></a></span><span style="color:#000000"><span class="ec-lmtt-9">p</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= (1 + np.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">sum</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">null</span></span><span style="color:#000000"> <span class="ec-lmtt-9">&gt;= observed)) / (</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">len</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">null</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"> <span class="ec-lmtt-9">+ 1)</span> 
-</span><span class="label"><a id="x14-136027r98"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
-<span class="label"><a id="x14-136028r99"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">share</span></span><span style="color:#008662"> <span class="ec-lmtt-9">of the main plant section: {observed:.2f}"</span> 
-</span><span class="label"><a id="x14-136029r100"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"> <span class="ec-lmtt-9">(random event sets: {null.mean():.2f}, p = {p:.3f})"</span> 
-</span><span class="label"><a id="x14-136030r101"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+<!-- l. 71 --><pre class="lstinputlisting" id="listing-114"><span class="label"><a id="x14-136002r74"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">def</span></span><span style="color:#000000"> <span class="ec-lmtt-9">main_section_share(events):</span> 
+</span><span class="label"><a id="x14-136003r75"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">Share</span></span><span style="color:#008662"> <span class="ec-lmtt-9">of the events in their most frequent plant section."""</span> 
+</span><span class="label"><a id="x14-136004r76"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">s = section[events]</span> 
+</span><span class="label"><a id="x14-136005r77"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">return</span></span><span style="color:#000000"> <span class="ec-lmtt-9">s.value_counts().iloc[0] /</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">len</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">s</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x14-136006r78"></a></span> 
+<span class="label"><a id="x14-136007r79"></a></span> 
+<span class="label"><a id="x14-136008r80"></a></span><span style="color:#000000"><span class="ec-lmtt-9">observed</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.mean(</span> 
+</span><span class="label"><a id="x14-136009r81"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">[main_section_share(M.columns[b.masks[1]])</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">b</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">model.blocks_]</span> 
+</span><span class="label"><a id="x14-136010r82"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x14-136011r83"></a></span><span style="color:#000000"><span class="ec-lmtt-9">rng</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.random.default_rng(0)</span> 
+</span><span class="label"><a id="x14-136012r84"></a></span><span style="color:#000000"><span class="ec-lmtt-9">null</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.array(</span> 
+</span><span class="label"><a id="x14-136013r85"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">[</span> 
+</span><span class="label"><a id="x14-136014r86"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">np.mean(</span> 
+</span><span class="label"><a id="x14-136015r87"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">[</span> 
+</span><span class="label"><a id="x14-136016r88"></a></span><span style="color:#000000">                <span class="ec-lmtt-9">main_section_share(</span> 
+</span><span class="label"><a id="x14-136017r89"></a></span><span style="color:#000000">                    <span class="ec-lmtt-9">rng.choice(M.columns, b.shape[1], replace=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">False</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x14-136018r90"></a></span><span style="color:#000000">                <span class="ec-lmtt-9">)</span> 
+</span><span class="label"><a id="x14-136019r91"></a></span><span style="color:#000000">                </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">b</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">model.blocks_</span> 
+</span><span class="label"><a id="x14-136020r92"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">]</span> 
+</span><span class="label"><a id="x14-136021r93"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">)</span> 
+</span><span class="label"><a id="x14-136022r94"></a></span><span style="color:#000000">        </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">_</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">range</span></span><span style="color:#000000"><span class="ec-lmtt-9">(500)</span></span> 
+<span class="label"><a id="x14-136023r95"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">]</span> 
+</span><span class="label"><a id="x14-136024r96"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x14-136025r97"></a></span><span style="color:#000000"><span class="ec-lmtt-9">p</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= (1 + np.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">sum</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">null</span></span><span style="color:#000000"> <span class="ec-lmtt-9">&gt;= observed)) / (</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">len</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">null</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"> <span class="ec-lmtt-9">+ 1)</span> 
+</span><span class="label"><a id="x14-136026r98"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x14-136027r99"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">share</span></span><span style="color:#008662"> <span class="ec-lmtt-9">of the main plant section: {observed:.2f}"</span> 
+</span><span class="label"><a id="x14-136028r100"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"> <span class="ec-lmtt-9">(random event sets: {null.mean():.2f}, p = {p:.3f})"</span> 
+</span><span class="label"><a id="x14-136029r101"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
    </pre>
-<!-- l. 71 --><p class="noindent"><span class="ec-lmr-8">Example
+<span class="ec-lmr-8">Example
                                                   </span><span class="ec-lmtt-8">12_cases/plot_02_alarms</span><span class="ec-lmr-8">:</span>
-<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/12_cases/plot_02_alarms.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 71 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
-<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/12_cases/plot_02_alarms.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
-</p><!-- l. 73 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>On average 72% of the events of a block come from its main section, against
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/12_cases/plot_02_alarms.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 71 --><math display="inline"><mo>⋅</mo></math> <a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/12_cases/plot_02_alarms.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+<!-- l. 73 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>On average 72% of the events of a block come from its main section, against
 57% for random event sets of the same sizes; none of 500 random sets reached
-0.72 (<!-- l. 73 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.002</mn></mrow></math>,
-fig. <a href="#x14-136033r2">11.2</a>, right). The blocks follow the structure of the plant, which the search
+0.72 (<!-- l. 73 --><math display="inline"><mi>p</mi><mo>=</mo><mn>0.002</mn></math>,
+fig. <a href="#situationresponse-blocks-of-the-alkylation-plant">11.2</a>, right). The blocks follow the structure of the plant, which the search
 did not see. This is the kind of external evidence that a real application needs in
 place of a ground truth: a property of the blocks that the method could not have
 optimised.
 </p>
 <figure class="figure">
-<!-- l. 75 --><p class="noindent"><img alt="Figure 11.2" class="exfig" src="figures/12_cases/plot_02_alarms_1.png"/> <a id="x14-136033r2"></a>
+<!-- l. 75 --><p class="noindent" id="situationresponse-blocks-of-the-alkylation-plant"><img alt="Figure 11.2" class="exfig" src="figures/12_cases/plot_02_alarms_1.png"/> <a id="x14-136032r2"></a>
 </p>
 <figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 11.2. </span></span><span class="content"><span class="ec-lmr-10">Left: six blocks of traces (rows) with alarms and operator actions
 (columns), on the traces of the blocks. Right: the mean share of the events of a
-block in its main plant section, against 500 random event sets of the same sizes.</span> </span></figcaption><!-- tex4ht:label?: x14-136033r2  -->
+block in its main plant section, against 500 random event sets of the same sizes.</span> </span></figcaption><!-- tex4ht:label?: x14-136032r2  -->
 <p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/12_cases/plot_02_alarms.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/12_cases/plot_02_alarms.html" target="_blank" rel="noopener">Example <code>plot_02_alarms.py</code> in the gallery</a></p></figure>
 <!-- l. 77 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Lesson. </span>A property that the search could not have optimised is the best
 evidence that blocks are real.
 </p>
 </div>
-<h4 class="subsectionHead"><span class="titlemark">11.1.4   </span> <a id="x14-13700011.1.4"></a>From blocks to alarm management</h4>
+<h4 class="subsectionHead" id="from-blocks-to-alarm-management"><span class="titlemark">11.1.4   </span> <a id="x14-13700011.1.4"></a>From blocks to alarm management</h4>
 <!-- l. 82 --><p class="noindent">The blocks are candidates, not findings; their use is in the review of the alarm
 system. A block in which an alarm is always followed by the same action suggests
 that the action could be automated or the alarm redesigned. A block in
@@ -312,9 +302,9 @@ suggests that the response procedure is unclear. A block of alarms in
 several sections that recur together suggests a common cause upstream.
 In every case the next step is the event sequence: in which order the
 alarms and actions came, and how long after each other, which is the
-subject of sequence mining in <span class="ec-lmtt-10x-x-109">alarmkit </span>[<a id="x14-137001"></a><a href="bibliography.html#cite.0@bantay:2024">84</a>]. The block tells where to
+subject of sequence mining in <span class="ec-lmtt-10x-x-109">alarmkit </span>[<a id="x14-137001"></a><a id="page.411"></a><a href="#X0-bantay_2024">84</a>]. The block tells where to
 look.
-</p><!-- l. 84 --><p class="noindent">
+   
 </p>
 <h3 class="sectionHead" id="sec-11-2"><span class="titlemark">11.2   </span> <a id="x14-13800011.2"></a>The Leiden Ranking in four dimensions</h3>
 <!-- l. 86 --><p class="noindent">A university ranking reduces many indicators, fields and periods to one number
@@ -331,14 +321,14 @@ ranking shows.
 </p><!-- l. 94 --><p class="noindent"></p>
 <table class="tabular" id="TBL-60"><colgroup id="TBL-60-1g"><col id="TBL-60-1"/><col id="TBL-60-2"/></colgroup><tr id="TBL-60-1-"><td class="td01" id="TBL-60-1-1" style="text-align:left;"><!-- l. 94 --><p class="noindent"><span class="ec-lmbx-10">Data</span> </p></td><td class="td10" id="TBL-60-1-2" style="text-align:left;"> <!-- l. 94 --><p class="noindent"><span class="ec-lmr-10">812
   universities</span>
-<!-- l. 94 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">×</mo></math>
+<!-- l. 94 --><math display="inline"><mo>×</mo></math>
 <span class="ec-lmr-10">10
   indicators</span>
-<!-- l. 94 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">×</mo></math>
+<!-- l. 94 --><math display="inline"><mo>×</mo></math>
 <span class="ec-lmr-10">5
   main
   fields</span>
-<!-- l. 94 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">×</mo></math>
+<!-- l. 94 --><math display="inline"><mo>×</mo></math>
 <span class="ec-lmr-10">3
   periods</span> </p></td>
 </tr><tr id="TBL-60-2-"><td class="td01" id="TBL-60-2-1" style="text-align:left;"><!-- l. 94 --><p class="noindent"><span class="ec-lmbx-10">Question</span> </p></td><td class="td10" id="TBL-60-2-2" style="text-align:left;"> <!-- l. 94 --><p class="noindent"><span class="ec-lmr-10">Which
@@ -382,14 +372,11 @@ biclustkit</span> </p></td><td class="td10" id="TBL-60-5-2" style="text-align:le
   </span><span class="ec-lmtt-10">Threshold</span><span class="ec-lmr-10">,
   </span><span class="ec-lmtt-10">MDMBC</span><span class="ec-lmr-10">,
   </span><span class="ec-lmtt-10">significance.dimension_tests</span> </p></td>
-</tr><tr id="TBL-60-6-"><td class="td01" id="TBL-60-6-1" style="text-align:left;"><!-- l. 94 --><p class="noindent"> </p></td>
 </tr></table>
-<!-- l. 96 --><p class="noindent">
-</p>
-<h4 class="subsectionHead"><span class="titlemark">11.2.1   </span> <a id="x14-13900011.2.1"></a>The data</h4>
+<h4 class="subsectionHead" id="the-data1"><span class="titlemark">11.2.1   </span> <a id="x14-13900011.2.1"></a>The data</h4>
 <!-- l. 98 --><p class="noindent">The CWTS Leiden Ranking measures the scientific performance of universities
-from their publications in the Web of Science [<a id="x14-139001"></a><a href="bibliography.html#cite.0@waltman:2012">85</a>]. Its Open Edition, based on
-open bibliographic data, is published with all indicators under a CC0 licence [<a id="x14-139002"></a><a href="bibliography.html#cite.0@cwts:2026">86</a>].
+from their publications in the Web of Science [<a id="x14-139001"></a><a id="page.413"></a><a href="#X0-waltman_2012">85</a>]. Its Open Edition, based on
+open bibliographic data, is published with all indicators under a CC0 licence [<a id="x14-139002"></a><a href="#X0-cwts_2026">86</a>].
 The package bundles an extract of the 2026 edition: 3049 universities, the five
 main fields (biomedical and health sciences; life and earth sciences; mathematics
 and computer science; physical sciences and engineering; social sciences and
@@ -412,32 +399,28 @@ publications: </p>
 812 universities with at least 100 publications in every field and period; the
 loader returns the array and the labels of its four dimensions.
 </p>
-<div class="box example">
+<div class="box example" id="examplescasesplotleidenpy">
 <a id="x14-139003r4"></a>
 <!-- l. 106 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 11.4: A four-way array of excellence</span>
 </p><!-- l. 107 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Task. </span>Load the Leiden Ranking extract and binarize every indicator within
 every field and period at the top quarter.
-                                                                     
-
-                                                                     
 </p>
-<!-- l. 109 --><pre class="lstinputlisting" id="listing-115"><span class="label"><a id="x14-139005r20"></a></span><span style="color:#000000"><span class="ec-lmtt-9">X</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">labels = bk.datasets.load_leiden_2026(min_publications=100)</span> 
-</span><span class="label"><a id="x14-139006r21"></a></span><span style="color:#000000"><span class="ec-lmtt-9">universities</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">indicators, fields, periods = labels</span> 
-</span><span class="label"><a id="x14-139007r22"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">X</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">shape</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
-<span class="label"><a id="x14-139008r23"></a></span><span style="color:#000000"><span class="ec-lmtt-9">B</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.Threshold(method=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">quantile</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">q=0.75, axis=0).fit_transform(</span> 
-</span><span class="label"><a id="x14-139009r24"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">X</span> 
-</span><span class="label"><a id="x14-139010r25"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000">  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">top quarter of the universities</span> 
-</span><span class="label"><a id="x14-139011r26"></a></span><span style="color:#000000"><span class="ec-lmtt-9">country</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= (</span> 
-</span><span class="label"><a id="x14-139012r27"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">bk.datasets.load_leiden_2026(as_frame=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
-<span class="label"><a id="x14-139013r28"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">.drop_duplicates(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">University</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
-<span class="label"><a id="x14-139014r29"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">.set_index(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">University</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">Country</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span> 
-<span class="label"><a id="x14-139015r30"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+<!-- l. 109 --><pre class="lstinputlisting" id="listing-115"><span class="label"><a id="x14-139004r20"></a></span><span style="color:#000000"><span class="ec-lmtt-9">X</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">labels = bk.datasets.load_leiden_2026(min_publications=100)</span> 
+</span><span class="label"><a id="x14-139005r21"></a></span><span style="color:#000000"><span class="ec-lmtt-9">universities</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">indicators, fields, periods = labels</span> 
+</span><span class="label"><a id="x14-139006r22"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">X</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">shape</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x14-139007r23"></a></span><span style="color:#000000"><span class="ec-lmtt-9">B</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.Threshold(method=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">quantile</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">q=0.75, axis=0).fit_transform(</span> 
+</span><span class="label"><a id="x14-139008r24"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">X</span> 
+</span><span class="label"><a id="x14-139009r25"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000">  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">top quarter of the universities</span> 
+</span><span class="label"><a id="x14-139010r26"></a></span><span style="color:#000000"><span class="ec-lmtt-9">country</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= (</span> 
+</span><span class="label"><a id="x14-139011r27"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">bk.datasets.load_leiden_2026(as_frame=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x14-139012r28"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">.drop_duplicates(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">University</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x14-139013r29"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">.set_index(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">University</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">Country</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span> 
+<span class="label"><a id="x14-139014r30"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
    </pre>
-<!-- l. 109 --><p class="noindent"><span class="ec-lmr-8">Example
+<span class="ec-lmr-8">Example
                                                   </span><span class="ec-lmtt-8">12_cases/plot_03_leiden</span><span class="ec-lmr-8">:</span>
-<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/12_cases/plot_03_leiden.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 109 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
-<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/12_cases/plot_03_leiden.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
-</p><!-- l. 111 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>The indicators are on different scales and differ between fields, so they
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/12_cases/plot_03_leiden.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 109 --><math display="inline"><mo>⋅</mo></math> <a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/12_cases/plot_03_leiden.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+<!-- l. 111 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>The indicators are on different scales and differ between fields, so they
 are binarized within every combination of indicator, field and period: a university
 gets a one where it is among the top quarter of the 812 universities. The array
 has a density of 0.25 by construction, and a block of it is a group of universities
@@ -448,50 +431,50 @@ all indicators on an equal footing and gives a block a clear meaning: top quarte
 together.
 </p>
 </div>
-<!-- l. 116 --><p class="noindent">
-</p>
-<h4 class="subsectionHead"><span class="titlemark">11.2.2   </span> <a id="x14-14000011.2.2"></a>Blocks of excellence</h4>
-<div class="box example">
+<h4 class="subsectionHead" id="blocks-of-excellence"><span class="titlemark">11.2.2   </span> <a id="x14-14000011.2.2"></a>Blocks of excellence</h4>
+<div class="box example" id="examplescasesplotleidenpy1">
 <a id="x14-140001r5"></a>
 <!-- l. 118 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 11.5: Blocks of excellence</span>
 </p><!-- l. 119 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Task. </span>Find dense four-way blocks of universities, indicators, fields and periods
 with MDMBC.
 </p>
-<!-- l. 121 --><pre class="lstinputlisting" id="listing-116"><span class="label"><a id="x14-140003r34"></a></span><span style="color:#000000"><span class="ec-lmtt-9">model</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.MDMBC(</span> 
-</span><span class="label"><a id="x14-140004r35"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">n_cores=60,</span> 
-</span><span class="label"><a id="x14-140005r36"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">min_purity=0.8,</span> 
-</span><span class="label"><a id="x14-140006r37"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">min_size=4,</span> 
-</span><span class="label"><a id="x14-140007r38"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">search=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">population</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
-<span class="label"><a id="x14-140008r39"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">random_state=0,</span> 
-</span><span class="label"><a id="x14-140009r40"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">fit</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">B</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
-<span class="label"><a id="x14-140010r41"></a></span><span style="color:#000000"><span class="ec-lmtt-9">short</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {</span> 
-</span><span class="label"><a id="x14-140011r42"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">f:</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">join</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">w</span></span><span style="color:#000000"><span class="ec-lmtt-9">[0]</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">w</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">f.split()</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">if</span></span><span style="color:#000000"> <span class="ec-lmtt-9">w[0].isupper())</span> 
-</span><span class="label"><a id="x14-140012r43"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">f</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">fields</span> 
-</span><span class="label"><a id="x14-140013r44"></a></span><span style="color:#000000"><span class="ec-lmtt-9">}</span></span> 
-<span class="label"><a id="x14-140014r45"></a></span><span style="color:#000000"><span class="ec-lmtt-9">rows</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= []</span> 
-</span><span class="label"><a id="x14-140015r46"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">k, b</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">enumerate</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">model</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">blocks_</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span> 
-<span class="label"><a id="x14-140016r47"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">u, i, f, p = b.indices()</span> 
-</span><span class="label"><a id="x14-140017r48"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">top3 = country[[universities[j]</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">j</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">u]].value_counts().head(3)</span> 
-</span><span class="label"><a id="x14-140018r49"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">rows.append(</span> 
-</span><span class="label"><a id="x14-140019r50"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">{</span> 
-</span><span class="label"><a id="x14-140020r51"></a></span><span style="color:#000000">            </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">block</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">k,</span> 
-</span><span class="label"><a id="x14-140021r52"></a></span><span style="color:#000000">            </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">universities</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">len</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">u</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
-<span class="label"><a id="x14-140022r53"></a></span><span style="color:#000000">            </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">indicators</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">,</span></span><span style="color:#008662"> <span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">join</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">indicators</span></span><span style="color:#000000"><span class="ec-lmtt-9">[</span></span><span style="color:#000000"><span class="ec-lmtt-9">j</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">j</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">i),</span> 
-</span><span class="label"><a id="x14-140023r54"></a></span><span style="color:#000000">            </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">fields</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"> <span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">join</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">short</span></span><span style="color:#000000"><span class="ec-lmtt-9">[</span></span><span style="color:#000000"><span class="ec-lmtt-9">fields</span></span><span style="color:#000000"><span class="ec-lmtt-9">[</span></span><span style="color:#000000"><span class="ec-lmtt-9">j</span></span><span style="color:#000000"><span class="ec-lmtt-9">]]</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">j</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">f),</span> 
-</span><span class="label"><a id="x14-140024r55"></a></span><span style="color:#000000">            </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">periods</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">len</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">p</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
-<span class="label"><a id="x14-140025r56"></a></span><span style="color:#000000">            </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">countries</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">,</span></span><span style="color:#008662"> <span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">join</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">{</span></span><span style="color:#008662"><span class="ec-lmtt-9">c</span></span><span style="color:#008662"><span class="ec-lmtt-9">}</span></span><span style="color:#008662"> <span class="ec-lmtt-9">{n}"</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">c, n</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">top3.items()),</span> 
-</span><span class="label"><a id="x14-140026r57"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">}</span> 
-</span><span class="label"><a id="x14-140027r58"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">)</span> 
-</span><span class="label"><a id="x14-140028r59"></a></span><span style="color:#000000"><span class="ec-lmtt-9">summary</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= pd.DataFrame(rows)</span> 
-</span><span class="label"><a id="x14-140029r60"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">len</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">summary</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">blocks</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
-<span class="label"><a id="x14-140030r61"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">summary</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">head</span></span><span style="color:#000000"><span class="ec-lmtt-9">(8)</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">to_string</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">index</span></span><span style="color:#000000"><span class="ec-lmtt-9">=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">False</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+<!-- l. 121 --><pre class="lstinputlisting" id="listing-116"><span class="label"><a id="x14-140002r34"></a></span><span style="color:#000000"><span class="ec-lmtt-9">model</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.MDMBC(</span> 
+</span><span class="label"><a id="x14-140003r35"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">n_cores=60,</span> 
+</span><span class="label"><a id="x14-140004r36"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">min_purity=0.8,</span> 
+</span><span class="label"><a id="x14-140005r37"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">min_size=4,</span> 
+</span><span class="label"><a id="x14-140006r38"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">search=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">population</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x14-140007r39"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">random_state=0,</span> 
+</span><span class="label"><a id="x14-140008r40"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">fit</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">B</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x14-140009r41"></a></span><span style="color:#000000"><span class="ec-lmtt-9">short</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {</span> 
+</span><span class="label"><a id="x14-140010r42"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">f:</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">join</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">w</span></span><span style="color:#000000"><span class="ec-lmtt-9">[0]</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">w</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">f.split()</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">if</span></span><span style="color:#000000"> <span class="ec-lmtt-9">w[0].isupper())</span> 
+</span><span class="label"><a id="x14-140011r43"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">f</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">fields</span> 
+</span><span class="label"><a id="x14-140012r44"></a></span><span style="color:#000000"><span class="ec-lmtt-9">}</span></span> 
+<span class="label"><a id="x14-140013r45"></a></span><span style="color:#000000"><span class="ec-lmtt-9">rows</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= []</span> 
+</span><span class="label"><a id="x14-140014r46"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">k, b</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">enumerate</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">model</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">blocks_</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span> 
+<span class="label"><a id="x14-140015r47"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">u, i, f, p = b.indices()</span> 
+</span><span class="label"><a id="x14-140016r48"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">top3 = country[[universities[j]</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">j</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">u]].value_counts().head(3)</span> 
+</span><span class="label"><a id="x14-140017r49"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">rows.append(</span> 
+</span><span class="label"><a id="x14-140018r50"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">{</span> 
+</span><span class="label"><a id="x14-140019r51"></a></span><span style="color:#000000">            </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">block</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">k,</span> 
+</span><span class="label"><a id="x14-140020r52"></a></span><span style="color:#000000">            </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">universities</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">len</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">u</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x14-140021r53"></a></span><span style="color:#000000">            </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">indicators</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">,</span></span><span style="color:#008662"> <span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">join</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">indicators</span></span><span style="color:#000000"><span class="ec-lmtt-9">[</span></span><span style="color:#000000"><span class="ec-lmtt-9">j</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">j</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">i),</span> 
+</span><span class="label"><a id="x14-140022r54"></a></span><span style="color:#000000">            </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">fields</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"> <span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">join</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">short</span></span><span style="color:#000000"><span class="ec-lmtt-9">[</span></span><span style="color:#000000"><span class="ec-lmtt-9">fields</span></span><span style="color:#000000"><span class="ec-lmtt-9">[</span></span><span style="color:#000000"><span class="ec-lmtt-9">j</span></span><span style="color:#000000"><span class="ec-lmtt-9">]]</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">j</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">f),</span> 
+</span><span class="label"><a id="x14-140023r55"></a></span><span style="color:#000000">            </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">periods</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">len</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">p</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x14-140024r56"></a></span><span style="color:#000000">            </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">countries</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">,</span></span><span style="color:#008662"> <span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">join</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">{</span></span><span style="color:#008662"><span class="ec-lmtt-9">c</span></span><span style="color:#008662"><span class="ec-lmtt-9">}</span></span><span style="color:#008662"> <span class="ec-lmtt-9">{n}"</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">c, n</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">top3.items()),</span> 
+</span><span class="label"><a id="x14-140025r57"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">}</span> 
+</span><span class="label"><a id="x14-140026r58"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">)</span> 
+</span><span class="label"><a id="x14-140027r59"></a></span><span style="color:#000000"><span class="ec-lmtt-9">summary</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= pd.DataFrame(rows)</span> 
+</span><span class="label"><a id="x14-140028r60"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">len</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">summary</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">blocks</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x14-140029r61"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">summary</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">head</span></span><span style="color:#000000"><span class="ec-lmtt-9">(8)</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">to_string</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">index</span></span><span style="color:#000000"><span class="ec-lmtt-9">=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">False</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
    </pre>
-<!-- l. 121 --><p class="noindent"><span class="ec-lmr-8">Example
+<span class="ec-lmr-8">Example
                                                   </span><span class="ec-lmtt-8">12_cases/plot_03_leiden</span><span class="ec-lmr-8">:</span>
-<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/12_cases/plot_03_leiden.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 121 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
-<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/12_cases/plot_03_leiden.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
-</p><!-- l. 123 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>MDMBC with a purity of 0.8 finds 32 blocks (the table shows the first
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/12_cases/plot_03_leiden.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 121 --><math display="inline"><mo>⋅</mo></math> <a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/12_cases/plot_03_leiden.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+<!-- l. 123 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>MDMBC with a purity of 0.8 finds 32 blocks (the table shows the first
 eight, with the fields abbreviated by their initials). They fall into three
+                                                                     
+
+                                                                     
 families.
 </p><!-- l. 125 --><p class="indent">   The first family is <span class="ec-lmri-10x-x-109">citation impact</span>. The largest block contains 88 universities
 that are in the top quarter on all three impact indicators in all five fields and all
@@ -521,22 +504,22 @@ second family, mostly Western European, combine high impact with intense
 international collaboration and a high share of open access, which is consistent
 with smaller national systems and with funders that have required open access
 for many years. Such explanations are hypotheses that the blocks suggest, not
-conclusions they prove. Figure <a href="#x14-140033r3">11.3</a> shows the profiles of the first two
+conclusions they prove. Figure <a href="#blocks-of-the-leiden-ranking">11.3</a> shows the profiles of the first two
 blocks over all indicators and fields, and the countries of the first four
 blocks.
 </p>
 <figure class="figure">
-<!-- l. 133 --><p class="noindent"><img alt="Figure 11.3" class="exfig" src="figures/12_cases/plot_03_leiden_1.png"/> <a id="x14-140033r3"></a>
+<!-- l. 133 --><p class="noindent" id="blocks-of-the-leiden-ranking"><img alt="Figure 11.3" class="exfig" src="figures/12_cases/plot_03_leiden_1.png"/> <a id="x14-140032r3"></a>
 </p>
 <figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 11.3. </span></span><span class="content"><span class="ec-lmr-10">Left and middle: the share of the universities of block 0 and block 1
 in the top quarter, for every indicator and field (all periods pooled); the cells of the
-block are framed. Right: the countries of the universities of the first four blocks.</span> </span></figcaption><!-- tex4ht:label?: x14-140033r3  -->
+block are framed. Right: the countries of the universities of the first four blocks.</span> </span></figcaption><!-- tex4ht:label?: x14-140032r3  -->
 <p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/12_cases/plot_03_leiden.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/12_cases/plot_03_leiden.html" target="_blank" rel="noopener">Example <code>plot_03_leiden.py</code> in the gallery</a></p></figure>
 <!-- l. 135 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Lesson. </span>The blocks separate profiles of excellence that a single ranking
 merges.
 </p>
 </div>
-<h4 class="subsectionHead"><span class="titlemark">11.2.3   </span> <a id="x14-14100011.2.3"></a>Change over time</h4>
+<h4 class="subsectionHead" id="change-over-time"><span class="titlemark">11.2.3   </span> <a id="x14-14100011.2.3"></a>Change over time</h4>
 <!-- l. 140 --><p class="noindent">Most blocks span all three periods: excellence is persistent. Nine of the 32 blocks
 hold in two periods only, and they describe change. A block of 50 universities is
 in the top quarter on impact, international and long-distance collaboration in
@@ -547,34 +530,33 @@ with different members, which is how the spread of open access over
 the period shows in the data. A four-way analysis finds such changes
 without being asked: the period is a dimension of the block like any
 other.
-</p><!-- l. 142 --><p class="noindent">
+   
 </p>
-<h4 class="subsectionHead"><span class="titlemark">11.2.4   </span> <a id="x14-14200011.2.4"></a>Testing the blocks</h4>
-<div class="box example">
+<h4 class="subsectionHead" id="testing-the-blocks"><span class="titlemark">11.2.4   </span> <a id="x14-14200011.2.4"></a>Testing the blocks</h4>
+<div class="box example" id="examplescasesplotleidenpy2">
 <a id="x14-142001r6"></a>
 <!-- l. 144 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 11.6: Testing the blocks</span>
 </p><!-- l. 145 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Task. </span>Test every dimension of every block against its dimensional negation.
 </p>
-<!-- l. 147 --><pre class="lstinputlisting" id="listing-117"><span class="label"><a id="x14-142003r65"></a></span><span style="color:#000000"><span class="ec-lmtt-9">table</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">significant = bk.significance.dimension_tests(</span> 
-</span><span class="label"><a id="x14-142004r66"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">model.blocks_, B, alternative=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">greater</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span> 
-<span class="label"><a id="x14-142005r67"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
-<span class="label"><a id="x14-142006r68"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
-<span class="label"><a id="x14-142007r69"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">blocks</span></span><span style="color:#008662"> <span class="ec-lmtt-9">significant in every testable dimension:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
-<span class="label"><a id="x14-142008r70"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">len</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">significant</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
-<span class="label"><a id="x14-142009r71"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">of</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
-<span class="label"><a id="x14-142010r72"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">len</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">model</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">blocks_</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
-<span class="label"><a id="x14-142011r73"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+<!-- l. 147 --><pre class="lstinputlisting" id="listing-117"><span class="label"><a id="x14-142002r65"></a></span><span style="color:#000000"><span class="ec-lmtt-9">table</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">significant = bk.significance.dimension_tests(</span> 
+</span><span class="label"><a id="x14-142003r66"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">model.blocks_, B, alternative=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">greater</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span> 
+<span class="label"><a id="x14-142004r67"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x14-142005r68"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x14-142006r69"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">blocks</span></span><span style="color:#008662"> <span class="ec-lmtt-9">significant in every testable dimension:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x14-142007r70"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">len</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">significant</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x14-142008r71"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">of</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x14-142009r72"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">len</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">model</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">blocks_</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x14-142010r73"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
    </pre>
-<!-- l. 147 --><p class="noindent"><span class="ec-lmr-8">Example
+<span class="ec-lmr-8">Example
                                                   </span><span class="ec-lmtt-8">12_cases/plot_03_leiden</span><span class="ec-lmr-8">:</span>
-<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/12_cases/plot_03_leiden.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 147 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
-<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/12_cases/plot_03_leiden.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
-</p><!-- l. 149 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>All 32 blocks are significant in every testable dimension: the
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/12_cases/plot_03_leiden.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 147 --><math display="inline"><mo>⋅</mo></math> <a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/12_cases/plot_03_leiden.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+<!-- l. 149 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>All 32 blocks are significant in every testable dimension: the
 universities, indicators, fields and periods of a block are each in the top
 quarter more often inside the block than in its dimensional negation. A
 dimension in which a block contains every category, such as the periods of
-the largest block, has no negation and is not tested (section <a href="06-multi-way-blocks.html#x9-770006.3">6.3</a>). As
-section <a href="08-measuring-blocks-and-choosing-methods.html#x11-1000008.4">8.4</a> explains, the tests describe the blocks rather than confirm them,
+the largest block, has no negation and is not tested (section <a href="06-multi-way-blocks.html#dense-blocks-multidimensional-multiblock-clustering">6.3</a>). As
+section <a href="08-measuring-blocks-and-choosing-methods.html#is-a-block-real">8.4</a> explains, the tests describe the blocks rather than confirm them,
 because they use the data that selected the blocks; the persistence of
 the blocks over periods, which were not used to define them, and their
 clear geographical pattern, which the search did not see, are stronger
@@ -583,9 +565,7 @@ evidence.
 stability would confirm them.
 </p>
 </div>
-<!-- l. 154 --><p class="noindent">
-</p>
-<h4 class="subsectionHead"><span class="titlemark">11.2.5   </span> <a id="x14-14300011.2.5"></a>Using the blocks</h4>
+<h4 class="subsectionHead" id="using-the-blocks"><span class="titlemark">11.2.5   </span> <a id="x14-14300011.2.5"></a>Using the blocks</h4>
 <!-- l. 156 --><p class="noindent">The blocks are profiles, not ranks. For a university they answer the question
 with whom it shares its strengths, on what and since when: a university
 in the impact block but not in the collaboration block has a different
@@ -602,7 +582,10 @@ code.
 <!-- l. 158 --><p class="noindent"><span class="ec-lmbx-10x-x-109">In a nutshell: Plants and universities</span>
 </p>
 <ul class="itemize1">
-<li class="itemize">The trace <!-- l. 160 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">×</mo></math>
+<li class="itemize">The trace <!-- l. 160 --><math display="inline"><mo>×</mo></math>
+                                                                     
+
+                                                                     
      event matrix of the alkylation log is filtered to remove short traces,
      rare events and routine events present in a fifth of the traces or more.
      </li>
@@ -610,7 +593,7 @@ code.
      in every block finds 34 situation–response blocks.
      </li>
 <li class="itemize">The events of a block come mostly from one plant section, far more
-     than for random event sets (<!-- l. 162 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.002</mn></mrow></math>),
+     than for random event sets (<!-- l. 162 --><math display="inline"><mi>p</mi><mo>=</mo><mn>0.002</mn></math>),
      although the search did not use the sections.
      </li>
 <li class="itemize">The  blocks  point  the  review  of  the  alarm  system  to  consistent
@@ -634,18 +617,18 @@ code.
 </div>
 <!-- l. 172 --><p class="indent">   This chapter closes the book. Across the case studies the same lessons recur:
 decide what a block should look like before choosing a method, prepare the data
+so that the method can see it, prefer evidence the method could not have
                                                                      
 
                                                                      
-so that the method can see it, prefer evidence the method could not have
 optimised, and report the blocks as candidates for the experts of the domain. The
 appendices list the functions of the package and the example scripts from which
 every figure of the book was made.
-</p><!-- l. 174 --><p class="noindent">
+   
 </p>
-<h3 class="likesectionHead"><a id="x14-144000"></a>Exercises</h3>
-<p><a id="Q1-14-342"></a>
-</p><!-- l. 174 --><p class="noindent">
+<h3 class="likesectionHead" id="exercises20"> <a id="x14-144000"></a>Exercises</h3>
+<p id="exercises21"><a id="Q1-14-342"></a>
+<!-- l. 174 --></p><p class="noindent">
 </p><dl class="enumerate-enumitem"><dt class="enumerate-enumitem">
 1. </dt><dd class="enumerate-enumitem">Lower the routine threshold from 0.2 to 0.1. How do the blocks change,
    and which actions disappear from them?
@@ -653,8 +636,8 @@ every figure of the book was made.
 2. </dt><dd class="enumerate-enumitem">Replace the acceptance rule by one that requires at least two alarms.
    What kind of blocks does MDMBC find now?
    </dd><dt class="enumerate-enumitem">
-3. </dt><dd class="enumerate-enumitem">Build the linked tables trace <!-- l. 177 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">×</mo></math>
-   alarm and trace <!-- l. 177 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">×</mo></math>
+3. </dt><dd class="enumerate-enumitem">Build the linked tables trace <!-- l. 177 --><math display="inline"><mo>×</mo></math>
+   alarm and trace <!-- l. 177 --><math display="inline"><mo>×</mo></math>
    action and run <span class="ec-lmtt-10x-x-109">LinkedBlocks</span>. Compare the linked blocks with the blocks
    of this chapter.
    </dd><dt class="enumerate-enumitem">
@@ -664,17 +647,17 @@ every figure of the book was made.
 5. </dt><dd class="enumerate-enumitem">Binarize at the upper tenth instead of the upper quarter. Which blocks
    survive, and which countries lead them?
    </dd><dt class="enumerate-enumitem">
-6. </dt><dd class="enumerate-enumitem">Run fuzzy MDMBC (section <a href="05-factors-layers-and-fuzzy-blocks.html#x8-670005.5">5.5</a>) on the shares of the five binarization
+6. </dt><dd class="enumerate-enumitem">Run fuzzy MDMBC (section <a href="05-factors-layers-and-fuzzy-blocks.html#fuzzy-coclustering">5.5</a>) on the shares of the five binarization
    levels 0.5, 0.6, 0.7, 0.8 and 0.9 at which a university is above the threshold.
    Which universities have intermediate memberships in the impact block?
    </dd><dt class="enumerate-enumitem">
 7. </dt><dd class="enumerate-enumitem">Repeat the analysis with the universities of one country and compare
    their blocks with the international ones.
    </dd><dt class="enumerate-enumitem">
+8. </dt><dd class="enumerate-enumitem">Lower <span class="ec-lmtt-10x-x-109">min_publications </span>to 50 and find the blocks that contain Central
                                                                      
 
                                                                      
-8. </dt><dd class="enumerate-enumitem">Lower <span class="ec-lmtt-10x-x-109">min_publications </span>to 50 and find the blocks that contain Central
    European universities.</dd></dl>
 <!-- l. 41 -->
 <!-- l. 41 --><p class="indent"> <a id="tailmain_webch11.html"></a> </p>
