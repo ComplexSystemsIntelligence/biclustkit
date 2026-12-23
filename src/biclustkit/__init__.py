@@ -19,7 +19,7 @@ from .core import BaseBlockEstimator, Block, BlockSet, LinkedTables
 from .models import *  # noqa: F401,F403
 from .models import __all__ as _models_all
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = ["Block", "BlockSet", "LinkedTables", "BaseBlockEstimator", "Threshold", "TriState",
            "Discretizer", "ThresholdStack", "threshold_sensitivity", "metrics", "significance",

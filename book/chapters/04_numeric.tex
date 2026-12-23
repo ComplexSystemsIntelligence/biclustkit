@@ -211,21 +211,26 @@ Measurements of different genes or sensors are often not comparable in value, bu
 
 Murali and Kasif's xMotifs look for \emph{conserved gene expression motifs}: genes that are in the same discrete state (for example ``high'') across a subset of samples \cite{murali:2003}. The data are discretized first (\cref{sec:bits:coding}). For a random seed sample and a random small set of further samples, the genes whose state is the same on all of them are collected, and the samples on which all these genes keep that state form the motif; many random sets are tried and the largest motif is reported, its genes removed, and the search repeated. The random small sets serve as witnesses: if a motif exists, a few of its samples, drawn at random, already pin down its genes, and the more samples are drawn, the fewer chance genes survive.
 
-QUBIC of Li et al.\ codes every row qualitatively: values in its lowest $q$ quantile become $-1$, in its highest $q$ quantile $+1$, the rest 0 \cite{li:2009:qubic}. Seeds are pairs of rows that share many equal non-zero labels; a seed grows by adding the row that keeps the block largest, as long as a share \code{consistency} of the cells of every column agree. The quantile $q$ must be at least as large as the share of a row's columns that belong to a block, or the block columns cannot all carry the label. \Cref{alg:numeric:qubic} summarises the procedure.
+QUBIC of Li et al.\ codes every row qualitatively: $+1$ for high values, $-1$ for low values, the rest 0 \cite{li:2009:qubic}. The cut-offs are symmetric about the median of the row, at the distance of its nearer $q$ quantile, so that a block of high values does not turn ordinary low values into $-1$. Seeds are pairs of rows that share many equal non-zero labels. A seed grows into a core by adding the row that keeps the most columns, and only columns on which all rows agree are kept; the core is the stage with the largest $\min(|\Rs|,|\Cs|)$. The core is then expanded: columns on which a share \code{consistency} of the rows agree are added, and then all rows that agree with the labels of the block on this share of its columns. With \code{include\_reverse} rows with the opposite labels are added too. The quantile $q$ must be at least as large as the share of a row's columns that belong to a block, or the block columns cannot all carry the label. \Cref{alg:numeric:qubic} summarises the procedure.
 
 \begin{algobox}{QUBIC: biclusters of consistent qualitative states (Li et al.\ 2009)}{numeric:qubic}
 \begin{algorithm}[H]
 \KwIn{$\mX$, quantile $q$, consistency $\gamma$, number of biclusters $K$}
 \KwOut{biclusters with consistent states}
-$L_{ij}\leftarrow+1$ if $x_{ij}$ is in the top $q$ of row $i$, $-1$ if in the bottom $q$, else 0\;
+$\delta_i\leftarrow$ distance of the median $\tilde x_i$ of row $i$ from its nearer $q$ quantile\;
+$L_{ij}\leftarrow+1$ if $x_{ij}\ge\tilde x_i+\delta_i$, $-1$ if $x_{ij}\le\tilde x_i-\delta_i$, else 0\;
 weight of a row pair $(i,i')\leftarrow$ number of columns with $L_{ij}=L_{i'j}\neq0$\;
-\ForEach{row pair in decreasing weight, until $K$ biclusters}{
+\ForEach{row pair in decreasing weight, until $2K$ biclusters}{
   $\Rs\leftarrow\{i,i'\}$; $\Cs\leftarrow$ columns where they agree\;
   \Repeat{no row can be added}{
-    add the row that keeps $|\Rs|\cdot|\Cs'|$ largest, where $\Cs'$ are the columns on which at least $\gamma|\Rs|$ rows share the label\;
+    add the row that agrees with the labels on most columns of $\Cs$; drop from $\Cs$ the columns where it does not\;
   }
-  keep $(\Rs,\Cs')$ if it overlaps little with earlier biclusters\;
+  $(\Rs,\Cs)\leftarrow$ the stage with the largest $\min(|\Rs|,|\Cs|)$\;
+  $\Cs\leftarrow$ columns on which at least $\gamma|\Rs|$ rows share the label\;
+  $\Rs\leftarrow\Rs\,\cup$ rows that agree with the labels on at least $\lfloor\gamma|\Cs|\rfloor$ columns; select $\Cs$ again\;
+  keep $(\Rs,\Cs)$ if it overlaps little with earlier biclusters\;
 }
+return the $K$ biclusters with the largest $|\Rs|\cdot|\Cs|$\;
 \end{algorithm}
 \end{algobox}
 
@@ -296,7 +301,7 @@ The blocks it does find are $14\times 16$, $14\times 13$ and $17\times 13$ regio
 
 \pysnippet{examples/05_numeric/plot_02_order.py}{fit}
 
-\exresult UniBic finds the first block exactly ($28\times 10$) and 15 of the 23 rows of the second, with a recovery of 0.69; every found block has an order score of at least 0.96. QUBIC, which looks for consistent up and down states rather than for a ranking, finds only fragments (recovery 0.20). On constant blocks of the same size, its own kind of pattern, it does better:
+\exresult UniBic finds the first block exactly ($28\times 10$) and 15 of the 23 rows of the second, with a recovery of 0.69; every found block has an order score of at least 0.96. QUBIC, which looks for consistent up and down states rather than for a ranking, finds only fragments (recovery 0.19). On constant blocks of the same size, its own kind of pattern, its recovery is 0.96:
 
 \pysnippet{examples/05_numeric/plot_02_order.py}{qubic}
 

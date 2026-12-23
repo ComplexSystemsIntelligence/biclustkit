@@ -65,11 +65,7 @@ found = {
     .fit(X)
     .blocks_,
     "BiBit": bk.BiBit(4, 4).fit(X).blocks_,
-    "IBBiG": bk.IBBiG(
-        n_blocks=3, alpha=0.3, row_threshold=0.6, random_state=0
-    )
-    .fit(X)
-    .blocks_,
+    "IBBiG": bk.IBBiG(n_blocks=3, random_state=0).fit(X).blocks_,
 }
 for name, bs in found.items():
     rec, rel = bk.metrics.recovery(bs, truth), bk.metrics.relevance(

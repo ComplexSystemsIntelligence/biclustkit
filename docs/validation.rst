@@ -1,7 +1,7 @@
 Validation
 ==========
 
-Every estimator is checked by the test suite (``pytest``; 62 tests).  The
+Every estimator is checked by the test suite (``pytest``; 70 tests).  The
 checks fall into four kinds.
 
 Exactness of the enumerators
@@ -19,7 +19,9 @@ Recovery of planted blocks
    with recovery and relevance > 0.8; the latent block model reaches an
    adjusted Rand index > 0.9 for Bernoulli, Poisson and Gaussian data and
    ICL selects the true numbers of clusters; FCCM and Fuzzy CoDoK reach
-   ARI > 0.9 on two- and three-mode co-occurrence data.
+   ARI > 0.9 on two- and three-mode co-occurrence data; IBBiG and QUBIC
+   recover planted 20 x 10 blocks with a mean recovery >= 0.95 (10 % noise)
+   and >= 0.85 (block mean 3, noise 1).
 
 Designed behaviour
    Cheng-Church and delta-Trimax remove exactly the noisy rows, columns and

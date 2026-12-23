@@ -578,18 +578,59 @@ class UniBic(BaseBlockEstimator):
 
 # ----------------------------------------------------------------------
 class QUBIC(BaseBlockEstimator):
-    """Qualitative biclustering.
+    r"""Qualitative biclustering.
 
-    Li, Ma, Tang, Paterson and Xu (2009), Nucleic Acids Research; R package
-    *QUBIC*.  Each row is coded qualitatively: values in its lowest
-    ``q`` quantile are -1, in its highest ``q`` quantile +1, the rest 0.
-    Seeds are row pairs sharing many equal non-zero labels; a seed grows by
-    adding the row that keeps the block largest while at least
-    ``consistency`` of the cells of every column agree with the seed label.
+    Li, Ma, Tang, Paterson and Xu (2009), Nucleic Acids Research 37(15):e101;
+    R package *QUBIC*.  Each row is coded qualitatively: +1 for high, -1 for
+    low values and 0 for the rest.  The cut-offs are symmetric about the
+    median: they lie at the distance of its *nearer* ``q`` quantile, so a
+    block of high values in a row does not turn ordinary low values into -1.
+
+    1. *Seeds* are pairs of rows, in decreasing order of their number of
+       equal non-zero labels, with a row that is in no block yet (or with
+       rows of two blocks that share no row).
+    2. *Core*: the row that keeps the most columns is added and the columns
+       that lose full agreement are dropped; the core is the stage with the
+       largest :math:`\min(|I|,|J|)`.
+    3. *Expansion*: columns with a share of equal labels of at least
+       ``consistency`` are added, then every row that agrees with the labels
+       of the block on at least ``consistency`` of its columns, then the
+       columns are selected again on the new rows.
+    4. ``2 * n_blocks`` blocks are searched for and the ``n_blocks`` largest
+       (rows times columns) are returned.
+
+    Parameters
+    ----------
+    n_blocks : int
+        Number of blocks to return.
+    q : float
+        Share of the values of a row on each side that may be high or low.
+        It has to reach the share of the columns covered by a block.
+    consistency : float
+        Smallest share of equal labels, in the columns and in the added rows.
+    min_rows, min_cols : int
+        Smallest block that is reported.
+    n_seeds : int, optional
+        Largest number of seeds tried (default: all pairs of rows).
+    overlap : float
+        A block is skipped if more than this share of its rows and of its
+        columns are in a block found before (1: no filter).
+    include_reverse : bool
+        Also add rows with the opposite labels, as the original does.  Their
+        sign is -1 in ``block.info["row_signs"]``.
+
+    Notes
+    -----
+    Written from the paper, not from the C++ code.  Differences: one level
+    of high and low values (``r = 1``), a seed is not extended by the p-value
+    options of the R package, and the overlap filter above.
+
+    Up to version 0.2.0 the expansion step was missing, the cut-offs were the
+    two quantiles themselves, and the first ``n_blocks`` blocks were returned.
     """
 
     def __init__(self, n_blocks=5, q=0.06, consistency=0.95, min_rows=3, min_cols=3,
-                 n_seeds=None, overlap=0.5):
+                 n_seeds=None, overlap=0.5, include_reverse=False):
         self.n_blocks = n_blocks
         self.q = q
         self.consistency = consistency
@@ -597,67 +638,91 @@ class QUBIC(BaseBlockEstimator):
         self.min_cols = min_cols
         self.n_seeds = n_seeds
         self.overlap = overlap
+        self.include_reverse = include_reverse
 
     @staticmethod
     def qualitative(X, q):
-        lo = np.quantile(X, q, axis=1, keepdims=True)
-        hi = np.quantile(X, 1 - q, axis=1, keepdims=True)
+        """Labels -1, 0, +1 of every value, with cut-offs symmetric about the row median."""
+        X = np.asarray(X, dtype=float)
+        lo, med, hi = np.quantile(X, [q, 0.5, 1 - q], axis=1, keepdims=True)
+        d = np.minimum(med - lo, hi - med)
+        slack = 1e-12 * np.abs(X).max(axis=1, keepdims=True)  # a value equal to the quantile counts
         D = np.zeros(X.shape, dtype=np.int8)
-        D[X <= lo] = -1
-        D[X >= hi] = 1
+        dev = X - med
+        D[(dev >= d - slack) & (dev > 0)] = 1
+        D[(dev <= slack - d) & (dev < 0)] = -1
         return D
+
+    def _core(self, D, i, j):
+        """Rows and columns of the largest block of full agreement grown from the rows i, j."""
+        label = D[i]
+        cols = (label != 0) & (label == D[j])
+        rows, free = [i, j], np.ones(len(D), dtype=bool)
+        free[[i, j]] = False
+        best = (0, 0, None, None)
+        while cols.sum() >= self.min_cols:
+            k = int(cols.sum())
+            key = (min(len(rows), k), len(rows) * k)
+            if key > best[:2]:
+                best = (*key, list(rows), cols)
+            if not free.any() or k <= best[0]:  # more rows cannot raise min(|I|, |J|) any more
+                break
+            same = np.where(free, (D[:, cols] == label[cols]).sum(axis=1), -1)
+            r = int(np.argmax(same))
+            rows.append(r)
+            free[r] = False
+            cols = cols & (D[r] == label)
+        return best[2], best[3]
+
+    def _expand(self, D, rows, cols):
+        """Consistent columns, then all rows that agree with their labels, then the columns again."""
+        sign = np.zeros(len(D), dtype=np.int8)
+        sign[rows] = 1
+        for step in range(2):
+            S = D[sign != 0] * sign[sign != 0][:, None]
+            up, down = (S > 0).mean(axis=0), (S < 0).mean(axis=0)
+            label = np.where(up >= down, 1, -1)
+            cols = np.maximum(up, down) >= self.consistency
+            if step == 0:
+                need = np.floor(self.consistency * cols.sum() + 1e-9)
+                same = (D[:, cols] == label[cols]).sum(axis=1)
+                sign[(same >= need) & (same > 0)] = 1
+                if self.include_reverse:
+                    same = (D[:, cols] == -label[cols]).sum(axis=1)
+                    sign[(sign == 0) & (same >= need) & (same > 0)] = -1
+        return sign, cols
 
     def fit(self, X, y=None):
         X = self._validate(X)
         D = self.qualitative(X, self.q)
-        n, m = D.shape
+        n = len(D)
         # edge weights: number of equal non-zero labels
         P, N = (D > 0).astype(np.int32), (D < 0).astype(np.int32)
-        Wt = P @ P.T + N @ N.T
-        np.fill_diagonal(Wt, 0)
         iu = np.triu_indices(n, 1)
-        order = np.argsort(-Wt[iu])
-        n_seeds = self.n_seeds or min(len(order), 10 * n)
-        blocks, covered = [], np.zeros(n, int)
-        for e in order[:n_seeds]:
-            if len(blocks) >= self.n_blocks:
+        weight = (P @ P.T + N @ N.T)[iu]
+        order = np.argsort(-weight, kind="stable")[: self.n_seeds]
+        blocks, member = [], np.full(n, -1)  # member: the last block of every row
+        for e in order:
+            if len(blocks) >= 2 * self.n_blocks or weight[e] < self.min_cols:
                 break
             i, j = iu[0][e], iu[1][e]
-            if covered[i] and covered[j]:
-                continue
-            cols = (D[i] != 0) & (D[i] == D[j])
-            if cols.sum() < self.min_cols:
-                continue
-            rows = [i, j]
-            label = D[i]
-            while True:
-                rest = np.setdiff1d(np.arange(n), rows)
-                if not len(rest):
-                    break
-                agree = (D[np.ix_(rest, np.flatnonzero(cols))] == label[cols])
-                best_r, best_keep, best_cols = None, -1, None
-                cur_val = min(len(rows), cols.sum())
-                ci = np.flatnonzero(cols)
-                base = np.array([(D[rows, c] == label[c]).sum() for c in ci])
-                for k, r in enumerate(rest):
-                    cnt = base + agree[k]
-                    newc = cols.copy()
-                    newc[ci] = cnt >= self.consistency * (len(rows) + 1)
-                    keep = newc.sum()
-                    if keep > best_keep:
-                        best_r, best_keep, best_cols = r, keep, newc
-                if best_r is not None and (best_keep < self.min_cols or
-                                           min(len(rows) + 1, best_keep) < cur_val):
-                    best_r = None
-                if best_r is None:
-                    break
-                rows.append(best_r)
-                cols = best_cols
-            if len(rows) >= self.min_rows and cols.sum() >= self.min_cols:
-                rm = _mask(rows, n)
-                if any(rm[b.masks[0]].sum() > self.overlap * rm.sum() and
-                       (b.masks[1] & cols).sum() > self.overlap * cols.sum() for b in blocks):
+            if member[i] >= 0 and member[j] >= 0:
+                a, b = blocks[member[i]].masks[0], blocks[member[j]].masks[0]
+                if (a & b).any() or weight[e] < max(a.sum(), b.sum()):
                     continue
-                blocks.append(Block((rm, cols.copy()), score=float(min(rm.sum(), cols.sum()))))
-                covered[rm] += 1
-        return self._set_blocks(BlockSet(blocks, X.shape))
+            rows, cols = self._core(D, i, j)
+            if rows is None:
+                continue
+            sign, cols = self._expand(D, rows, cols)
+            rm = sign != 0
+            if rm.sum() < self.min_rows or cols.sum() < self.min_cols:
+                continue
+            if any((rm & b.masks[0]).sum() > self.overlap * rm.sum() and
+                   (cols & b.masks[1]).sum() > self.overlap * cols.sum() for b in blocks):
+                continue
+            member[rm] = len(blocks)
+            blocks.append(Block((rm, cols), score=float(rm.sum() * cols.sum()),
+                                info={"row_signs": sign[rm].astype(int)}))
+        blocks.sort(key=lambda b: -b.score)
+        return self._set_blocks(BlockSet(blocks[: self.n_blocks], X.shape))
+

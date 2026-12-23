@@ -5,8 +5,8 @@ authors:
   - family-names: Abonyi
     given-names: János
     orcid: "https://orcid.org/0000-0001-8593-1493"
-version: 0.2.0
-date-released: 2026-12-20
+version: "0.3.0"
+date-released: 2026-12-23
 doi: 10.5281/zenodo.25442936
 license: MIT
 repository-code: "https://github.com/ComplexSystemsIntelligence/biclustkit"
