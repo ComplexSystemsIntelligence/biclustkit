@@ -67,6 +67,14 @@ def dimension_tests(blocks, X, alpha=0.05, correction="fdr_bh", alternative="two
         dimension (each block gets ``info['p_values']``). A dimension in which
         the block contains every category has no negation and is not tested
         (``testable`` is False in the table).
+
+    Notes
+    -----
+    The p-values are valid for blocks fixed before looking at ``X``. A block
+    that was *searched for* on the same data is selected for being unusual,
+    and blocks found in pure noise pass this test as well. Test on data that
+    the search has not seen, or repeat the whole search on shuffled data and
+    compare the scores.
     """
     import pandas as pd
 
@@ -117,6 +125,11 @@ def permutation_test(block: Block, X, statistic="mean", n_perm=999, random_state
     categories in every dimension.  ``statistic`` is 'mean', 'purity'
     (share of non-zeros), 'msr' (lower is better) or a callable of the
     sub-array.
+
+    The test compares the block with *random* blocks, not with the best blocks
+    that a search finds in shuffled data, so for a block found on the same
+    ``X`` the p-value is far too small (see the notes of
+    :func:`dimension_tests`).
     """
     from .metrics.internal import _additive_residual
 

@@ -318,23 +318,53 @@ class FCPMiner(BaseBlockEstimator):
 
 
 class IBBiG(BaseBlockEstimator):
-    """Iterative binary biclustering with an entropy-weighted score.
+    r"""Iterative binary biclustering with an entropy-weighted score.
 
     After Gusenleitner, Howe, Bentink, Quackenbush and Culhane (2012),
     Bioinformatics 28(19):2484-2492 (R/Bioconductor package *iBBiG*).
-    A genetic algorithm searches column sets; for a column set the rows are
-    those whose share of ones exceeds ``row_threshold``.  The score of a
-    module is the weighted number of ones, multiplied by ``1 - H(p)`` where
-    ``H`` is the binary entropy of the column densities (rewarding columns
-    that are consistently 1 in the module).  After a module is accepted the
-    weights of its cells are multiplied by ``alpha`` so that later modules
-    may overlap but are pushed to new regions.
+    A module is a set of columns :math:`C` with the rows that are mostly one
+    on them.  With the weights :math:`W` of the ones (all 1 at the start) and
+    :math:`p_i=\sum_{j\in C}W_{ij}/|C|`, the score of the module is
 
-    This is a Python re-implementation from the published description; it
-    is validated against planted modules, not against the R output.
+    .. math::
+        \sum_{i:\,p_i>0.5}\Bigl(\sum_{j\in C}W_{ij}\Bigr)\,(1-H(p_i))^{\alpha},
+
+    where :math:`H` is the binary entropy: a row counts by its number of
+    ones and by how consistently it is one.  After a module is accepted, the
+    weights of its cells are multiplied by :math:`1-(1-H(p_i))^{\alpha}`, so
+    only the part of the signal that entered the score is removed and later
+    modules may overlap.
+
+    Parameters
+    ----------
+    n_blocks : int
+        Number of modules to extract.
+    alpha : float
+        Exponent of the homogeneity :math:`1-H(p_i)`, between 0 and 1.  A
+        larger value demands more homogeneous rows; 0 counts the ones only.
+    row_threshold : float
+        A row belongs to the module if :math:`p_i` exceeds this share.
+    min_rows, min_cols : int
+        Smallest module that is reported.
+    pop_size, n_generations, mutation_rate
+        Genetic search over the column sets.
+
+    Notes
+    -----
+    Written from the published description, not from the R code.  The score
+    and the removal of the signal follow the paper.  The search differs: the
+    genetic algorithm keeps the best fifth of the population, uses uniform
+    crossover and a fixed number of generations, and a greedy exchange of
+    single columns refines its result; the paper uses linear ranking,
+    single-point crossover, offspring selection and a stagnation limit.
+    The ranking of the modules by the weighted score of the paper is not
+    implemented; modules are reported in the order in which they are found.
+
+    Up to version 0.2.0 the entropy was taken per column, ``alpha`` was the
+    factor of the weights of the used cells, and ``row_threshold`` was 0.75.
     """
 
-    def __init__(self, n_blocks=5, alpha=0.3, row_threshold=0.75, min_rows=3, min_cols=2,
+    def __init__(self, n_blocks=5, alpha=0.3, row_threshold=0.5, min_rows=3, min_cols=2,
                  pop_size=60, n_generations=60, mutation_rate=0.02, random_state=None):
         self.n_blocks = n_blocks
         self.alpha = alpha
@@ -346,58 +376,51 @@ class IBBiG(BaseBlockEstimator):
         self.mutation_rate = mutation_rate
         self.random_state = random_state
 
-    def _score(self, cols, E, W):
-        if cols.sum() < self.min_cols:
-            return -np.inf, None
-        dens = E[:, cols].mean(axis=1)
-        rows = dens >= self.row_threshold
-        if rows.sum() < self.min_rows:
-            return -np.inf, None
-        sub = E[np.ix_(rows, cols)]
-        p = np.clip(sub.mean(axis=0), 1e-9, 1 - 1e-9)
-        h = -(p * np.log2(p) + (1 - p) * np.log2(1 - p))
-        w = (W[np.ix_(rows, cols)] * sub).sum()
-        return float(w * (1 - h.mean())), rows
+    def _row_homogeneity(self, p):
+        """(1 - H(p))^alpha of the rows, with H the binary entropy in bits."""
+        q = np.clip(p, 1e-12, 1 - 1e-12)
+        h = -(q * np.log2(q) + (1 - q) * np.log2(1 - q))
+        return np.clip(1 - h, 0.0, 1.0) ** self.alpha
+
+    def _scores(self, pop, W):
+        """Scores of the column sets in the rows of ``pop`` and the rows of every module."""
+        size = pop.sum(axis=1)
+        ones = W @ pop.T.astype(float)  # weighted number of ones: rows x column sets
+        p = ones / np.maximum(size, 1)
+        rows = p > self.row_threshold
+        score = np.where(rows, ones * self._row_homogeneity(p), 0.0).sum(axis=0)
+        score[(size < self.min_cols) | (rows.sum(axis=0) < self.min_rows)] = -np.inf
+        return score, rows
 
     def fit(self, X, y=None):
         X = self._validate(X)
         rng = check_random_state(self.random_state)
-        E = (X != 0).astype(float)
-        n, m = E.shape
-        W = np.ones_like(E)
+        W = (X != 0).astype(float)
+        m = W.shape[1]
+        p0 = np.clip(W.mean(axis=0) * 0.5, 0.02, 0.5)
         blocks = []
-        dens = E.mean(axis=0)
         for _ in range(self.n_blocks):
-            p0 = np.clip(dens * 0.5, 0.02, 0.5)
             pop = rng.random((self.pop_size, m)) < p0
-            fit = np.array([self._score(ind, E, W)[0] for ind in pop])
+            fit = self._scores(pop, W)[0]
             for _g in range(self.n_generations):
-                order = np.argsort(-fit)
-                elite = pop[order[: max(2, self.pop_size // 5)]]
-                children = [e.copy() for e in elite]
-                while len(children) < self.pop_size:
-                    a, b = elite[rng.integers(len(elite))], elite[rng.integers(len(elite))]
-                    cut = rng.random(m) < 0.5
-                    child = np.where(cut, a, b)
-                    flip = rng.random(m) < self.mutation_rate
-                    child = child ^ flip
-                    children.append(child)
-                pop = np.array(children)
-                fit = np.array([self._score(ind, E, W)[0] for ind in pop])
-            best = pop[np.argmax(fit)]
-            score, rows = self._score(best, E, W)
-            if rows is None or not np.isfinite(score) or score <= 0:
+                elite = pop[np.argsort(-fit, kind="stable")[: max(2, self.pop_size // 5)]]
+                k = max(self.pop_size - len(elite), 0)
+                a, b = elite[rng.integers(len(elite), size=(2, k))]
+                children = np.where(rng.random((k, m)) < 0.5, a, b)
+                children ^= rng.random((k, m)) < self.mutation_rate
+                pop = np.vstack([elite, children])
+                fit = self._scores(pop, W)[0]
+            best, score = pop[np.argmax(fit)], fit.max()
+            while np.isfinite(score):  # exchange single columns while the score grows
+                trial = best ^ np.eye(m, dtype=bool)
+                s = self._scores(trial, W)[0]
+                if s.max() <= score:
+                    break
+                best, score = trial[np.argmax(s)], s.max()
+            if not np.isfinite(score) or score <= 0:
                 break
-            # local refinement: add/remove columns greedily
-            improved = True
-            while improved:
-                improved = False
-                for j in range(m):
-                    trial = best.copy()
-                    trial[j] = ~trial[j]
-                    s, r = self._score(trial, E, W)
-                    if s > score:
-                        best, score, rows, improved = trial, s, r, True
-            blocks.append(Block((rows.copy(), best.copy()), score=score))
-            W[np.ix_(rows, best)] *= self.alpha
+            rows = self._scores(best[None, :], W)[1][:, 0]
+            blocks.append(Block((rows, best.copy()), score=float(score)))
+            p = W[np.ix_(rows, best)].mean(axis=1)
+            W[np.ix_(rows, best)] *= (1 - self._row_homogeneity(p))[:, None]
         return self._set_blocks(BlockSet(blocks, X.shape))
