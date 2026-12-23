@@ -8,6 +8,13 @@ authors:
 version: "0.3.0"
 date-released: 2026-12-23
 doi: 10.5281/zenodo.25442936
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25567332"
+    description: "Version 0.3.0 (Zenodo)"
+  - type: doi
+    value: "10.5281/zenodo.25442936"
+    description: "All versions (Zenodo concept DOI)"
 license: MIT
 repository-code: "https://github.com/ComplexSystemsIntelligence/biclustkit"
 url: "https://complexsystemsintelligence.github.io/biclustkit/"

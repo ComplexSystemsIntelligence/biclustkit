@@ -115,8 +115,8 @@ MIT (code). The book is CC BY 4.0.
 ## Citing
 
 If you use `biclustkit` or the book, please cite the software archive on Zenodo,
-[doi:10.5281/zenodo.25442936](https://doi.org/10.5281/zenodo.25442936) (all versions; version 0.2.0 is
-[doi:10.5281/zenodo.25442937](https://doi.org/10.5281/zenodo.25442937)):
+[doi:10.5281/zenodo.25442936](https://doi.org/10.5281/zenodo.25442936) (all versions; version 0.3.0 is
+[doi:10.5281/zenodo.25567332](https://doi.org/10.5281/zenodo.25567332)):
 
 > J. Abonyi. *biclustkit: biclustering, multi-way and multi-block clustering in Python*
 > and the open book *Finding Blocks in Data*. University of Pannonia, 2026.
