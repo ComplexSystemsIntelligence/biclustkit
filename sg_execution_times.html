@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Computation times &#8212; biclustkit 0.3.0 documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="_static/documentation_options.js?v=e259d695"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/sg-tags.js?v=d80f6fa4"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'sg_execution_times';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script async="async" data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" src="https://gc.zgo.at/count.js"></script>
+    <link rel="canonical" href="https://complexsystemsintelligence.github.io/biclustkit/sg_execution_times.html" />
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">biclustkit 0.3.0 documentation</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="quickstart.html">
+    Quick start
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="methods.html">
+    Methods
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="validation.html">
+    Validation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="auto_examples/index.html">
+    Gallery
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="book.html">
+    The book
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="api.html">
+    API reference
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="choosing.html">
+    Biclustering in Python: choosing a package
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/ComplexSystemsIntelligence/biclustkit" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="quickstart.html">
+    Quick start
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="methods.html">
+    Methods
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="validation.html">
+    Validation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="auto_examples/index.html">
+    Gallery
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="book.html">
+    The book
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="api.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="choosing.html">
+    Biclustering in Python: choosing a package
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/ComplexSystemsIntelligence/biclustkit" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Computation times</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="computation-times">
+<span id="sphx-glr-sg-execution-times"></span><h1>Computation times<a class="headerlink" href="#computation-times" title="Link to this heading">#</a></h1>
+<p><strong>06:03.539</strong> total execution time for 39 files <strong>from all galleries</strong>:</p>
+<div class="docutils container">
+<style scoped>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet" />
+<link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet" />
+</style>
+<script src="https://code.jquery.com/jquery-3.7.0.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+<script type="text/javascript" class="init">
+$(document).ready( function () {
+    $('table.sg-datatable').DataTable({order: [[1, 'desc']]});
+} );
+</script><div class="pst-scrollable-table-container"><table class="table table-striped sg-datatable">
+<thead>
+<tr class="row-odd"><th class="head"><p>Example</p></th>
+<th class="head"><p>Time</p></th>
+<th class="head"><p>Mem (MB)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="auto_examples/12_cases/plot_04_cancer.html#sphx-glr-auto-examples-12-cases-plot-04-cancer-py"><span class="std std-ref">Choosing a method on 35 cancer data sets</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/12_cases/plot_04_cancer.py</span></code>)</p></td>
+<td><p>03:27.100</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="auto_examples/12_cases/plot_01_yeast.html#sphx-glr-auto-examples-12-cases-plot-01-yeast-py"><span class="std std-ref">Gene expression: the yeast cell cycle</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/12_cases/plot_01_yeast.py</span></code>)</p></td>
+<td><p>00:44.723</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="auto_examples/03_partitional/plot_03_seriation.html#sphx-glr-auto-examples-03-partitional-plot-03-seriation-py"><span class="std std-ref">Co-clustering by ordering and cutting</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/03_partitional/plot_03_seriation.py</span></code>)</p></td>
+<td><p>00:15.011</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="auto_examples/10_evaluation/plot_01_benchmark.html#sphx-glr-auto-examples-10-evaluation-plot-01-benchmark-py"><span class="std std-ref">Benchmarks with planted blocks</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/10_evaluation/plot_01_benchmark.py</span></code>)</p></td>
+<td><p>00:12.266</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="auto_examples/10_evaluation/plot_02_srd.html#sphx-glr-auto-examples-10-evaluation-plot-02-srd-py"><span class="std std-ref">Ranking methods with the sum of ranking differences</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/10_evaluation/plot_02_srd.py</span></code>)</p></td>
+<td><p>00:11.923</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="auto_examples/10_evaluation/plot_03_significance.html#sphx-glr-auto-examples-10-evaluation-plot-03-significance-py"><span class="std std-ref">Is a block real? Significance and stability</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/10_evaluation/plot_03_significance.py</span></code>)</p></td>
+<td><p>00:11.015</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="auto_examples/04_binary/plot_01_enumeration.html#sphx-glr-auto-examples-04-binary-plot-01-enumeration-py"><span class="std std-ref">Enumerating all closed biclusters</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/04_binary/plot_01_enumeration.py</span></code>)</p></td>
+<td><p>00:10.207</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="auto_examples/08_multiway/plot_02_boolean_tensor.html#sphx-glr-auto-examples-08-multiway-plot-02-boolean-tensor-py"><span class="std std-ref">Boolean tensor factorization</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/08_multiway/plot_02_boolean_tensor.py</span></code>)</p></td>
+<td><p>00:09.147</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="auto_examples/12_cases/plot_02_alarms.html#sphx-glr-auto-examples-12-cases-plot-02-alarms-py"><span class="std std-ref">Alarms and operator actions in an alkylation plant</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/12_cases/plot_02_alarms.py</span></code>)</p></td>
+<td><p>00:06.812</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="auto_examples/01_foundations/plot_01_local_structure.html#sphx-glr-auto-examples-01-foundations-plot-01-local-structure-py"><span class="std std-ref">Global clusters and local blocks</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/01_foundations/plot_01_local_structure.py</span></code>)</p></td>
+<td><p>00:05.610</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="auto_examples/02_binarization/plot_01_thresholds.html#sphx-glr-auto-examples-02-binarization-plot-01-thresholds-py"><span class="std std-ref">From numbers to bits</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/02_binarization/plot_01_thresholds.py</span></code>)</p></td>
+<td><p>00:03.947</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="auto_examples/06_factors/plot_01_factors.html#sphx-glr-auto-examples-06-factors-plot-01-factors-py"><span class="std std-ref">Biclusters as sparse factors</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/06_factors/plot_01_factors.py</span></code>)</p></td>
+<td><p>00:03.875</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="auto_examples/12_cases/plot_03_leiden.html#sphx-glr-auto-examples-12-cases-plot-03-leiden-py"><span class="std std-ref">The Leiden Ranking in four dimensions</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/12_cases/plot_03_leiden.py</span></code>)</p></td>
+<td><p>00:03.505</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="auto_examples/08_multiway/plot_03_mdmbc.html#sphx-glr-auto-examples-08-multiway-plot-03-mdmbc-py"><span class="std std-ref">Multidimensional multiblock clustering (MDMBC)</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/08_multiway/plot_03_mdmbc.py</span></code>)</p></td>
+<td><p>00:02.707</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="auto_examples/05_numeric/plot_01_numeric.html#sphx-glr-auto-examples-05-numeric-plot-01-numeric-py"><span class="std std-ref">Biclusters in numeric data</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/05_numeric/plot_01_numeric.py</span></code>)</p></td>
+<td><p>00:02.275</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="auto_examples/09_multiblock/plot_01_clustatis.html#sphx-glr-auto-examples-09-multiblock-plot-01-clustatis-py"><span class="std std-ref">Clustering blocks of variables: CLUSTATIS</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/09_multiblock/plot_01_clustatis.py</span></code>)</p></td>
+<td><p>00:02.055</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="auto_examples/01_foundations/plot_04_biclustering_vs_coclustering.html#sphx-glr-auto-examples-01-foundations-plot-04-biclustering-vs-coclustering-py"><span class="std std-ref">Biclustering and co-clustering</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/01_foundations/plot_04_biclustering_vs_coclustering.py</span></code>)</p></td>
+<td><p>00:02.036</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="auto_examples/08_multiway/plot_04_tensor_models.html#sphx-glr-auto-examples-08-multiway-plot-04-tensor-models-py"><span class="std std-ref">Triclustering and tensor block models</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/08_multiway/plot_04_tensor_models.py</span></code>)</p></td>
+<td><p>00:01.249</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="auto_examples/03_partitional/plot_02_latent_block.html#sphx-glr-auto-examples-03-partitional-plot-02-latent-block-py"><span class="std std-ref">The latent block model and the choice of the number of groups</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/03_partitional/plot_02_latent_block.py</span></code>)</p></td>
+<td><p>00:01.244</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="auto_examples/08_multiway/plot_01_closed_nsets.html#sphx-glr-auto-examples-08-multiway-plot-01-closed-nsets-py"><span class="std std-ref">Closed n-sets in a binary tensor</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/08_multiway/plot_01_closed_nsets.py</span></code>)</p></td>
+<td><p>00:01.061</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="auto_examples/10_evaluation/plot_04_measures.html#sphx-glr-auto-examples-10-evaluation-plot-04-measures-py"><span class="std std-ref">How the external measures react</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/10_evaluation/plot_04_measures.py</span></code>)</p></td>
+<td><p>00:00.739</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="auto_examples/05_numeric/plot_02_order.html#sphx-glr-auto-examples-05-numeric-plot-02-order-py"><span class="std std-ref">Trends instead of levels: order-preserving biclusters</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/05_numeric/plot_02_order.py</span></code>)</p></td>
+<td><p>00:00.549</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="auto_examples/11_visualization/plot_01_seeing.html#sphx-glr-auto-examples-11-visualization-plot-01-seeing-py"><span class="std std-ref">Seeing blocks</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/11_visualization/plot_01_seeing.py</span></code>)</p></td>
+<td><p>00:00.475</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="auto_examples/01_foundations/plot_03_four_names.html#sphx-glr-auto-examples-01-foundations-plot-03-four-names-py"><span class="std std-ref">One rectangle, four names</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/01_foundations/plot_03_four_names.py</span></code>)</p></td>
+<td><p>00:00.469</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="auto_examples/02_binarization/plot_02_robust_blocks.html#sphx-glr-auto-examples-02-binarization-plot-02-robust-blocks-py"><span class="std std-ref">Blocks that survive the choice of the threshold</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/02_binarization/plot_02_robust_blocks.py</span></code>)</p></td>
+<td><p>00:00.396</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="auto_examples/02_binarization/plot_00_coding.html#sphx-glr-auto-examples-02-binarization-plot-00-coding-py"><span class="std std-ref">Five ways to turn numbers into bits</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/02_binarization/plot_00_coding.py</span></code>)</p></td>
+<td><p>00:00.344</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="auto_examples/06_factors/plot_00_factor_steps.html#sphx-glr-auto-examples-06-factors-plot-00-factor-steps-py"><span class="std std-ref">Factors, tiles and fuzzy memberships step by step</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/06_factors/plot_00_factor_steps.py</span></code>)</p></td>
+<td><p>00:00.323</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="auto_examples/04_binary/plot_02_southern_women.html#sphx-glr-auto-examples-04-binary-plot-02-southern-women-py"><span class="std std-ref">Davis’ Southern Women</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/04_binary/plot_02_southern_women.py</span></code>)</p></td>
+<td><p>00:00.320</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="auto_examples/03_partitional/plot_00_cocluster_steps.html#sphx-glr-auto-examples-03-partitional-plot-00-cocluster-steps-py"><span class="std std-ref">Co-clustering a small table step by step</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/03_partitional/plot_00_cocluster_steps.py</span></code>)</p></td>
+<td><p>00:00.319</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="auto_examples/03_partitional/plot_01_spectral.html#sphx-glr-auto-examples-03-partitional-plot-01-spectral-py"><span class="std std-ref">Spectral and modularity co-clustering</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/03_partitional/plot_01_spectral.py</span></code>)</p></td>
+<td><p>00:00.275</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="auto_examples/01_foundations/plot_02_bicluster_types.html#sphx-glr-auto-examples-01-foundations-plot-02-bicluster-types-py"><span class="std std-ref">Six kinds of blocks</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/01_foundations/plot_02_bicluster_types.py</span></code>)</p></td>
+<td><p>00:00.254</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="auto_examples/07_fuzzy/plot_01_fuzzy.html#sphx-glr-auto-examples-07-fuzzy-plot-01-fuzzy-py"><span class="std std-ref">Fuzzy co-clustering and fuzzy MDMBC</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/07_fuzzy/plot_01_fuzzy.py</span></code>)</p></td>
+<td><p>00:00.234</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="auto_examples/05_numeric/plot_00_numeric_steps.html#sphx-glr-auto-examples-05-numeric-plot-00-numeric-steps-py"><span class="std std-ref">Numeric biclustering algorithms step by step</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/05_numeric/plot_00_numeric_steps.py</span></code>)</p></td>
+<td><p>00:00.218</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="auto_examples/01_foundations/plot_00_shopping.html#sphx-glr-auto-examples-01-foundations-plot-00-shopping-py"><span class="std std-ref">Shopping baskets: groups of customers and products</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/01_foundations/plot_00_shopping.py</span></code>)</p></td>
+<td><p>00:00.179</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="auto_examples/09_multiblock/plot_00_shop_links.html#sphx-glr-auto-examples-09-multiblock-plot-00-shop-links-py"><span class="std std-ref">Customers, products and suppliers: two linked tables</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/09_multiblock/plot_00_shop_links.py</span></code>)</p></td>
+<td><p>00:00.177</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="auto_examples/09_multiblock/plot_02_linked_tables.html#sphx-glr-auto-examples-09-multiblock-plot-02-linked-tables-py"><span class="std std-ref">Blocks across linked tables</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/09_multiblock/plot_02_linked_tables.py</span></code>)</p></td>
+<td><p>00:00.167</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="auto_examples/08_multiway/plot_00_multiway_steps.html#sphx-glr-auto-examples-08-multiway-plot-00-multiway-steps-py"><span class="std std-ref">Blocks of a three-way array step by step</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/08_multiway/plot_00_multiway_steps.py</span></code>)</p></td>
+<td><p>00:00.166</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="auto_examples/10_evaluation/plot_00_srd_steps.html#sphx-glr-auto-examples-10-evaluation-plot-00-srd-steps-py"><span class="std std-ref">The sum of ranking differences by hand</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/10_evaluation/plot_00_srd_steps.py</span></code>)</p></td>
+<td><p>00:00.162</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="auto_examples/04_binary/plot_00_cbo_trace.html#sphx-glr-auto-examples-04-binary-plot-00-cbo-trace-py"><span class="std std-ref">Close-by-One step by step</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/04_binary/plot_00_cbo_trace.py</span></code>)</p></td>
+<td><p>00:00.003</p></td>
+<td><p>0.0</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="_sources/sg_execution_times.rst.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026, János Abonyi.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

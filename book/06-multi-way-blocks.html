@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>6 Multi-way blocks · Finding Blocks in Data</title>
+<meta name="description" content="Data often have more than two dimensions: customers × products × weeks, genes × samples × time, universities × indicators × fields × periods." />
+<meta name="author" content="Gyula Dörgő, László Bántay, János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/biclustkit/book/06-multi-way-blocks.html" />
+<meta property="og:title" content="6 Multi-way blocks · Finding Blocks in Data" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/biclustkit/book/06-multi-way-blocks.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/biclustkit/book/cover.png" />
+<meta property="og:description" content="Data often have more than two dimensions: customers × products × weeks, genes × samples × time, universities × indicators × fields × periods." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+<script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script data-csi="chapter" type="application/ld+json">{"@context":"https://schema.org","@type":"Chapter","@id":"https://complexsystemsintelligence.github.io/biclustkit/book/06-multi-way-blocks.html#chapter","name":"6 Multi-way blocks","url":"https://complexsystemsintelligence.github.io/biclustkit/book/06-multi-way-blocks.html","description":"Data often have more than two dimensions: customers × products × weeks, genes × samples × time, universities × indicators × fields × periods.","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Book","@id":"https://complexsystemsintelligence.github.io/biclustkit/book/#book","name":"Finding Blocks in Data","url":"https://complexsystemsintelligence.github.io/biclustkit/book/"},"about":{"@id":"https://complexsystemsintelligence.github.io/biclustkit/#software"},"author":{"@type":"Person","name":"János Abonyi","givenName":"János","familyName":"Abonyi","@id":"https://orcid.org/0000-0001-8593-1493","identifier":"https://orcid.org/0000-0001-8593-1493","sameAs":"https://orcid.org/0000-0001-8593-1493"}}</script>
+<link rel="alternate" type="text/markdown" href="https://complexsystemsintelligence.github.io/biclustkit/book/06-multi-way-blocks.md">
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Finding Blocks in Data</b><small>Biclustering, Multi-Way and Multi-Block Clustering in Python</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../biclustkit-book.pdf'>PDF</a><a href='../biclustkit-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/biclustkit' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='notation.html'><span class='num'></span>Notation</a></li><li><a href='01-local-structure-biclustering-and-co.html'><span class='num'>1</span>Local structure: biclustering and co-clustering</a></li><li><a href='02-binary-blocks.html'><span class='num'>2</span>Binary blocks</a></li><li><a href='03-co-clustering-partitions-of-rows.html'><span class='num'>3</span>Co-clustering: partitions of rows and columns</a></li><li><a href='04-biclusters-in-numeric-data.html'><span class='num'>4</span>Biclusters in numeric data</a></li><li><a href='05-factors-layers-and-fuzzy-blocks.html'><span class='num'>5</span>Factors, layers and fuzzy blocks</a></li><li class='current'><a href='06-multi-way-blocks.html'><span class='num'>6</span>Multi-way blocks</a></li><li><a href='07-multi-block-data-and-linked.html'><span class='num'>7</span>Multi-block data and linked tables</a></li><li><a href='08-measuring-blocks-and-choosing-methods.html'><span class='num'>8</span>Measuring blocks and choosing methods</a></li><li><a href='09-seeing-blocks.html'><span class='num'>9</span>Seeing blocks</a></li><li><a href='10-genes-and-cancer.html'><span class='num'>10</span>Genes and cancer</a></li><li><a href='11-plants-and-universities.html'><span class='num'>11</span>Plants and universities</a></li><li><a href='a-api-reference.html'><span class='num'>A</span>API reference</a></li><li><a href='b-the-example-gallery.html'><span class='num'>B</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="chapterHead"><span class="titlemark">Chapter 6</span><br/><a id="x9-710006"></a>Multi-way blocks</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   Data often have more than two dimensions: customers
+<!-- l. 3 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">×</mo></math> products
+<!-- l. 3 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">×</mo></math> weeks, genes
+<!-- l. 3 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">×</mo></math> samples
+<!-- l. 3 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">×</mo></math> time,
+universities <!-- l. 3 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">×</mo></math>
+indicators <!-- l. 3 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">×</mo></math>
+fields <!-- l. 3 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">×</mo></math>
+periods. This chapter carries the approaches of the matrix chapters to arrays of any
+order, starting from the shopping baskets of the toy example followed over four weeks.
+For binary arrays it first <span class="ec-lmri-10x-x-109">enumerates </span>the maximal all-ones sub-arrays, the closed
+<!-- l. 3 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi></math>-sets,
+and shows how quickly noise fragments them; it then <span class="ec-lmri-10x-x-109">factorizes </span>the array into a
+few Boolean rank-one blocks, which tolerates the noise. The third approach,
+multidimensional multiblock clustering (MDMBC) of our group, grows dense
+blocks from single ones under a purity constraint and tests every dimension of
+every block; a hill climb is traced step by step, and the fuzzy version
+of the method gives every member a graded membership. For numeric
+arrays the chapter fits a <span class="ec-lmri-10x-x-109">model</span>, the tensor block model, which partitions
+every mode, and it carries the residue of Cheng and Church to three
+dimensions.
+</p>
+</div>
+<!-- l. 10 --><p class="noindent"></p>
+<table class="tabular" id="TBL-37"><colgroup id="TBL-37-1g"><col id="TBL-37-1"/><col id="TBL-37-2"/></colgroup><tr id="TBL-37-1-"><td class="td01" id="TBL-37-1-1" style="text-align:left;"><!-- l. 10 --><p class="noindent"><span class="ec-lmbx-10">Data</span> </p></td><td class="td10" id="TBL-37-1-2" style="text-align:left;"> <!-- l. 10 --><p class="noindent"><span class="ec-lmr-10">A
+  binary
+  or
+  numeric
+  array
+  of
+  three
+  or
+  more
+  dimensions</span> </p></td>
+</tr><tr id="TBL-37-2-"><td class="td01" id="TBL-37-2-1" style="text-align:left;"><!-- l. 10 --><p class="noindent"><span class="ec-lmbx-10">Question</span> </p></td><td class="td10" id="TBL-37-2-2" style="text-align:left;"> <!-- l. 10 --><p class="noindent"><span class="ec-lmr-10">Which
+  combinations
+  of
+  members
+  of
+  every
+  dimension
+  go
+  together?</span> </p></td>
+</tr><tr id="TBL-37-3-"><td class="td01" id="TBL-37-3-1" style="text-align:left;"><!-- l. 10 --><p class="noindent"><span class="ec-lmbx-10">Input</span> </p></td><td class="td10" id="TBL-37-3-2" style="text-align:left;"> <!-- l. 10 --><p class="noindent"><span class="ec-lmr-10">An
+  array</span>
+<!-- l. 10 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>X</mi></mstyle> <mo class="MathClass-rel" stretchy="false">∈</mo><msup><mrow><mi>ℝ</mi></mrow><mrow><msub><mrow><mi>n</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-bin" stretchy="false">×</mo><mo class="MathClass-rel" stretchy="false">⋯</mo><mo class="MathClass-bin" stretchy="false">×</mo><msub><mrow><mi>n</mi></mrow><mrow><mi>N</mi></mrow></msub></mrow></msup></mrow></math>
+<span class="ec-lmr-10">(binary,
+  or
+  intensities
+  in</span>
+<!-- l. 10 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></mrow></math><span class="ec-lmr-10">,
+  for
+  most
+  of
+  the
+  chapter)</span> </p></td>
+</tr><tr id="TBL-37-4-"><td class="td01" id="TBL-37-4-1" style="text-align:left;"><!-- l. 10 --><p class="noindent"><span class="ec-lmbx-10">Result</span> </p></td><td class="td10" id="TBL-37-4-2" style="text-align:left;"> <!-- l. 10 --><p class="noindent"><span class="ec-lmr-10">Closed</span>
+<!-- l. 10 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi></math><span class="ec-lmr-10">-sets;
+  a
+  few
+  Boolean
+  blocks;
+  dense,
+  possibly
+  overlapping
+  and
+  fuzzy
+  blocks
+  with
+  tests
+  per
+  dimension;
+  groups
+  of
+  every
+  mode
+  with
+  block
+  means</span> </p></td>
+</tr><tr id="TBL-37-5-"><td class="td01" id="TBL-37-5-1" style="text-align:left;"><!-- l. 10 --><p class="noindent"><span class="ec-lmbx-10">In
+biclustkit</span> </p></td><td class="td10" id="TBL-37-5-2" style="text-align:left;"> <!-- l. 10 --><p class="noindent"><span class="ec-lmtt-10">ClosedNSets</span><span class="ec-lmr-10">,
+  </span><span class="ec-lmtt-10">BooleanCP</span><span class="ec-lmr-10">,
+  </span><span class="ec-lmtt-10">WalkNMerge</span><span class="ec-lmr-10">,
+  </span><span class="ec-lmtt-10">MDMBC</span><span class="ec-lmr-10">,
+  </span><span class="ec-lmtt-10">FuzzyMDMBC</span><span class="ec-lmr-10">,
+  </span><span class="ec-lmtt-10">TensorBlockModel</span><span class="ec-lmr-10">,
+  </span><span class="ec-lmtt-10">DeltaTrimax</span> </p></td>
+</tr><tr id="TBL-37-6-"><td class="td01" id="TBL-37-6-1" style="text-align:left;"><!-- l. 10 --><p class="noindent"> </p></td>
+</tr></table>
+<!-- l. 12 --><p class="indent">   Figure <a href="#x9-71001r1">6.1</a> shows the three approaches side by side on one three-way
+block.
+</p>
+<figure class="figure">
+<!-- l. 15 --><p class="noindent"><img alt="Figure 6.1" src="main_web31x.svg"/>
+<a id="x9-71001r1"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 6.1. </span></span><span class="content"><span class="ec-lmr-10">Three approaches to blocks of a three-way array: enumeration lists
+every complete block, factorization explains the array by a few blocks, and the
+tensor block model partitions every mode. MDMBC (section </span><a href="#x9-770006.3"><span class="ec-lmr-10">6.3</span></a><span class="ec-lmr-10">) sits between the
+first two: it looks for dense rather than complete blocks, without fixing their number.</span>
+</span></figcaption><!-- tex4ht:label?: x9-71001r1  -->
+</figure>
+<h3 class="sectionHead" id="sec-6-1"><span class="titlemark">6.1   </span> <a id="x9-720006.1"></a>Closed <!-- l. 42 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi></math>-sets</h3>
+<!-- l. 44 --><p class="noindent">An <!-- l. 44 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>N</mi></math>-ary relation
+is a binary array <!-- l. 44 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>B</mi></mstyle></math>
+with <!-- l. 44 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>N</mi></math> dimensions.
+An <!-- l. 44 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi></math><span class="ec-lmri-10x-x-109">-set </span>is
+a tuple <!-- l. 44 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mstyle mathvariant="script"><mi>M</mi></mstyle></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mstyle mathvariant="script"><mi>M</mi></mstyle></mrow><mrow><mi>N</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+of subsets of the index sets, and it is <span class="ec-lmri-10x-x-109">all-ones </span>when every cell
+<!-- l. 44 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>B</mi></mstyle><mo class="MathClass-open" stretchy="false">[</mo><msub><mrow><mi>i</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>i</mi></mrow><mrow><mi>N</mi></mrow></msub><mo class="MathClass-close" stretchy="false">]</mo></mrow></math> with
+<!-- l. 44 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>i</mi></mrow><mrow><mi>d</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">∈</mo><msub><mrow><mstyle mathvariant="script"><mi>M</mi></mstyle></mrow><mrow><mi>d</mi></mrow></msub></mrow></math> is one. It is <span class="ec-lmri-10x-x-109">closed</span>
+when no element can be added to any of its sets without breaking the all-ones condition. For
+<!-- l. 44 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>N</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2</mn></mrow></math> these are the closed
+pairs of section <a href="02-binary-blocks.html#x5-190002.2">2.2</a>. For <!-- l. 44 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>N</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>3</mn></mrow></math>
+they are the triadic concepts of Lehmann and Wille’s triadic concept analysis [<a id="x9-72001"></a><a href="bibliography.html#cite.0@lehmann:1995">64</a>],
+mined by TRIAS in folksonomies of users, tags and resources [<a id="x9-72002"></a><a href="bibliography.html#cite.0@jaschke:2006">65</a>]; Cerf et al. gave the
+general <!-- l. 44 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>N</mi></math>-ary
+definition and the Data-Peeler algorithm [<a id="x9-72003"></a><a href="bibliography.html#cite.0@cerf:2009">66</a>].
+</p><!-- l. 46 --><p class="indent">   The two-way derivation operators have
+<!-- l. 46 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>N</mi></math>-way
+counterparts. Fix the sets of all dimensions but
+<!-- l. 46 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>d</mi></math>; the elements
+of dimension <!-- l. 46 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>d</mi></math>
+that can join are those whose slice is one on the whole
+product of the other sets. A tuple is closed when, for every
+<!-- l. 46 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>d</mi></math>,
+<!-- l. 46 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mstyle mathvariant="script"><mi>M</mi></mstyle></mrow><mrow><mi>d</mi></mrow></msub></math>
+is exactly this set. Unlike the two-way case, the closed
+<!-- l. 46 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi></math>-sets do not
+form a lattice in general, but they share the property that matters for enumeration: every
+all-ones <!-- l. 46 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi></math>-set
+is contained in at least one closed one, so listing the closed ones lists every
+maximal pattern.
+</p>
+<div class="box example">
+<a id="x9-72004r1"></a>
+<!-- l. 48 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 6.1: Shopping baskets over four weeks</span>
+</p><!-- l. 49 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Task. </span>The eight customers of example <a href="01-local-structure-biclustering-and-co.html#x4-5001r1">1.1</a> are followed for four weeks. Their
+baskets are the same as in the toy matrix, except that nobody buys breakfast in
+week 3, Bence skips bread in week 1 and Feri skips coffee in week 2.
+Which complete blocks of customers, products and weeks does the array
+contain?
+</p>
+<!-- l. 51 --><pre class="lstinputlisting" id="listing-70"><span class="label"><a id="x9-72006r17"></a></span><span style="color:#000000"><span class="ec-lmtt-9">B2</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">_ = bk.datasets.make_toy()</span> 
+</span><span class="label"><a id="x9-72007r18"></a></span><span style="color:#000000"><span class="ec-lmtt-9">T</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.stack([B2, B2, B2, B2], axis=2).astype(</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">int</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000">  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">8 x 6 x 4 weeks</span> 
+</span><span class="label"><a id="x9-72008r19"></a></span><span style="color:#000000"><span class="ec-lmtt-9">T</span></span><span style="color:#000000"><span class="ec-lmtt-9">[:4,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">:3, 3] = 0</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">week 3: no breakfast block</span> 
+</span><span class="label"><a id="x9-72009r20"></a></span><span style="color:#000000"><span class="ec-lmtt-9">T</span></span><span style="color:#000000"><span class="ec-lmtt-9">[1,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">0, 1] = 0</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">Bence skipped bread in week 1</span> 
+</span><span class="label"><a id="x9-72010r21"></a></span><span style="color:#000000"><span class="ec-lmtt-9">T</span></span><span style="color:#000000"><span class="ec-lmtt-9">[5,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">3, 2] = 0</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">Feri skipped coffee in week 2</span> 
+</span><span class="label"><a id="x9-72011r22"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">ones</span></span><span style="color:#008662"> <span class="ec-lmtt-9">per week:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">T.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">sum</span></span><span style="color:#000000"><span class="ec-lmtt-9">((0,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">1)))</span></span>
+   </pre>
+<!-- l. 51 --><p class="noindent"><span class="ec-lmr-8">Example
+                                         </span><span class="ec-lmtt-8">08_multiway/plot_00_multiway_steps</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/08_multiway/plot_00_multiway_steps.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 51 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/08_multiway/plot_00_multiway_steps.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p><!-- l. 53 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Computation. </span>The closed 3-sets with at least two members in every dimension
+are enumerated.
+</p>
+<!-- l. 55 --><pre class="lstinputlisting" id="listing-71"><span class="label"><a id="x9-72015r26"></a></span><span style="color:#000000"><span class="ec-lmtt-9">ns</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.ClosedNSets(min_sizes=(2, 2, 2)).fit(T)</span> 
+</span><span class="label"><a id="x9-72016r27"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">b</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">ns.blocks_:</span> 
+</span><span class="label"><a id="x9-72017r28"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">([</span></span><span style="color:#000000"><span class="ec-lmtt-9">idx</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">tolist</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">idx</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">b.indices()])</span></span>
+   </pre>
+<!-- l. 55 --><p class="noindent"><span class="ec-lmr-8">Example
+                                         </span><span class="ec-lmtt-8">08_multiway/plot_00_multiway_steps</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/08_multiway/plot_00_multiway_steps.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 55 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/08_multiway/plot_00_multiway_steps.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p>
+<figure class="figure">
+<!-- l. 57 --><p class="noindent"><img alt="Figure 6.2" class="exfig" src="figures/08_multiway/plot_00_multiway_steps_1.png"/> <a id="x9-72020r2"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 6.2. </span></span><span class="content"><span class="ec-lmr-10">The baskets of eight customers (rows) and six products (columns) in
+four weeks. The breakfast block is missing in week 3, and two single purchases are
+missing in weeks 1 and 2.</span> </span></figcaption><!-- tex4ht:label?: x9-72020r2  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/08_multiway/plot_00_multiway_steps.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/08_multiway/plot_00_multiway_steps.html" target="_blank" rel="noopener">Example <code>plot_00_multiway_steps.py</code> in the gallery</a></p></figure>
+<!-- l. 59 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>Nine closed 3-sets exist. Two missing purchases are enough to break
+the two blocks into overlapping pieces: the breakfast block appears as Anna,
+Bence, Csilla and Dani with butter and milk in weeks 0–2 (without bread,
+because Bence skipped it once) and with all three products in weeks 0 and 2
+(without week 1); the coffee block appears in four variants, depending on whether
+Feri, coffee or week 2 is left out. Rows 2, 3, 7 with products 0 and 4 form a block
+of their own in weeks 0–2.
+</p><!-- l. 61 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Lesson. </span>Every missing cell splits a complete block, and in three dimensions the
+pieces can be combined in more ways than in two. Exact enumeration is the right
+tool for clean data and a poor one for noisy data, a fact that the larger example
+below confirms.
+</p>
+</div>
+<h4 class="subsectionHead"><span class="titlemark">6.1.1   </span> <a id="x9-730006.1.1"></a>Enumeration by peeling a dimension</h4>
+<!-- l. 66 --><p class="noindent">Data-Peeler searches a tree in which every node keeps, for every dimension,
+the elements already in the set, the candidates that may still be added,
+and the elements excluded; a branch is cut when it cannot reach the
+minimum sizes, or when an excluded element could be added to every
+<!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi></math>-set of
+the branch, which would make them non-closed [<a id="x9-73001"></a><a href="bibliography.html#cite.0@cerf:2009">66</a>]. The package uses a simpler
+scheme that reuses the fast two-way enumerator. It picks the smallest dimension
+<!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>d</mi></math>,
+typically the time points, levels or periods. For every subset
+<!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="script"><mi>K</mi></mstyle></math> of its elements, the
+AND of the slices in <!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="script"><mi>K</mi></mstyle></math>
+is a binary array with one dimension less, whose closed
+<!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>N</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>-sets are
+found recursively; at two dimensions the Close-by-One enumerator of section <a href="02-binary-blocks.html#x5-220002.3">2.3</a> takes
+over. A result <!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mstyle mathvariant="script"><mi>M</mi></mstyle></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mstyle mathvariant="script"><mi>M</mi></mstyle></mrow><mrow><mi>N</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+is closed in the full array if the set of slices that are one on its whole product is
+exactly <!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="script"><mi>K</mi></mstyle></math>.
+Subsets of slices whose AND is too sparse to contain an
+<!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi></math>-set of
+the minimum size are pruned before the recursion, and since the AND can only
+lose ones when slices are added, so are all their supersets.
+                                                                     
+
+                                                                     
+</p>
+<p><img alt="Algorithm" class="algobox" src="main_web32x.svg"/><a id="x9-73002r1"></a><a id="x9-73003r19"></a><a id="x9-73004r1"></a><a id="x9-73005r2"></a><a id="x9-73006r3"></a><a id="x9-73007r4"></a><a id="x9-73008r5"></a><a id="x9-73009r6"></a><a id="x9-73010r7"></a>
+</p><!-- l. 84 --><p class="indent">   The number of subsets of the peeled dimension is
+<!-- l. 84 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mn>2</mn></mrow><mrow><msub><mrow><mi>n</mi></mrow><mrow><mi>d</mi></mrow></msub></mrow></msup></math>, so
+the scheme suits arrays with one short dimension, which is the common case: a
+few time points, threshold levels, periods or replicates. The test suite of the
+package checks the result against a brute-force enumeration on small random
+arrays.
+</p>
+<div class="box example">
+<a id="x9-73011r2"></a>
+<!-- l. 86 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 6.2: Closed 3-sets with and without noise</span>
+</p><!-- l. 87 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Task. </span>Three overlapping all-ones blocks of about
+<!-- l. 87 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>12</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>9</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>4</mn></mrow></math> cells are planted
+in a simulated <!-- l. 87 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>40</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>30</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>8</mn></mrow></math>
+binary array with background density 0.05. How many closed 3-sets of at least
+<!-- l. 87 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>3</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>2</mn></mrow></math> cells
+are there, without noise and with noise inside the blocks?
+</p>
+<!-- l. 89 --><pre class="lstinputlisting" id="listing-72"><span class="label"><a id="x9-73013r19"></a></span><span style="color:#000000"><span class="ec-lmtt-9">X</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">truth = bk.datasets.make_planted_blocks(</span> 
+</span><span class="label"><a id="x9-73014r20"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">(40, 30, 8),</span> 
+</span><span class="label"><a id="x9-73015r21"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">n_blocks=3,</span> 
+</span><span class="label"><a id="x9-73016r22"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">kind=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">binary</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x9-73017r23"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">noise=0.0,</span> 
+</span><span class="label"><a id="x9-73018r24"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">background=0.05,</span> 
+</span><span class="label"><a id="x9-73019r25"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">overlap=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x9-73020r26"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">random_state=2,</span> 
+</span><span class="label"><a id="x9-73021r27"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">block_size=[(8, 12), (6, 10), (3, 4)],</span> 
+</span><span class="label"><a id="x9-73022r28"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x9-73023r29"></a></span><span style="color:#000000"><span class="ec-lmtt-9">t</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= time.perf_counter()</span> 
+</span><span class="label"><a id="x9-73024r30"></a></span><span style="color:#000000"><span class="ec-lmtt-9">nsets</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.ClosedNSets(min_sizes=(3, 3, 2)).fit(X).blocks_</span> 
+</span><span class="label"><a id="x9-73025r31"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x9-73026r32"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">len</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">nsets</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x9-73027r33"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">closed</span></span><span style="color:#008662"> <span class="ec-lmtt-9">3-sets in"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x9-73028r34"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">time</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">perf_counter</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"> <span class="ec-lmtt-9">- t, 2),</span> 
+</span><span class="label"><a id="x9-73029r35"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">s</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x9-73030r36"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x9-73031r37"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">planted</span></span><span style="color:#008662"><span class="ec-lmtt-9">:</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">[b.shape</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">b</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">truth])</span> 
+</span><span class="label"><a id="x9-73032r38"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">largest</span></span><span style="color:#008662"><span class="ec-lmtt-9">:</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">[b.shape</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">b</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">nsets.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">sorted</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">size</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">[:5]])</span></span> 
+<span class="label"><a id="x9-73033r39"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">recovery</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">bk</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">metrics</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">recovery</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">nsets</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">truth), 2))</span></span>
+   </pre>
+<!-- l. 89 --><p class="noindent"><span class="ec-lmr-8">Example
+                                          </span><span class="ec-lmtt-8">08_multiway/plot_01_closed_nsets</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/08_multiway/plot_01_closed_nsets.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 89 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/08_multiway/plot_01_closed_nsets.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p><!-- l. 91 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>Without noise, 19 closed 3-sets of at least
+<!-- l. 91 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>3</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>2</mn></mrow></math>
+cells exist, found in a few hundredths of a second. The three largest are
+the planted blocks, and the recovery is 1.0. The other sixteen are the
+overlaps of the planted blocks, which are closed in their own right
+(<!-- l. 91 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>9</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>10</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>2</mn></mrow></math>,
+<!-- l. 91 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>8</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>11</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>2</mn></mrow></math> and
+smaller), and a few chance blocks of the background. Figure <a href="#x9-73036r3">6.3</a> shows the array
+summed over the slices of the largest block, with the three largest 3-sets
+projected onto the rows and columns, and the density of every slice; the slices of
+the block are not the densest ones, which is why the slices cannot be chosen by
+their density alone.
+</p>
+<figure class="figure">
+<!-- l. 93 --><p class="noindent"><img alt="Figure 6.3" class="exfig" src="figures/08_multiway/plot_01_closed_nsets_1.png"/> <a id="x9-73036r3"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 6.3. </span></span><span class="content"><span class="ec-lmr-10">Left: the array summed over the slices of the largest closed 3-set,
+rows and columns reordered, with the three largest 3-sets. Right: the density of the
+slices; the slices of the largest 3-set (blue) are not the densest ones.</span> </span></figcaption><!-- tex4ht:label?: x9-73036r3  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/08_multiway/plot_01_closed_nsets.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/08_multiway/plot_01_closed_nsets.html" target="_blank" rel="noopener">Example <code>plot_01_closed_nsets.py</code> in the gallery</a></p></figure>
+<!-- l. 95 --><p class="indent">   The weakness of exact enumeration, already seen in two dimensions, is
+stronger in three:
+</p>
+<!-- l. 97 --><pre class="lstinputlisting" id="listing-73"><span class="label"><a id="x9-73038r47"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">noise</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">(0.0, 0.05, 0.1):</span> 
+</span><span class="label"><a id="x9-73039r48"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">Xn = bk.datasets.make_planted_blocks(</span> 
+</span><span class="label"><a id="x9-73040r49"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">(40, 30, 8),</span> 
+</span><span class="label"><a id="x9-73041r50"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">n_blocks=3,</span> 
+</span><span class="label"><a id="x9-73042r51"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">kind=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">binary</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x9-73043r52"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">noise=noise,</span> 
+</span><span class="label"><a id="x9-73044r53"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">background=0.05,</span> 
+</span><span class="label"><a id="x9-73045r54"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">overlap=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x9-73046r55"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">random_state=2,</span> 
+</span><span class="label"><a id="x9-73047r56"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">block_size=[(8, 12), (6, 10), (3, 4)],</span> 
+</span><span class="label"><a id="x9-73048r57"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">)[0]</span> 
+</span><span class="label"><a id="x9-73049r58"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">found = bk.ClosedNSets(min_sizes=(3, 3, 2)).fit(Xn).blocks_</span> 
+</span><span class="label"><a id="x9-73050r59"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">rec = bk.metrics.recovery(found, truth)</span> 
+</span><span class="label"><a id="x9-73051r60"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x9-73052r61"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">noise</span></span><span style="color:#008662"> <span class="ec-lmtt-9">{noise:.2f}: {len(found):5d} closed 3-sets,"</span> 
+</span><span class="label"><a id="x9-73053r62"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"> <span class="ec-lmtt-9">recovery {rec:.2f}"</span> 
+</span><span class="label"><a id="x9-73054r63"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 97 --><p class="noindent"><span class="ec-lmr-8">Example
+                                          </span><span class="ec-lmtt-8">08_multiway/plot_01_closed_nsets</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/08_multiway/plot_01_closed_nsets.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 97 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/08_multiway/plot_01_closed_nsets.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p><!-- l. 99 --><p class="indent">   With 5% of the block cells flipped to zero, the number of closed 3-sets jumps
+from 19 to 1902, and the recovery drops to 0.31; with 10% it is 0.22. A block of
+<!-- l. 99 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>12</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>9</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>4</mn> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>432</mn></mrow></math> cells
+with 5% noise has about 22 zeros, each of which splits it, and the pieces can be
+combined in many ways along three dimensions.
+</p><!-- l. 101 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Lesson. </span>Exact enumeration in three dimensions is fast and exact on clean
+data and explodes on noisy data. Two remedies are the same as in two
+dimensions: aggregate the fragments (chapter <a href="05-factors-layers-and-fuzzy-blocks.html#x8-610005">5</a>), or look for dense instead
+of complete blocks. The next sections develop the second remedy with
+Boolean tensor factorization, which explains the array with a few blocks and
+tolerates errors, and with MDMBC, which grows blocks under a purity
+constraint.
+</p>
+</div>
+<h3 class="sectionHead" id="sec-6-2"><span class="titlemark">6.2   </span> <a id="x9-740006.2"></a>Boolean tensor factorization</h3>
+<!-- l. 106 --><p class="noindent">Enumeration lists every complete block and drowns in noise. Factorization turns
+the question round: instead of all blocks, it asks for the few blocks whose union
+reproduces the array best, and it counts the cells where the union and the
+array disagree. This section extends the Boolean factors of section <a href="02-binary-blocks.html#x5-250002.5">2.5</a> to
+arrays.
+                                                                     
+
+                                                                     
+</p><!-- l. 108 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">6.2.1   </span> <a id="x9-750006.2.1"></a>The Boolean CP decomposition</h4>
+<!-- l. 110 --><p class="noindent">The CP decomposition writes a real tensor as a sum of rank-one tensors, each the
+outer product of one vector per dimension [<a id="x9-75001"></a><a href="bibliography.html#cite.0@kolda:2009">67</a>]. Its Boolean counterpart replaces
+the vectors by binary indicators and the sum by the logical OR [<a id="x9-75002"></a><a href="bibliography.html#cite.0@miettinen:2011">68</a>]:
+</p><table class="equation"><tr><td>
+<!-- l. 111 --><p class="indent">
+</p><!-- l. 111 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x9-75003r1"></mstyle><!-- endlabel --><mstyle mathvariant="bold"><mi>B</mi></mstyle> <mo class="MathClass-rel" stretchy="false">≈</mo><munderover accent="false" accentunder="false"><mrow><mo>∨</mo>
+</mrow><mrow><mi>r</mi><mo class="MathClass-rel" stretchy="false">=</mo><mn>1</mn></mrow><mrow><mi>R</mi></mrow></munderover><msub><mrow><mstyle mathvariant="bold"><mi>a</mi></mstyle></mrow><mrow>
+<mi>r</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">∘</mo><msub><mrow><mstyle mathvariant="bold"><mi>b</mi></mstyle></mrow><mrow><mi>r</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">∘</mo><msub><mrow><mstyle mathvariant="bold"><mi>c</mi></mstyle></mrow><mrow><mi>r</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="qquad" width="2em"></mspace><msub><mrow><mrow><mo class="MathClass-open" fence="true" mathsize="1.61em">(</mo><mrow><msub><mrow><mo>∨</mo>
+</mrow><mrow><mi>r</mi></mrow></msub><msub><mrow><mstyle mathvariant="bold"><mi>a</mi></mstyle></mrow><mrow><mi>r</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">∘</mo><msub><mrow><mstyle mathvariant="bold"><mi>b</mi></mstyle></mrow><mrow><mi>r</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">∘</mo><msub><mrow><mstyle mathvariant="bold"><mi>c</mi></mstyle></mrow><mrow><mi>r</mi></mrow></msub></mrow><mo class="MathClass-close" fence="true" mathsize="1.61em">)</mo></mrow></mrow><mrow><mi mathvariant="italic">ijk</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo><msub><mrow><mo> ∨</mo>
+</mrow><mrow><mi>r</mi></mrow></msub><msub><mrow><mi>a</mi></mrow><mrow><mi mathvariant="italic">ir</mi></mrow></msub><mspace class="thinspace" width="0.17em"></mspace><msub><mrow><mi>b</mi></mrow><mrow><mi mathvariant="italic">jr</mi></mrow></msub><mspace class="thinspace" width="0.17em"></mspace><msub><mrow><mi>c</mi></mrow><mrow><mi mathvariant="italic">kr</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(6.1)</td></tr></table>
+<!-- l. 115 --><p class="indent">   for three dimensions and analogously for more. Each rank-one component
+<!-- l. 115 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mstyle mathvariant="bold"><mi>a</mi></mstyle></mrow><mrow><mi>r</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">∘</mo><msub><mrow><mstyle mathvariant="bold"><mi>b</mi></mstyle></mrow><mrow><mi>r</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">∘</mo><msub><mrow><mstyle mathvariant="bold"><mi>c</mi></mstyle></mrow><mrow><mi>r</mi></mrow></msub></mrow></math> is the indicator of a
+block: the rows with <!-- l. 115 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi mathvariant="italic">ir</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow></math>,
+the columns with <!-- l. 115 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>b</mi></mrow><mrow><mi mathvariant="italic">jr</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow></math>
+and the slices with <!-- l. 115 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>c</mi></mrow><mrow><mi mathvariant="italic">kr</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow></math>.
+The quality of the decomposition is the number of cells in which the two sides of
+(<a href="#x9-75003r1">6.1<!-- tex4ht:ref: eq:boolean:cp  --></a>) differ. A one of the data outside every block costs as much as a zero
+inside a block, so the model tolerates noise in both directions: it does
+not need complete blocks, only blocks that are worth more than they
+cost.
+</p><!-- l. 117 --><p class="indent">   Finding the best decomposition is NP-hard even for two dimensions [<a id="x9-75004"></a><a href="bibliography.html#cite.0@miettinen:2008">13</a>, <a href="bibliography.html#cite.0@miettinen:2011">68</a>].
+The package uses Boolean alternating least squares: the factor matrices are
+updated one entry at a time, and an entry is flipped whenever the flip lowers the
+number of disagreements, until no flip helps. The result depends on the starting
+point, which is where Walk’n’Merge comes in.
+</p><!-- l. 119 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">6.2.2   </span> <a id="x9-760006.2.2"></a>Walk’n’Merge</h4>
+<!-- l. 121 --><p class="noindent">Erdős and Miettinen observed that a dense block of a binary tensor is a dense
+region of a graph [<a id="x9-76001"></a><a href="bibliography.html#cite.0@erdos:2013">69</a>]. The nodes of the graph are the ones of the tensor, and two
+ones are adjacent when they differ in exactly one coordinate. Inside a dense block
+every one has many neighbours, all inside the block, so a random walk that starts
+there tends to stay there. Walk’n’Merge starts many short random walks from
+random ones, takes the coordinates visited by each walk as a candidate block,
+trims the candidate to a sub-block whose density is at least <span class="ec-lmtt-10x-x-109">min_density</span>, and
+finally merges candidates as long as the merged block stays dense enough.
+The output is a set of dense blocks, typically more than needed and
+partly overlapping, which <span class="ec-lmtt-10x-x-109">BooleanCP(init="walk") </span>uses as its initial
+components.
+</p>
+<p><img alt="Algorithm" class="algobox" src="main_web33x.svg"/><a id="x9-76002r2"></a><a id="x9-76003r20"></a><a id="x9-76004r1"></a><a id="x9-76005r2"></a><a id="x9-76006r3"></a><a id="x9-76007r4"></a><a id="x9-76008r5"></a><a id="x9-76009r6"></a><a id="x9-76010r7"></a><a id="x9-76011r8"></a><a id="x9-76012r9"></a>
+</p><div class="box example">
+<a id="x9-76013r3"></a>
+<!-- l. 139 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 6.3: Boolean factors of a noisy array</span>
+</p><!-- l. 140 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Task. </span>Factorize the array of example <a href="#x9-73011r2">6.2</a> with 10% of the block cells flipped to
+zero, where the enumeration returned more than 1800 closed 3-sets with a
+recovery of 0.22, and choose the rank.
+</p>
+<!-- l. 142 --><pre class="lstinputlisting" id="listing-74"><span class="label"><a id="x9-76015r18"></a></span><span style="color:#000000"><span class="ec-lmtt-9">X</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">truth = bk.datasets.make_planted_blocks(</span> 
+</span><span class="label"><a id="x9-76016r19"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">(40, 30, 8),</span> 
+</span><span class="label"><a id="x9-76017r20"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">n_blocks=3,</span> 
+</span><span class="label"><a id="x9-76018r21"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">kind=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">binary</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x9-76019r22"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">noise=0.1,</span> 
+</span><span class="label"><a id="x9-76020r23"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">background=0.05,</span> 
+</span><span class="label"><a id="x9-76021r24"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">overlap=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x9-76022r25"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">random_state=2,</span> 
+</span><span class="label"><a id="x9-76023r26"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">block_size=[(8, 12), (6, 10), (3, 4)],</span> 
+</span><span class="label"><a id="x9-76024r27"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x9-76025r28"></a></span><span style="color:#000000"><span class="ec-lmtt-9">walk</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.WalkNMerge(n_walks=300, min_density=0.8, random_state=0).fit(</span> 
+</span><span class="label"><a id="x9-76026r29"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">X</span> 
+</span><span class="label"><a id="x9-76027r30"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x9-76028r31"></a></span><span style="color:#000000"><span class="ec-lmtt-9">cp</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.BooleanCP(rank=3, init=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">walk</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">random_state=0).fit(X)</span> 
+</span><span class="label"><a id="x9-76029r32"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">name, m</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">[(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">Walk</span></span><span style="color:#008662"><span class="ec-lmtt-9">’</span></span><span style="color:#008662"><span class="ec-lmtt-9">n</span></span><span style="color:#008662"><span class="ec-lmtt-9">’</span></span><span style="color:#008662"><span class="ec-lmtt-9">Merge</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">walk), (</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">BooleanCP</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">cp)]:</span> 
+</span><span class="label"><a id="x9-76030r33"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">rec = bk.metrics.recovery(m.blocks_, truth)</span> 
+</span><span class="label"><a id="x9-76031r34"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">rel = bk.metrics.relevance(m.blocks_, truth)</span> 
+</span><span class="label"><a id="x9-76032r35"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x9-76033r36"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">{</span></span><span style="color:#008662"><span class="ec-lmtt-9">name</span></span><span style="color:#008662"><span class="ec-lmtt-9">:13</span></span><span style="color:#008662"><span class="ec-lmtt-9">s</span></span><span style="color:#008662"><span class="ec-lmtt-9">}</span></span><span style="color:#008662"> <span class="ec-lmtt-9">blocks {len(m.blocks_):3d}  recovery {rec:.2f}"</span> 
+</span><span class="label"><a id="x9-76034r37"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662">  <span class="ec-lmtt-9">relevance {rel:.2f}"</span> 
+</span><span class="label"><a id="x9-76035r38"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">)</span> 
+</span><span class="label"><a id="x9-76036r39"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x9-76037r40"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">cells</span></span><span style="color:#008662"> <span class="ec-lmtt-9">not explained by the CP model:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x9-76038r41"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">cp.reconstruction_error_,</span> 
+</span><span class="label"><a id="x9-76039r42"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">of</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x9-76040r43"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">int</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">X</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">sum</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x9-76041r44"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">ones</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x9-76042r45"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 142 --><p class="noindent"><span class="ec-lmr-8">Example
+                                         </span><span class="ec-lmtt-8">08_multiway/plot_02_boolean_tensor</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/08_multiway/plot_02_boolean_tensor.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 142 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/08_multiway/plot_02_boolean_tensor.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p><!-- l. 144 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>Walk’n’Merge finds 55 dense blocks; they cover the planted blocks well
+(recovery 0.86) but most of them are pieces or variants (relevance 0.27). The
+Boolean CP decomposition of rank 3, started from the three largest of them,
+finds the three planted blocks exactly: recovery and relevance 1.00 (fig. <a href="#x9-76053r4">6.4</a>,
+right). It leaves 530 cells in error: the zeros inside the blocks that the noise
+created and the ones of the background, which no block of reasonable size can
+explain.
+</p><!-- l. 146 --><p class="indent">   The number of cells in error can only decrease with the rank, so it cannot
+choose the rank by its minimum. Its shape can:
+</p>
+<!-- l. 148 --><pre class="lstinputlisting" id="listing-75"><span class="label"><a id="x9-76046r53"></a></span><span style="color:#000000"><span class="ec-lmtt-9">errors</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= []</span> 
+</span><span class="label"><a id="x9-76047r54"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">rank</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">range</span></span><span style="color:#000000"><span class="ec-lmtt-9">(1,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">7):</span> 
+</span><span class="label"><a id="x9-76048r55"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">m = bk.BooleanCP(rank=rank, init=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">walk</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">random_state=0).fit(X)</span> 
+</span><span class="label"><a id="x9-76049r56"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">errors.append(m.reconstruction_error_)</span> 
+</span><span class="label"><a id="x9-76050r57"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">reconstruction</span></span><span style="color:#008662"> <span class="ec-lmtt-9">errors for ranks 1-6:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">errors)</span></span>
+   </pre>
+<!-- l. 148 --><p class="noindent"><span class="ec-lmr-8">Example
+                                         </span><span class="ec-lmtt-8">08_multiway/plot_02_boolean_tensor</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/08_multiway/plot_02_boolean_tensor.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 148 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/08_multiway/plot_02_boolean_tensor.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p><!-- l. 150 --><p class="indent">   From rank 1 to 3 every component removes about 300 errors; from
+rank 3 to 6 the error stays at 530, apart from a single cell. The elbow
+at 3 is the planted rank (fig. <a href="#x9-76053r4">6.4</a>, left). A more formal choice uses the
+minimum description length of chapter <a href="05-factors-layers-and-fuzzy-blocks.html#x8-610005">5</a>: a component is worth adding
+when the bits saved on the error cells exceed the bits needed to describe
+it. Because the further components here save nothing, the two criteria
+agree.
+</p>
+<figure class="figure">
+<!-- l. 152 --><p class="noindent"><img alt="Figure 6.4" class="exfig" src="figures/08_multiway/plot_02_boolean_tensor_1.png"/> <a id="x9-76053r4"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 6.4. </span></span><span class="content"><span class="ec-lmr-10">Left: the number of cells in error of the Boolean CP model by rank,
+with a clear elbow at the planted rank 3. Right: the Jaccard similarity of the three
+rank-3 components with the three planted blocks.</span> </span></figcaption><!-- tex4ht:label?: x9-76053r4  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/08_multiway/plot_02_boolean_tensor.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/08_multiway/plot_02_boolean_tensor.html" target="_blank" rel="noopener">Example <code>plot_02_boolean_tensor.py</code> in the gallery</a></p></figure>
+<!-- l. 154 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Lesson. </span>A few Boolean blocks explain a noisy array that enumeration shatters
+into thousands of pieces; the elbow of the error, or its description length, chooses
+their number.
+</p>
+</div>
+<!-- l. 157 --><p class="indent">   The two approaches answer different questions. Enumeration answers “which
+complete blocks exist?”, and it answers it exactly; its output is large and
+has to be summarised. Factorization answers “which few blocks explain
+the data best?”, and it answers it approximately; its output is small
+but depends on the rank and on the starting point. For noisy data the
+second question is usually the better one, and the Walk’n’Merge start
+makes the answer reproducible enough for practice. For clean or carefully
+binarized data the first question gives guarantees that a factorization
+cannot.
+</p>
+<h3 class="sectionHead" id="sec-6-3"><span class="titlemark">6.3   </span> <a id="x9-770006.3"></a>Dense blocks: multidimensional multiblock clustering</h3>
+<!-- l. 161 --><p class="noindent">The exact methods of sections <a href="02-binary-blocks.html#x5-220002.3">2.3</a> and <a href="#x9-720006.1">6.1</a> look for complete blocks and break
+down when a block has a few zeros; the factorization of section <a href="#x9-740006.2">6.2</a> needs the
+number of blocks and explains the whole array. MDMBC takes a third route [<a id="x9-77001"></a><a href="bibliography.html#cite.0@kosztyan:2022">25</a>].
+A block is any sub-array whose share of ones, its <span class="ec-lmri-10x-x-109">purity</span>, is high enough; blocks
+may overlap; their number is not given in advance but found by a randomised
+search from many starting points; and every block is then checked statistically,
+dimension by dimension. The method was designed for high-dimensional, sparse
+binary data, where both enumeration and factorization become impractical: data
+of many categories in several dimensions, of which only a small share are
+ones.
+</p><!-- l. 163 --><p class="indent">   The key to the method is its representation. A block of an
+<!-- l. 163 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>N</mi></math>-way array
+<!-- l. 163 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>B</mi></mstyle> <mo class="MathClass-rel" stretchy="false">∈</mo><msup><mrow><mo class="MathClass-open" stretchy="false">{</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">}</mo></mrow><mrow><msub><mrow><mi>n</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-bin" stretchy="false">×</mo><mo class="MathClass-rel" stretchy="false">⋯</mo><mo class="MathClass-bin" stretchy="false">×</mo><msub><mrow><mi>n</mi></mrow><mrow><mi>N</mi></mrow></msub></mrow></msup></mrow></math> is coded by
+<!-- l. 163 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>N</mi></math> binary vectors
+<!-- l. 163 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mstyle mathvariant="bold"><mi>v</mi></mstyle></mrow><mrow><mi>d</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">∈</mo><msup><mrow><mo class="MathClass-open" stretchy="false">{</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">}</mo></mrow><mrow><msub><mrow><mi>n</mi></mrow><mrow><mi>d</mi></mrow></msub></mrow></msup></mrow></math>, one per
+dimension, with <!-- l. 163 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>v</mi></mrow><mrow><mi mathvariant="italic">di</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow></math>
+when category <!-- l. 163 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>i</mi></math>
+of dimension <!-- l. 163 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>d</mi></math>
+                                                                     
+
+                                                                     
+belongs to the block (fig. <a href="#x9-77002r5">6.5</a>). The block is their outer product,
+<!-- l. 163 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mstyle mathvariant="bold"><mi>v</mi></mstyle></mrow><mrow><mn>1</mn></mrow></msub> <mo class="MathClass-bin" stretchy="false">∘</mo><mo class="MathClass-rel" stretchy="false">⋯</mo> <mo class="MathClass-bin" stretchy="false">∘</mo><msub><mrow><mstyle mathvariant="bold"><mi>v</mi></mstyle></mrow><mrow><mi>N</mi></mrow></msub></mrow></math>, so it takes
+<!-- l. 163 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>d</mi></mrow></msub><msub><mrow><mi>n</mi></mrow><mrow><mi>d</mi></mrow></msub></mrow></math> bits to describe
+a block of up to <!-- l. 163 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi class="MathClass-op">∏</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>d</mi></mrow></msub><msub><mrow><mi>n</mi></mrow><mrow><mi>d</mi></mrow></msub></mrow></math>
+cells, and the search moves in the space of these vectors rather than in the space
+of cells.
+</p>
+<figure class="figure">
+<!-- l. 166 --><p class="noindent"><img alt="Figure 6.5" src="main_web34x.svg"/>
+<a id="x9-77002r5"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 6.5. </span></span><span class="content"><span class="ec-lmr-10">The compact representation of a three-way block: one binary vector
+per dimension; the block is their outer product (shown for one slice).</span>
+</span></figcaption><!-- tex4ht:label?: x9-77002r5  -->
+</figure>
+<h4 class="subsectionHead"><span class="titlemark">6.3.1   </span> <a id="x9-780006.3.1"></a>Hill climbing under a purity constraint</h4>
+<!-- l. 185 --><p class="noindent">The search starts from a <span class="ec-lmri-10x-x-109">core</span>, a single one of the array chosen at random, and grows
+it into a block by re-estimating the vectors one dimension at a time. For dimension
+<!-- l. 185 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>d</mi></math>, every
+category <!-- l. 185 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>i</mi></math>
+is judged by its <span class="ec-lmri-10x-x-109">slice density</span>: the share of ones in the slice of the block at
+<!-- l. 185 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>i</mi></math>, that is, in the cells
+whose coordinate <!-- l. 185 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>d</mi></math>
+is <!-- l. 185 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>i</mi></math>
+and whose other coordinates are in the block, </p><table class="equation"><tr><td>
+<!-- l. 186 --><p class="indent">
+</p><!-- l. 186 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x9-78001r2"></mstyle><!-- endlabel --><msub><mrow><mi>p</mi></mrow><mrow><mi mathvariant="italic">di</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow><mn>1</mn></mrow>
+<mrow><msub><mrow><mo>∏</mo>
+</mrow><mrow><mi mathvariant="italic">d′</mi><mo class="MathClass-rel" stretchy="false">≠</mo><mi>d</mi></mrow></msub><mo class="MathClass-rel" stretchy="false">|</mo><msub><mrow><mstyle mathvariant="script"><mi>M</mi></mstyle></mrow><mrow><mi mathvariant="italic">d′</mi></mrow></msub><mo class="MathClass-rel" stretchy="false">|</mo></mrow></mfrac><msub><mrow><mo>∑</mo>
+</mrow><mrow>
+<mtable class="subarray-c" columnalign="center" rowspacing="0"><mtr><mtd><msub><mrow><mi>i</mi></mrow><mrow><mi mathvariant="italic">d′</mi></mrow></msub><mo class="MathClass-rel" stretchy="false">∈</mo><msub><mrow><mstyle mathvariant="script"><mi>M</mi></mstyle></mrow><mrow><mi mathvariant="italic">d′</mi></mrow></msub>
+</mtd></mtr><mtr><mtd><mi mathvariant="italic">d′</mi><mo class="MathClass-rel" stretchy="false">≠</mo><mi>d</mi>
+</mtd></mtr> </mtable></mrow></msub><mstyle mathvariant="bold"><mi>B</mi></mstyle><mo class="MathClass-open" stretchy="false">[</mo><msub><mrow><mi>i</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mo>…</mo><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>i</mi></mrow><mrow><mi>d</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>i</mi></mrow><mrow><mi>d</mi><mo class="MathClass-bin" stretchy="false">+</mo><mn>1</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mo>…</mo><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>i</mi></mrow><mrow><mi>N</mi></mrow></msub><mo class="MathClass-close" stretchy="false">]</mo><mo class="MathClass-punc" stretchy="false">.</mo>
+</mrow></math></td><td class="eq-no">(6.2)</td></tr></table>
+<!-- l. 189 --><p class="indent">   Category <!-- l. 189 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>i</mi></math> is in
+the block when <!-- l. 189 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>p</mi></mrow><mrow><mi mathvariant="italic">di</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">≥</mo><msub><mrow><mi>t</mi></mrow><mrow><mi>r</mi></mrow></msub></mrow></math>,
+the minimum purity. The dimensions are visited in random order,
+each vector is replaced by the set of categories that pass the test,
+and the visits repeat until no vector changes. The result is a block
+in which every slice, in every dimension, has at least the share
+<!-- l. 189 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>t</mi></mrow><mrow><mi>r</mi></mrow></msub></math>
+of ones; the purity of the whole block is then at least
+<!-- l. 189 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>t</mi></mrow><mrow><mi>r</mi></mrow></msub></math> as
+well. Blocks with too few categories in a dimension, or too few cells, are
+discarded as noise.
+</p>
+<p><img alt="Algorithm" class="algobox" src="main_web35x.svg"/><a id="x9-78002r3"></a><a id="x9-78003r21"></a><a id="x9-78004r1"></a><a id="x9-78005r2"></a><a id="x9-78006r3"></a><a id="x9-78007r4"></a><a id="x9-78008r5"></a><a id="x9-78009r6"></a><a id="x9-78010r7"></a><a id="x9-78011r8"></a><a id="x9-78012r9"></a>
+</p><div class="box example">
+<a id="x9-78013r4"></a>
+<!-- l. 209 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 6.4: One hill climb, slice by slice</span>
+</p><!-- l. 210 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Task. </span>Grow a block of purity at least
+<!-- l. 210 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>t</mi></mrow><mrow><mi>r</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.8</mn></mrow></math> in
+the four-week baskets of example <a href="#x9-72004r1">6.1</a>, starting from a single one: Anna bought
+bread in week 0.
+</p><!-- l. 212 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Computation. </span>The slice densities (<a href="#x9-78001r2">6.2<!-- tex4ht:ref: eq:mdmbc:slice  --></a>) are computed by taking the current
+members in all other dimensions and averaging; each dimension in turn keeps the
+categories whose density reaches 0.8.
+</p>
+<!-- l. 214 --><pre class="lstinputlisting" id="listing-76"><span class="label"><a id="x9-78015r33"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">def</span></span><span style="color:#000000"> <span class="ec-lmtt-9">slice_density(T, sets, d):</span> 
+</span><span class="label"><a id="x9-78016r34"></a></span><span style="color:#000000">    </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">"""</span></span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">Share</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">of ones in the slice of every category of dimension d."""</span> 
+</span><span class="label"><a id="x9-78017r35"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">sub = T</span> 
+</span><span class="label"><a id="x9-78018r36"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">e</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">range</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">T</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">ndim</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span> 
+<span class="label"><a id="x9-78019r37"></a></span><span style="color:#000000">        </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">if</span></span><span style="color:#000000"> <span class="ec-lmtt-9">e != d:</span> 
+</span><span class="label"><a id="x9-78020r38"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">sub = np.take(sub,</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">sorted</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">sets</span></span><span style="color:#000000"><span class="ec-lmtt-9">[</span></span><span style="color:#000000"><span class="ec-lmtt-9">e</span></span><span style="color:#000000"><span class="ec-lmtt-9">])</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">axis=e)</span> 
+</span><span class="label"><a id="x9-78021r39"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">other =</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">tuple</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">e</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">e</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">range</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">T</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">ndim</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">if</span></span><span style="color:#000000"> <span class="ec-lmtt-9">e != d)</span> 
+</span><span class="label"><a id="x9-78022r40"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">return</span></span><span style="color:#000000"> <span class="ec-lmtt-9">sub.mean(axis=other)</span> 
+</span><span class="label"><a id="x9-78023r41"></a></span> 
+<span class="label"><a id="x9-78024r42"></a></span> 
+<span class="label"><a id="x9-78025r43"></a></span><span style="color:#000000"><span class="ec-lmtt-9">t</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= 0.8</span> 
+</span><span class="label"><a id="x9-78026r44"></a></span><span style="color:#000000"><span class="ec-lmtt-9">sets</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= [{0}, {0}, {0}]</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">core: Anna bought bread in week 0</span> 
+</span><span class="label"><a id="x9-78027r45"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">sweep</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">range</span></span><span style="color:#000000"><span class="ec-lmtt-9">(3)</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span> 
+<span class="label"><a id="x9-78028r46"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">changed =</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">False</span></span> 
+<span class="label"><a id="x9-78029r47"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">d, name</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">enumerate</span></span><span style="color:#000000"><span class="ec-lmtt-9">([</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">customers</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">products</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">weeks</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">])</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span> 
+<span class="label"><a id="x9-78030r48"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">p = slice_density(T, sets, d)</span> 
+</span><span class="label"><a id="x9-78031r49"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">new =</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">set</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">np</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">flatnonzero</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">p</span></span><span style="color:#000000"> <span class="ec-lmtt-9">&gt;= t).tolist())</span> 
+</span><span class="label"><a id="x9-78032r50"></a></span><span style="color:#000000">        </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x9-78033r51"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sweep</span></span><span style="color:#008662"> <span class="ec-lmtt-9">{sweep}, {name:9s}: densities {p.round(2).tolist()}"</span> 
+</span><span class="label"><a id="x9-78034r52"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"> <span class="ec-lmtt-9">-&gt; {sorted(new)}"</span> 
+</span><span class="label"><a id="x9-78035r53"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">)</span> 
+</span><span class="label"><a id="x9-78036r54"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">changed |= new != sets[d]</span> 
+</span><span class="label"><a id="x9-78037r55"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">sets[d] = new</span> 
+</span><span class="label"><a id="x9-78038r56"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">if</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">not</span></span><span style="color:#000000"> <span class="ec-lmtt-9">changed:</span> 
+</span><span class="label"><a id="x9-78039r57"></a></span><span style="color:#000000">        </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">break</span></span> 
+<span class="label"><a id="x9-78040r58"></a></span><span style="color:#000000"><span class="ec-lmtt-9">cells</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= T[np.ix_(*[</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">sorted</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">s</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">s</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">sets])]</span> 
+</span><span class="label"><a id="x9-78041r59"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x9-78042r60"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">block</span></span><span style="color:#008662"><span class="ec-lmtt-9">:</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x9-78043r61"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">[</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">sorted</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">s</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">s</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">sets],</span> 
+</span><span class="label"><a id="x9-78044r62"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"> <span class="ec-lmtt-9">purity"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x9-78045r63"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">cells</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">mean</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">3),</span> 
+</span><span class="label"><a id="x9-78046r64"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 214 --><p class="noindent"><span class="ec-lmr-8">Example
+                                         </span><span class="ec-lmtt-8">08_multiway/plot_00_multiway_steps</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/08_multiway/plot_00_multiway_steps.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 214 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/08_multiway/plot_00_multiway_steps.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p><!-- l. 216 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>In the first sweep the core is a single cell, so the customer densities are
+simply Anna’s week-0 bread purchase for every customer: Anna, Bence, Csilla,
+Dani and Hanna bought bread in week 0, and all five enter. With these five
+customers in week 0, bread (1.0), butter (0.8) and milk (0.8) reach the threshold;
+coffee (0.4) and sugar (0.6) do not. With five customers and three products,
+weeks 0–2 have densities 0.87, 0.80 and 0.87 and enter; week 3, without breakfast,
+has 0.07. In the second sweep Hanna’s density falls to 0.33 — she buys bread
+but not butter or milk — and she leaves. Bence stays with 0.89 despite
+the bread he skipped in week 1. The third sweep changes nothing: the
+block is Anna, Bence, Csilla and Dani with bread, butter and milk in
+weeks 0–2, with a purity of 0.972, the one missing purchase out of 36
+cells.
+</p><!-- l. 218 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Lesson. </span>The slice test lets a block grow from one cell to its full extent in two
+sweeps, admits a member with an occasional zero, and removes members that
+were admitted early but do not fit the final block. The breakfast block, which
+enumeration broke into pieces, is found whole.
+</p>
+</div>
+<!-- l. 221 --><p class="indent">   Starting from a single cell may look naive, but the slice test makes the growth
+fast. In the first visit of the first dimension, every category that has a
+one at the other coordinates of the core passes; the block jumps to a
+line of the array, then to a plane, and settles within a few visits at a
+dense block around the core, or vanishes if the core was a stray one of
+the background. Many cores give many blocks, and each real block is
+found from many of its own cells. The final step merges blocks whose cell
+Jaccard similarity exceeds <span class="ec-lmtt-10x-x-109">merge_threshold </span>when their union still has the
+minimum purity, which collapses the many copies of the same block into
+one.
+</p><!-- l. 223 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">6.3.2   </span> <a id="x9-790006.3.2"></a>Population search</h4>
+<!-- l. 225 --><p class="noindent">Hill climbing from random cores finds a block only if some core falls into it and
+climbs to the whole of it rather than to a part. Small blocks and blocks that
+overlap with larger ones are found rarely. The package adds a population-based,
+memetic search <span class="ec-lmtt-10x-x-109">search="population"</span>. A population of blocks, each the
+result of a climb, evolves for a number of generations: the better half
+                                                                     
+
+                                                                     
+(by size, for valid blocks) are parents; a child takes, in every dimension
+independently, the vector of one parent, the other, or their union; a few bits are
+mutated; and every child is refined by hill climbing. An <span class="ec-lmri-10x-x-109">archive </span>keeps
+every valid block met during the search, so that blocks found in early
+generations are not lost when the population converges to the largest
+ones. The archive is merged at the end exactly as the blocks of the hill
+climbing.
+</p>
+<div class="box example">
+<a id="x9-79001r5"></a>
+<!-- l. 227 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 6.5: Hill climbing and population search</span>
+</p><!-- l. 228 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Task. </span>Three blocks with 5% noise are planted in a simulated
+<!-- l. 228 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>80</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>40</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>10</mn></mrow></math> array
+of background density 0.05. Does hill climbing find them, and does the
+population search add anything? How do the purity threshold and the dimension
+tests behave?
+</p>
+<!-- l. 230 --><pre class="lstinputlisting" id="listing-77"><span class="label"><a id="x9-79003r19"></a></span><span style="color:#000000"><span class="ec-lmtt-9">X</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">truth = bk.datasets.make_planted_blocks(</span> 
+</span><span class="label"><a id="x9-79004r20"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">(80, 40, 10),</span> 
+</span><span class="label"><a id="x9-79005r21"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">n_blocks=3,</span> 
+</span><span class="label"><a id="x9-79006r22"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">kind=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">binary</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x9-79007r23"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">noise=0.05,</span> 
+</span><span class="label"><a id="x9-79008r24"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">background=0.05,</span> 
+</span><span class="label"><a id="x9-79009r25"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">random_state=5,</span> 
+</span><span class="label"><a id="x9-79010r26"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x9-79011r27"></a></span><span style="color:#000000"><span class="ec-lmtt-9">models</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {}</span> 
+</span><span class="label"><a id="x9-79012r28"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">search</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">hill</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">population</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span> 
+<span class="label"><a id="x9-79013r29"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">models[search] = bk.MDMBC(</span> 
+</span><span class="label"><a id="x9-79014r30"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">search=search, min_purity=0.85, random_state=0</span> 
+</span><span class="label"><a id="x9-79015r31"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">).fit(X)</span> 
+</span><span class="label"><a id="x9-79016r32"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">rep = bk.metrics.external_report(models[search].blocks_, truth)</span> 
+</span><span class="label"><a id="x9-79017r33"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x9-79018r34"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">{</span></span><span style="color:#008662"><span class="ec-lmtt-9">search</span></span><span style="color:#008662"><span class="ec-lmtt-9">:10</span></span><span style="color:#008662"><span class="ec-lmtt-9">s</span></span><span style="color:#008662"><span class="ec-lmtt-9">}</span></span><span style="color:#008662"> <span class="ec-lmtt-9">blocks {rep[’n_found’]}"</span> 
+</span><span class="label"><a id="x9-79019r35"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662">  <span class="ec-lmtt-9">recovery {rep[’recovery’]:.2f}"</span> 
+</span><span class="label"><a id="x9-79020r36"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662">  <span class="ec-lmtt-9">relevance {rep[’relevance’]:.2f}"</span> 
+</span><span class="label"><a id="x9-79021r37"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 230 --><p class="noindent"><span class="ec-lmr-8">Example
+                                                </span><span class="ec-lmtt-8">08_multiway/plot_03_mdmbc</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/08_multiway/plot_03_mdmbc.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 230 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/08_multiway/plot_03_mdmbc.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p><!-- l. 232 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>On this array with three planted blocks of 5% noise and background
+density 0.05, the hill climbing of the paper finds two of the three (recovery 0.65,
+relevance 0.97: what it finds is right, but it misses one); the population search
+finds all three (recovery 0.98). The price is time: on this array the hill climbing
+takes about a hundredth of a second and the population search, with its
+default 30 blocks and 30 generations, about a third of a second. The purity
+threshold and the tests are discussed in the next two subsections on the same
+data.
+</p><!-- l. 234 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Lesson. </span>Random cores find the large blocks quickly; recombination and an
+archive find the ones that a single climb misses.
+</p>
+</div>
+<!-- l. 237 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">6.3.3   </span> <a id="x9-800006.3.3"></a>The purity threshold</h4>
+<!-- l. 239 --><p class="noindent">The purity <!-- l. 239 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>t</mi></mrow><mrow><mi>r</mi></mrow></msub></math>
+is the one parameter that matters most. It trades completeness against size: a low
+purity admits categories whose slices are half empty and merges blocks with their
+surroundings; a high purity cuts noisy blocks into pieces.
+</p>
+<div class="box example">
+<a id="x9-80001r6"></a>
+<!-- l. 241 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 6.6: The purity threshold</span>
+</p><!-- l. 242 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Task. </span>Rerun MDMBC on the array of example <a href="#x9-79001r5">6.5</a> with purities from 0.6 to
+0.95.
+</p>
+<!-- l. 244 --><pre class="lstinputlisting" id="listing-78"><span class="label"><a id="x9-80003r45"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">t</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">(0.6, 0.7, 0.8, 0.9, 0.95):</span> 
+</span><span class="label"><a id="x9-80004r46"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">m = bk.MDMBC(search=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">population</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">min_purity=t, random_state=0).fit(</span> 
+</span><span class="label"><a id="x9-80005r47"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">X</span> 
+</span><span class="label"><a id="x9-80006r48"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">)</span> 
+</span><span class="label"><a id="x9-80007r49"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">rec = bk.metrics.recovery(m.blocks_, truth)</span> 
+</span><span class="label"><a id="x9-80008r50"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">shape = np.mean([b.shape</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">b</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">m.blocks_], axis=0).</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(1)</span></span> 
+<span class="label"><a id="x9-80009r51"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x9-80010r52"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">min_purity</span></span><span style="color:#008662"> <span class="ec-lmtt-9">{t:.2f}: blocks {len(m.blocks_):2d}"</span> 
+</span><span class="label"><a id="x9-80011r53"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662">  <span class="ec-lmtt-9">recovery {rec:.2f}"</span> 
+</span><span class="label"><a id="x9-80012r54"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662">  <span class="ec-lmtt-9">mean shape {shape}"</span> 
+</span><span class="label"><a id="x9-80013r55"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 244 --><p class="noindent"><span class="ec-lmr-8">Example
+                                                </span><span class="ec-lmtt-8">08_multiway/plot_03_mdmbc</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/08_multiway/plot_03_mdmbc.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 244 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/08_multiway/plot_03_mdmbc.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p><!-- l. 246 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>Between 0.6 and 0.8 the three planted blocks are recovered almost
+perfectly; at 0.9 the recovery falls to 0.90 because rows with more than
+one zero among their block cells drop out; at 0.95 the blocks break into
+six pieces. The planted noise of 5% sets the scale: a purity well below
+<!-- l. 246 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><mstyle class="text"><mtext>noise</mtext></mstyle></mrow></math> keeps
+the blocks whole, and a purity that is too low would start to admit background,
+which here is sparse enough not to matter. Figure <a href="#x9-80016r6">6.6</a> shows the slice densities of
+the first block in its three dimensions: the members are far above the threshold,
+the other categories far below.
+</p>
+<figure class="figure">
+<!-- l. 248 --><p class="noindent"><img alt="Figure 6.6" class="exfig" src="figures/08_multiway/plot_03_mdmbc_1.png"/> <a id="x9-80016r6"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 6.6. </span></span><span class="content"><span class="ec-lmr-10">Slice densities of the first block in its three dimensions; members
+of the block are blue, the dashed line is the purity threshold 0.85. Members and
+non-members are separated by a wide gap.</span> </span></figcaption><!-- tex4ht:label?: x9-80016r6  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/08_multiway/plot_03_mdmbc.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/08_multiway/plot_03_mdmbc.html" target="_blank" rel="noopener">Example <code>plot_03_mdmbc.py</code> in the gallery</a></p></figure>
+<!-- l. 250 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Lesson. </span>Choose the purity somewhat below one minus the expected noise inside
+the blocks; the slice densities of the result show whether the threshold falls into a
+gap.
+</p>
+</div>
+<h4 class="subsectionHead"><span class="titlemark">6.3.4   </span> <a id="x9-810006.3.4"></a>Testing every dimension</h4>
+<!-- l. 255 --><p class="noindent">A dense block is not necessarily a meaningful one. Its rows may be dense
+on its columns because they are dense everywhere, in which case the
+column set adds nothing. Kosztyán et al. therefore tested every
+dimension of a block against its <span class="ec-lmri-10x-x-109">dimensional negation</span>: for dimension
+<!-- l. 255 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>d</mi></math>, the
+cells of the block are compared with the cells that have the same coordinates in
+all other dimensions but a coordinate <span class="ec-lmri-10x-x-109">outside </span>the block in dimension
+<!-- l. 255 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>d</mi></math> [<a id="x9-81001"></a><a href="bibliography.html#cite.0@kosztyan:2022">25</a>].
+If the rows of the block are dense only because the block’s columns are
+dense, the negation in the row dimension (other rows, same columns and
+slices) is dense too, and the test fails. The comparison uses a two-sample
+<!-- l. 255 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>t</mi></math>-test of the means and an
+<!-- l. 255 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>F</mi></math>-test of the variances; with
+many blocks the <!-- l. 255 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>p</mi></math>-values
+are adjusted for multiple testing, by default with the false discovery rate of
+Benjamini and Hochberg [<a id="x9-81002"></a><a href="bibliography.html#cite.0@benjamini:1995">70</a>].
+</p>
+<div class="box example">
+<a id="x9-81003r7"></a>
+<!-- l. 257 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 6.7: Testing every dimension</span>
+</p><!-- l. 258 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Task. </span>Test every dimension of the three blocks of example <a href="#x9-79001r5">6.5</a> against its
+negation.
+</p>
+<!-- l. 260 --><pre class="lstinputlisting" id="listing-79"><span class="label"><a id="x9-81005r63"></a></span><span style="color:#000000"><span class="ec-lmtt-9">model</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= models[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">population</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span> 
+<span class="label"><a id="x9-81006r64"></a></span><span style="color:#000000"><span class="ec-lmtt-9">table</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">significant = bk.significance.dimension_tests(</span> 
+</span><span class="label"><a id="x9-81007r65"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">model.blocks_, X, alternative=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">greater</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span> 
+<span class="label"><a id="x9-81008r66"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x9-81009r67"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x9-81010r68"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">table[</span> 
+</span><span class="label"><a id="x9-81011r69"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">[</span> 
+</span><span class="label"><a id="x9-81012r70"></a></span><span style="color:#000000">            </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">block</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x9-81013r71"></a></span><span style="color:#000000">            </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">dim</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x9-81014r72"></a></span><span style="color:#000000">            </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">mean_in</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x9-81015r73"></a></span><span style="color:#000000">            </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">mean_out</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x9-81016r74"></a></span><span style="color:#000000">            </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">t</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x9-81017r75"></a></span><span style="color:#000000">            </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">p_t_adj</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x9-81018r76"></a></span><span style="color:#000000">            </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">significant</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x9-81019r77"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">]</span> 
+</span><span class="label"><a id="x9-81020r78"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">].</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(3)</span></span> 
+<span class="label"><a id="x9-81021r79"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x9-81022r80"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">blocks</span></span><span style="color:#008662"> <span class="ec-lmtt-9">significant in every dimension:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">len</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">significant</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 260 --><p class="noindent"><span class="ec-lmr-8">Example
+                                                </span><span class="ec-lmtt-8">08_multiway/plot_03_mdmbc</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/08_multiway/plot_03_mdmbc.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 260 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/08_multiway/plot_03_mdmbc.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p><!-- l. 262 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>All three blocks are significant in all three dimensions: inside them
+about 95% of the cells are ones, in each of their negations 4–8%. A dimension in
+which a block contains every category has no negation and cannot be tested;
+<span class="ec-lmtt-10x-x-109">dimension_tests </span>marks it as not testable and decides on the other dimensions.
+Note that the tests are computed on the same data that the search used to find
+the block. They answer whether each dimension contributes to the block’s
+density, not whether the block would be found again in new data; section <a href="08-measuring-blocks-and-choosing-methods.html#x11-1000008.4">8.4</a>
+discusses the difference and the stability analysis that answers the second
+question.
+</p><!-- l. 264 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Lesson. </span>The test per dimension exposes blocks that are dense for the wrong
+reason, for example because their rows are dense everywhere; it does not replace
+a check of reproducibility.
+</p>
+</div>
+<!-- l. 267 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">6.3.5   </span> <a id="x9-820006.3.5"></a>Shaping the blocks</h4>
+<!-- l. 269 --><p class="noindent">The search of MDMBC can be guided. The argument <span class="ec-lmtt-10x-x-109">accept </span>takes a
+function that receives a candidate block and returns whether it may be
+kept. It lets an expert, or a rule that encodes domain knowledge, reject
+blocks during the search rather than after it, in the spirit of interactive
+evolutionary computation. In the case study of section <a href="11-plants-and-universities.html#x14-13300011.1">11.1</a> a rule requires every
+block to contain at least one alarm and at least one operator action,
+so that the blocks describe situations together with the responses to
+them. Because the rule acts inside the search, the effort goes to the blocks
+that are wanted instead of being spent on blocks that would be filtered
+out.
+</p><!-- l. 271 --><p class="indent">   The idea of MDMBC also underlies three methods developed elsewhere
+in the book: the fuzzy MDMBC of the next section, which makes the
+slice test graded; the linked blocks of chapter <a href="07-multi-block-data-and-linked.html#x10-880007">7</a>, which apply the slice
+test to several tables that share a dimension; and the threshold stack of
+section <a href="02-binary-blocks.html#x5-290002.6.3">2.6.3</a>, which makes any binary method, MDMBC included, robust to the
+                                                                     
+
+                                                                     
+binarization.
+</p><!-- l. 273 --><p class="noindent">
+</p>
+<h3 class="sectionHead" id="sec-6-4"><span class="titlemark">6.4   </span> <a id="x9-830006.4"></a>Fuzzy blocks: fuzzy MDMBC</h3>
+<!-- l. 275 --><p class="noindent">The fuzzy co-clustering of section <a href="05-factors-layers-and-fuzzy-blocks.html#x8-670005.5">5.5</a> partitions the objects, so it inherits the
+limits of a partition: every object belongs to the clusters with a total
+membership of one, and blocks of the background cannot be left out.
+Fuzzy MDMBC, a method of this package, starts from the other end,
+from the overlapping blocks of MDMBC. MDMBC admits a category
+<!-- l. 275 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>i</mi></math> of
+dimension <!-- l. 275 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>d</mi></math>
+into a block when the share of ones in the slice of the block at
+<!-- l. 275 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>i</mi></math> reaches
+a purity threshold. Fuzzy MDMBC makes this decision graded. For a block with
+memberships <!-- l. 275 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>u</mi></mrow><mrow><mi mathvariant="italic">d′</mi></mrow></msub></math>
+in every dimension, the <span class="ec-lmri-10x-x-109">weighted slice density </span>of category
+<!-- l. 275 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>i</mi></math> of
+dimension <!-- l. 275 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>d</mi></math>
+is </p><table class="equation"><tr><td>
+<!-- l. 276 --><p class="indent">
+</p><!-- l. 276 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x9-83001r3"></mstyle><!-- endlabel --><msub><mrow><mi>p</mi></mrow><mrow><mi mathvariant="italic">di</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow><mo>∑</mo>
+<mi>w</mi><mspace class="thinspace" width="0.17em"></mspace><mi>x</mi></mrow>
+<mrow><mo>∑</mo>
+<mi>w</mi></mrow></mfrac> <mo class="MathClass-punc" stretchy="false">,</mo><mspace class="qquad" width="2em"></mspace><mi>w</mi> <mo class="MathClass-rel" stretchy="false">=</mo><msub><mrow><mo> ∏</mo>
+</mrow><mrow><mi mathvariant="italic">d′</mi><mo class="MathClass-rel" stretchy="false">≠</mo><mi>d</mi></mrow></msub><msub><mrow><mi>u</mi></mrow><mrow><mi mathvariant="italic">d′</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(6.3)</td></tr></table>
+<!-- l. 279 --><p class="indent">   where the sums run over the cells of the slice
+<!-- l. 279 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>i</mi></math> of
+dimension <!-- l. 279 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>d</mi></math>
+and <!-- l. 279 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>w</mi></math>
+is the product of the memberships of the cell in the other dimensions.
+                                                                     
+
+                                                                     
+The membership of the category follows from a logistic function
+of the distance between this density and the purity threshold
+<!-- l. 279 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>t</mi></math>,
+</p><table class="equation"><tr><td>
+<!-- l. 280 --><p class="indent">
+</p><!-- l. 280 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x9-83002r4"></mstyle><!-- endlabel --><msub><mrow><mi>u</mi></mrow><mrow><mi mathvariant="italic">di</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow><mn>1</mn></mrow>
+<mrow><mn>1</mn> <mo class="MathClass-bin" stretchy="false">+</mo><mtext class="qopname"> exp</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mrow><mo class="MathClass-open" fence="true" mathsize="1.19em">(</mo><mrow> <mo class="MathClass-bin" stretchy="false">−</mo><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>p</mi></mrow><mrow><mi mathvariant="italic">di</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><mi>t</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-bin" stretchy="false">∕</mo><mi>T</mi></mrow><mo class="MathClass-close" fence="true" mathsize="1.19em">)</mo></mrow></mrow></mfrac><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(6.4)</td></tr></table>
+<!-- l. 283 --><p class="indent">   and the updates are iterated dimension by dimension until the memberships settle. The
+temperature <!-- l. 283 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>T</mi></math> sets
+the fuzziness: as <!-- l. 283 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi> <mo class="MathClass-rel" stretchy="false">→</mo><mn>0</mn></mrow></math>
+the logistic becomes a step function and crisp MDMBC is
+recovered. The method works on binary data and on intensities in
+<!-- l. 283 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></mrow></math>, for
+example normalised counts or the share of thresholds of a threshold stack at
+which a cell is one; there the memberships also express the uncertainty of the
+binarization.
+</p>
+<p><img alt="Algorithm" class="algobox" src="main_web36x.svg"/><a id="x9-83003r4"></a><a id="x9-83004r22"></a><a id="x9-83005r1"></a><a id="x9-83006r2"></a><a id="x9-83007r3"></a><a id="x9-83008r4"></a><a id="x9-83009r5"></a><a id="x9-83010r6"></a><a id="x9-83011r7"></a><a id="x9-83012r8"></a>
+</p><!-- l. 302 --><p class="indent">   The <span class="ec-lmri-10x-x-109">fuzzy Jaccard similarity </span>of two fuzzy blocks is the sum of the
+minima of their cell memberships over the sum of the maxima, where the
+membership of a cell is the product of the memberships of its indices;
+<span class="ec-lmtt-10x-x-109">metrics.fuzzy_recovery </span>averages, over the reference blocks, the best fuzzy
+Jaccard match among the found blocks, in the same way as the crisp recovery of
+chapter <a href="08-measuring-blocks-and-choosing-methods.html#x11-930008">8</a>.
+</p>
+<div class="box example">
+<a id="x9-83013r8"></a>
+<!-- l. 304 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 6.8: Blocks with soft boundaries</span>
+</p><!-- l. 305 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Task. </span>Three simulated fuzzy blocks are planted in a
+<!-- l. 305 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>60</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>40</mn></mrow></math>
+matrix. Recover them and their graded memberships.
+</p>
+<!-- l. 307 --><pre class="lstinputlisting" id="listing-80"><span class="label"><a id="x9-83015r80"></a></span><span style="color:#000000"><span class="ec-lmtt-9">Xf</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">truth = bk.datasets.make_fuzzy_blocks(</span> 
+</span><span class="label"><a id="x9-83016r81"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">(60, 40), 3, kind=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">none</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">noise=0.05, random_state=1</span> 
+</span><span class="label"><a id="x9-83017r82"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x9-83018r83"></a></span><span style="color:#000000"><span class="ec-lmtt-9">fm</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.FuzzyMDMBC(</span> 
+</span><span class="label"><a id="x9-83019r84"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">min_purity=0.6, temperature=0.08, random_state=0</span> 
+</span><span class="label"><a id="x9-83020r85"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">fit</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">Xf</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x9-83021r86"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x9-83022r87"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">fuzzy</span></span><span style="color:#008662"> <span class="ec-lmtt-9">recovery:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x9-83023r88"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">bk</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">metrics</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">fuzzy_recovery</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">fm</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">blocks_</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">truth), 2),</span> 
+</span><span class="label"><a id="x9-83024r89"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"> <span class="ec-lmtt-9">crisp recovery:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x9-83025r90"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">bk</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">metrics</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">recovery</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">fm</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">blocks_</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">truth), 2),</span> 
+</span><span class="label"><a id="x9-83026r91"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 307 --><p class="noindent"><span class="ec-lmr-8">Example
+                                                  </span><span class="ec-lmtt-8">07_fuzzy/plot_01_fuzzy</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/07_fuzzy/plot_01_fuzzy.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 307 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/07_fuzzy/plot_01_fuzzy.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p><!-- l. 309 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>The generator <span class="ec-lmtt-10x-x-109">make_fuzzy_blocks </span>plants blocks with a core
+of membership one and a rim whose membership decays linearly with
+the distance from the core; the cell intensity is the largest product
+of memberships over the blocks, plus noise. Fuzzy MDMBC with
+<!-- l. 309 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.6</mn></mrow></math> and
+<!-- l. 309 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.08</mn></mrow></math> recovers three
+blocks of a <!-- l. 309 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>60</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>40</mn></mrow></math>
+matrix with a fuzzy recovery of 0.69, and the memberships of the first block fall
+from one in the core through the rim to zero (fig. <a href="05-factors-layers-and-fuzzy-blocks.html#x8-69032r3">5.3</a>, right), as planted. The
+recovery is limited by the rims: where two rims meet, the cell intensity is the
+larger of two small memberships, and the method cannot tell which block a rim
+cell belongs to. The data and the memberships are drawn in fig. <a href="05-factors-layers-and-fuzzy-blocks.html#x8-69032r3">5.3</a> of chapter <a href="05-factors-layers-and-fuzzy-blocks.html#x8-610005">5</a>
+(middle and right).
+</p><!-- l. 311 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Lesson. </span>Graded memberships describe a block with a soft boundary honestly: a
+core of full members, a rim of partial ones; the temperature controls how soft the
+boundary may be.
+</p>
+</div>
+<!-- l. 314 --><p class="noindent">
+</p>
+<h3 class="sectionHead" id="sec-6-5"><span class="titlemark">6.5   </span> <a id="x9-840006.5"></a>Numeric arrays</h3>
+<!-- l. 316 --><p class="noindent">Numeric arrays allow the two numeric approaches of the matrix chapters: a
+model of all groups at once, which extends the checkerboard of the latent block
+model, and a greedy search for coherent sub-arrays, which extends Cheng and
+Church.
+</p><!-- l. 318 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">6.5.1   </span> <a id="x9-850006.5.1"></a>The tensor block model</h4>
+<!-- l. 320 --><p class="noindent">The checkerboard of chapter <a href="03-co-clustering-partitions-of-rows.html#x6-320003">3</a> extends directly to arrays. Every mode
+<!-- l. 320 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>d</mi></math> is partitioned
+into <!-- l. 320 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>K</mi></mrow><mrow><mi>d</mi></mrow></msub></math> groups
+                                                                     
+
+                                                                     
+by labels <!-- l. 320 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>z</mi></mrow><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>d</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></msup></math>,
+and every cell has the mean of its combination of groups: </p><table class="equation"><tr><td>
+<!-- l. 321 --><p class="indent">
+</p><!-- l. 321 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x9-85001r5"></mstyle><!-- endlabel --><msub><mrow><mi>x</mi></mrow><mrow><msub><mrow><mi>i</mi></mrow><mrow><mn>1</mn></mrow></msub><mi>…</mi><msub><mrow><mi>i</mi></mrow><mrow><mi>N</mi></mrow></msub></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>c</mi></mrow><mrow><msubsup><mrow><mi>z</mi></mrow><mrow><msub><mrow><mi>i</mi></mrow><mrow>
+<mn>1</mn></mrow></msub></mrow><mrow><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></msubsup><mi>…</mi><msubsup><mrow><mi>z</mi></mrow><mrow><msub><mrow><mi>i</mi></mrow><mrow>
+<mi>N</mi></mrow></msub></mrow><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>N</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></msubsup></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>𝜀</mi></mrow><mrow><msub><mrow><mi>i</mi></mrow><mrow><mn>1</mn></mrow></msub><mi>…</mi><msub><mrow><mi>i</mi></mrow><mrow><mi>N</mi></mrow></msub></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(6.5)</td></tr></table>
+<!-- l. 324 --><p class="indent">   where <!-- l. 324 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>C</mi></mstyle> <mo class="MathClass-rel" stretchy="false">∈</mo> <msup><mrow><mi>ℝ</mi></mrow><mrow><msub><mrow><mi>K</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-bin" stretchy="false">×</mo><mo class="MathClass-rel" stretchy="false">⋯</mo><mo class="MathClass-bin" stretchy="false">×</mo><msub><mrow><mi>K</mi></mrow><mrow><mi>N</mi></mrow></msub></mrow></msup></mrow></math>
+is the <span class="ec-lmri-10x-x-109">core </span>of block means. Wang and Zeng studied this <span class="ec-lmri-10x-x-109">tensor block model</span>,
+proved that its least-squares estimator recovers the groups consistently, and
+added a lasso penalty on the core so that only the combinations whose mean
+differs from zero count as blocks [<a id="x9-85002"></a><a href="bibliography.html#cite.0@wang:2019">71</a>]. The estimator alternates: with the labels
+fixed, the core entries are the block means, soft-thresholded by the penalty
+<!-- l. 324 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>λ</mi></math>; with
+the core and the labels of the other modes fixed, each category of mode
+<!-- l. 324 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>d</mi></math> is
+reassigned to the group that minimises its squared error, which is a k-means step
+on the slices. Several random initialisations, by k-means of the unfoldings, guard
+against local optima.
+</p><!-- l. 326 --><p class="indent">   The number of groups per mode is chosen by the Bayesian information
+criterion [<a id="x9-85003"></a><a href="bibliography.html#cite.0@schwarz:1978">72</a>], </p><table class="equation"><tr><td>
+<!-- l. 327 --><p class="indent">
+</p><!-- l. 327 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x9-85004r6"></mstyle><!-- endlabel --><mstyle mathvariant="normal"><mi>BIC</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>N</mi></mrow><mrow><mi>c</mi></mrow></msub><mtext class="qopname"> log</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --> <mfrac><mrow><mstyle mathvariant="normal"><mi>RSS</mi></mstyle></mrow>
+<mrow><msub><mrow><mi>N</mi></mrow><mrow><mi>c</mi></mrow></msub></mrow></mfrac> <mo class="MathClass-bin" stretchy="false">+</mo> <mstyle mathvariant="normal"><mi>df</mi></mstyle><mspace class="thinspace" width="0.17em"></mspace><mtext class="qopname">log</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><msub><mrow><mi>N</mi></mrow><mrow><mi>c</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(6.6)</td></tr></table>
+<!-- l. 330 --><p class="indent">   where <!-- l. 330 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>N</mi></mrow><mrow><mi>c</mi></mrow></msub></math>
+is the number of cells, RSS the residual sum of squares and df the number of
+non-zero core entries. When <span class="ec-lmtt-10x-x-109">n_clusters </span>is a list of candidates per mode,
+<span class="ec-lmtt-10x-x-109">TensorBlockModel </span>fits every combination and keeps the one with the smallest
+BIC.
+</p>
+<div class="box example">
+<a id="x9-85005r9"></a>
+<!-- l. 332 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 6.9: The tensor block model chooses its groups</span>
+</p><!-- l. 333 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Task. </span>Recover the groups of every mode of a simulated array with a block
+structure, and choose their numbers.
+</p>
+<!-- l. 335 --><pre class="lstinputlisting" id="listing-81"><span class="label"><a id="x9-85007r21"></a></span><span style="color:#000000"><span class="ec-lmtt-9">ks</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= (4, 3, 2)</span> 
+</span><span class="label"><a id="x9-85008r22"></a></span><span style="color:#000000"><span class="ec-lmtt-9">labels</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= [rng.integers(0, k, n)</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">k, n</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">zip</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">ks</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">(60, 40, 12))]</span> 
+</span><span class="label"><a id="x9-85009r23"></a></span><span style="color:#000000"><span class="ec-lmtt-9">core</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= rng.normal(0, 2, ks)</span> 
+</span><span class="label"><a id="x9-85010r24"></a></span><span style="color:#000000"><span class="ec-lmtt-9">X</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= core[np.ix_(*labels)] + rng.normal(0, 1, (60, 40, 12))</span></span>
+   </pre>
+<!-- l. 335 --><p class="noindent"><span class="ec-lmr-8">Example
+                                         </span><span class="ec-lmtt-8">08_multiway/plot_04_tensor_models</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/08_multiway/plot_04_tensor_models.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 335 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/08_multiway/plot_04_tensor_models.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p>
+<!-- l. 337 --><pre class="lstinputlisting" id="listing-82"><span class="label"><a id="x9-85014r28"></a></span><span style="color:#000000"><span class="ec-lmtt-9">tbm</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.TensorBlockModel(</span> 
+</span><span class="label"><a id="x9-85015r29"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">n_clusters=[(3, 4, 5), (2, 3, 4), (2, 3)],</span> 
+</span><span class="label"><a id="x9-85016r30"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">random_state=0,</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">candidates per mode</span> 
+</span><span class="label"><a id="x9-85017r31"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">fit</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">X</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x9-85018r32"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">tbm</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">bic_table_</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">sort_values</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">bic</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">head</span></span><span style="color:#000000"><span class="ec-lmtt-9">(4)</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x9-85019r33"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x9-85020r34"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">ARI</span></span><span style="color:#008662"> <span class="ec-lmtt-9">per mode:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x9-85021r35"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">[</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">ari</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">t</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">f), 2)</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">t, f</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">zip</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">labels</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">tbm.labels_per_mode_)],</span> 
+</span><span class="label"><a id="x9-85022r36"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 337 --><p class="noindent"><span class="ec-lmr-8">Example
+                                         </span><span class="ec-lmtt-8">08_multiway/plot_04_tensor_models</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/08_multiway/plot_04_tensor_models.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 337 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/08_multiway/plot_04_tensor_models.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p><!-- l. 339 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>The example generates a <!-- l. 339 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>60</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>40</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>12</mn></mrow></math>
+array with <!-- l. 339 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>4</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>3</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>2</mn></mrow></math>
+                                                                     
+
+                                                                     
+groups, normally distributed core means of standard deviation 2 and
+unit noise, and searches 3–5, 2–4 and 2–3 groups per mode. BIC chooses
+<!-- l. 339 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><mn>4</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>3</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>2</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>, the
+planted numbers, and the labels of every mode are recovered exactly (adjusted
+Rand index 1.0). The next best choices, five or four groups in one mode more, are
+30–60 BIC units worse; models with too few groups are worse by thousands
+(fig. <a href="#x9-85025r7">6.7</a>). The asymmetry is typical: too few groups merge blocks with different
+means and pay in the residual, too many split a block and pay only the
+penalty.
+</p>
+<figure class="figure">
+<!-- l. 341 --><p class="noindent"><img alt="Figure 6.7" class="exfig" src="figures/08_multiway/plot_04_tensor_models_1.png"/> <a id="x9-85025r7"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 6.7.          </span></span><span class="content"><span class="ec-lmr-10">Left:          BIC          of          the          eight          best
+numbers        of        groups,        relative        to        the        minimum        at</span>
+<!-- l. 341 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><mn>4</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>3</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>2</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math><span class="ec-lmr-10">.
+Right:  one  slice  of  the  array  with  its  rows  and  columns  ordered  by  the  fitted
+groups, which shows its checkerboard.</span> </span></figcaption><!-- tex4ht:label?: x9-85025r7  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/08_multiway/plot_04_tensor_models.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/08_multiway/plot_04_tensor_models.html" target="_blank" rel="noopener">Example <code>plot_04_tensor_models.py</code> in the gallery</a></p></figure>
+<!-- l. 343 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Lesson. </span>The checkerboard of the latent block model carries over to arrays
+unchanged, and BIC chooses the numbers of groups in every mode at
+once.
+</p>
+</div>
+<h4 class="subsectionHead"><span class="titlemark">6.5.2   </span> <a id="x9-860006.5.2"></a><!-- l. 346 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>δ</mi></math>-Trimax</h4>
+<!-- l. 348 --><p class="noindent">Bhar et al. extended the <!-- l. 348 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>δ</mi></math>-biclusters
+of Cheng and Church to three dimensions [<a id="x9-86001"></a><a href="bibliography.html#cite.0@bhar:2012">19</a>], building on the triclustering
+of gene expression time series by Zhao and Zaki’s TriCluster [<a id="x9-86002"></a><a href="bibliography.html#cite.0@zhao:2005">15</a>]. The
+residue of a cell is that of the additive model with an effect of every mode,
+</p><table class="equation"><tr><td>
+<!-- l. 349 --><p class="indent">
+</p><!-- l. 349 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x9-86003r7"></mstyle><!-- endlabel --><msub><mrow><mi>r</mi></mrow><mrow><mi mathvariant="italic">ijk</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>x</mi></mrow><mrow><mi mathvariant="italic">ijk</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>x</mi></mrow><mrow><mi>i</mi><mstyle mathvariant="script"><mi>C</mi></mstyle><mstyle mathvariant="script"><mi>T</mi></mstyle></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>x</mi></mrow><mrow><mstyle mathvariant="script"><mi>R</mi></mstyle><mi>j</mi><mstyle mathvariant="script"><mi>T</mi></mstyle></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>x</mi></mrow><mrow><mstyle mathvariant="script"><mi>R</mi></mstyle><mstyle mathvariant="script"><mi>C</mi></mstyle><mi>k</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>2</mn><msub><mrow><mi>x</mi></mrow><mrow><mstyle mathvariant="script"><mi>R</mi></mstyle><mstyle mathvariant="script"><mi>C</mi></mstyle><mstyle mathvariant="script"><mi>T</mi></mstyle></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(6.7)</td></tr></table>
+<!-- l. 352 --><p class="indent">   where a set in place of an index means the mean over it; the mean
+squared residue is generalised in the same way to any number of modes
+(chapter <a href="01-local-structure-biclustering-and-co.html#x4-40001">1</a>). The search is that of Cheng and Church in every mode:
+multiple deletion of rows, columns and slices whose mean residue exceeds
+<!-- l. 352 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="italic">λH</mi></mrow></math>, single
+deletion until <!-- l. 352 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>H</mi> <mo class="MathClass-rel" stretchy="false">≤</mo><mi>δ</mi></mrow></math>,
+and addition of elements that do not increase the residue. Found triclusters are
+masked with random values before the next search.
+</p><!-- l. 354 --><p class="indent">   The method inherits the weakness of its ancestor that chapter <a href="04-biclusters-in-numeric-data.html#x7-530004">4</a>
+demonstrated: the deletion removes first the elements with the largest residue,
+which are the members of strong blocks, so it finds blocks only when they
+dominate the residue of the array.
+                                                                     
+
+                                                                     
+</p>
+<div class="box example">
+<a id="x9-86004r10"></a>
+<!-- l. 356 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 6.10: When </span><!-- l. 356 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>δ</mi></math><span class="ec-lmbx-10x-x-109">-Trimax
+works and when it does not</span>
+</p><!-- l. 357 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Task. </span>Plant one additive block of 50%, 40% or 30% of every mode in a simulated
+<!-- l. 357 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>60</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>40</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>12</mn></mrow></math> array and
+run <!-- l. 357 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>δ</mi></math>-Trimax.
+</p>
+<!-- l. 359 --><pre class="lstinputlisting" id="listing-83"><span class="label"><a id="x9-86006r44"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">frac</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">(0.5, 0.4, 0.3):</span> 
+</span><span class="label"><a id="x9-86007r45"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">Y = rng.normal(0, 1, (60, 40, 12))</span> 
+</span><span class="label"><a id="x9-86008r46"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">n = [</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">int</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">frac</span></span><span style="color:#000000"> <span class="ec-lmtt-9">* k)</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">k</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">Y.shape]</span> 
+</span><span class="label"><a id="x9-86009r47"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">a, b, c = (rng.normal(0, 1, k)</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">k</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">n)</span> 
+</span><span class="label"><a id="x9-86010r48"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">Y[: n[0], : n[1], : n[2]] = (</span> 
+</span><span class="label"><a id="x9-86011r49"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">a[:,</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">None</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">None</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span> 
+<span class="label"><a id="x9-86012r50"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">+ b[</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">None</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">:,</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">None</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span> 
+<span class="label"><a id="x9-86013r51"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">+ c[</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">None</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">None</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">:]</span> 
+</span><span class="label"><a id="x9-86014r52"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">+ rng.normal(0, 0.2, n)</span> 
+</span><span class="label"><a id="x9-86015r53"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">)</span> 
+</span><span class="label"><a id="x9-86016r54"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">planted = bk.Block.from_indices(Y.shape, [np.arange(k)</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">k</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">n])</span> 
+</span><span class="label"><a id="x9-86017r55"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">tri = bk.DeltaTrimax(n_blocks=1, delta=0.06, random_state=0).fit(Y)</span> 
+</span><span class="label"><a id="x9-86018r56"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">b = tri.blocks_[0]</span> 
+</span><span class="label"><a id="x9-86019r57"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x9-86020r58"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">block</span></span><span style="color:#008662"> <span class="ec-lmtt-9">{n}: found {b.shape}, residue {bk.metrics.msr(b, Y):.3f},"</span> 
+</span><span class="label"><a id="x9-86021r59"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"> <span class="ec-lmtt-9">Jaccard with the planted block {b.jaccard(planted):.2f}"</span> 
+</span><span class="label"><a id="x9-86022r60"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 359 --><p class="noindent"><span class="ec-lmr-8">Example
+                                         </span><span class="ec-lmtt-8">08_multiway/plot_04_tensor_models</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/08_multiway/plot_04_tensor_models.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 359 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/08_multiway/plot_04_tensor_models.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p><!-- l. 361 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>A single additive block that takes half of every mode,
+<!-- l. 361 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>30</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>20</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>6</mn></mrow></math> cells
+of a <!-- l. 361 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>60</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>40</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>12</mn></mrow></math>
+array, is found exactly, with a residue of 0.039. A block of 40% of every mode,
+<!-- l. 361 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>24</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>16</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>4</mn></mrow></math> cells, is not: the
+search ends in a <!-- l. 361 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>3</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>3</mn></mrow></math>
+region of the noise with a residue of 0.041. With 30% the same happens. The
+threshold between success and failure is sharp, because the deletion phase
+either starts in a matrix dominated by the block or in one dominated by
+noise. The tensor block model, which fits all groups at once, has no such
+threshold.
+</p><!-- l. 363 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Lesson. </span>A greedy residue search needs the block to dominate the array; a model
+of all groups at once does not.
+</p>
+</div>
+<div class="box hintbox">
+<!-- l. 366 --><p class="noindent"><span class="ec-lmbx-10x-x-109">When to enumerate </span><!-- l. 366 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi></math><span class="ec-lmbx-10x-x-109">-sets</span>
+</p><!-- l. 367 --><p class="indent">   Enumerate when the array is clean or has been made robust, for example a
+threshold stack whose levels absorb the noise of the binarization (section <a href="02-binary-blocks.html#x5-260002.6">2.6</a>);
+                                                                     
+
+                                                                     
+when one dimension is short enough to peel; and when completeness matters, for
+example to test a hypothesis that no block of a given size exists. Set the
+minimum sizes per dimension from the question: two periods, three fields, five
+universities.
+</p>
+</div>
+<div class="box hintbox">
+<!-- l. 370 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Choosing a numeric multi-way method</span>
+</p><!-- l. 371 --><p class="indent">   If every element of every mode belongs to some group, fit a
+tensor block model and choose the groups by BIC; add the penalty
+<!-- l. 371 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>λ</mi></math>
+when many combinations of groups should be background. If the array
+holds a few coherent sub-arrays in a large background, binarize it (or
+stack thresholds) and use MDMBC or Boolean factorization. Use
+<!-- l. 371 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>δ</mi></math>-Trimax
+for coherent patterns that dominate the array, as in time-course data restricted
+to responsive genes.
+</p>
+</div>
+<div class="box summarybox">
+<!-- l. 374 --><p class="noindent"><span class="ec-lmbx-10x-x-109">In a nutshell: Multi-way blocks</span>
+</p>
+<ul class="itemize1">
+<li class="itemize">A closed <!-- l. 376 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi></math>-set
+     is a maximal all-ones sub-array (a triadic concept for three dimensions);
+     the package enumerates them by peeling the smallest dimension and
+     ending in the two-way Close-by-One. Noise multiplies them: with 5%
+     noise, 19 closed 3-sets become 1902.
+     </li>
+<li class="itemize">The Boolean CP decomposition explains a binary array as the OR
+     of a few rank-one blocks and counts the cells in error; started from
+     Walk’n’Merge, it recovers noisy blocks exactly, and the elbow of the
+     error chooses the rank.
+     </li>
+<li class="itemize">MDMBC codes a block by one binary vector per dimension and grows
+     it from a random one: a category enters when its slice density reaches
+     the purity. Population search finds blocks that hill climbing misses;
+     every dimension is tested against its negation; an acceptance rule can
+     shape the blocks.
+     </li>
+<li class="itemize">Fuzzy MDMBC turns the purity test into a logistic membership of the
+     weighted slice density; zero temperature gives crisp MDMBC.
+     </li>
+<li class="itemize">The  tensor  block  model  partitions  every  mode  and  gives  each
+     combination of groups a mean; BIC chooses the groups. <!-- l. 380 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>δ</mi></math>-Trimax
+     carries the residue search of Cheng and Church to <!-- l. 380 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>N</mi></math>
+     modes and inherits its weakness.</li></ul>
+</div>
+<!-- l. 384 --><p class="indent">   An array has one value for every combination of its dimensions. Many data
+sets are not arrays but several tables that share some of their dimensions: alarms
+linked to plant units in one table and to operator actions in another, papers
+linked to authors and to keywords. The next chapter finds blocks that span
+such linked tables, and it connects them to the schemas of the <span class="ec-lmtt-10x-x-109">cocross</span>
+toolbox.
+</p><!-- l. 386 --><p class="noindent">
+</p>
+<h3 class="likesectionHead"><a id="x9-87000"></a>Exercises</h3>
+<p><a id="Q1-9-224"></a>
+</p><!-- l. 386 --><p class="noindent">
+</p><dl class="enumerate-enumitem"><dt class="enumerate-enumitem">
+1. </dt><dd class="enumerate-enumitem">Show that every all-ones <!-- l. 387 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi></math>-set
+   is contained in a closed one, by giving a procedure that extends it.
+   </dd><dt class="enumerate-enumitem">
+2. </dt><dd class="enumerate-enumitem">Measure the running time of <span class="ec-lmtt-10x-x-109">ClosedNSets </span>on random <!-- l. 388 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>40</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>30</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mi>L</mi></mrow></math>
+   arrays for <!-- l. 388 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>L</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>4</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>6</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>8</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>10</mn></mrow></math>.
+   How does it grow, and why?
+   </dd><dt class="enumerate-enumitem">
+                                                                     
+
+                                                                     
+3. </dt><dd class="enumerate-enumitem">Show that the Boolean rank of a binary matrix can be smaller than its real
+   rank. (Hint: the <!-- l. 389 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>3</mn></mrow></math>
+   matrix of ones with zeros in the top right and the bottom left corner.)
+   </dd><dt class="enumerate-enumitem">
+4. </dt><dd class="enumerate-enumitem">Run  <span class="ec-lmtt-10x-x-109">BooleanCP </span>with  <span class="ec-lmtt-10x-x-109">init="random" </span>ten  times  on  the  example  of
+   example <a href="#x9-76013r3">6.3</a>. How often does it find the planted blocks?
+   </dd><dt class="enumerate-enumitem">
+5. </dt><dd class="enumerate-enumitem">Rerun the hill climb of example <a href="#x9-78013r4">6.4</a> from the core “Eszter bought coffee in
+   week 0” and with <!-- l. 391 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>t</mi></mrow><mrow><mi>r</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.9</mn></mrow></math>.
+   Which blocks result?
+   </dd><dt class="enumerate-enumitem">
+6. </dt><dd class="enumerate-enumitem">Show that a block whose every slice has density at least <!-- l. 392 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>t</mi></mrow><mrow><mi>r</mi></mrow></msub></math>
+   has an overall purity of at least <!-- l. 392 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>t</mi></mrow><mrow><mi>r</mi></mrow></msub></math>.
+   Is the converse true?
+   </dd><dt class="enumerate-enumitem">
+7. </dt><dd class="enumerate-enumitem">Plant  a  block  whose  rows  are  dense  on  all  columns  (a  “dense  rows”
+   artefact). Which dimension fails the test of section <a href="#x9-810006.3.4">6.3.4</a>?
+   </dd><dt class="enumerate-enumitem">
+8. </dt><dd class="enumerate-enumitem">Show that (<a href="#x9-83002r4">6.4<!-- tex4ht:ref: eq:fuzzy:logistic  --></a>) becomes the crisp purity test of MDMBC as <!-- l. 394 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi> <mo class="MathClass-rel" stretchy="false">→</mo><mn>0</mn></mrow></math>.
+   What happens at <!-- l. 394 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>p</mi></mrow><mrow><mi mathvariant="italic">di</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>t</mi></mrow></math>?
+   </dd><dt class="enumerate-enumitem">
+9. </dt><dd class="enumerate-enumitem">Fit the tensor block model of section <a href="#x9-850006.5.1">6.5.1</a> with <!-- l. 395 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>λ</mi> <mo class="MathClass-rel" stretchy="false">&gt;</mo> <mn>0</mn></mrow></math>.
+   From which penalty on do core entries become zero, and which?
+   </dd><dt class="enumerate-enumitem">
+10. </dt><dd class="enumerate-enumitem">Show that the residue of <!-- l. 396 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>δ</mi></math>-Trimax
+   is zero for every cell of a block <!-- l. 396 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>x</mi></mrow><mrow><mi mathvariant="italic">ijk</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>μ</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>α</mi></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>β</mi></mrow><mrow><mi>j</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>γ</mi></mrow><mrow><mi>k</mi></mrow></msub></mrow></math>.</dd></dl>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webch6.html"></a> </p>
+<nav class='pager'><a class='prev' href='05-factors-layers-and-fuzzy-blocks.html'><small>Previous</small>Factors, layers and fuzzy blocks</a><a class='next' href='07-multi-block-data-and-linked.html'><small>Next</small>Multi-block data and linked tables</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x9-720006.1'>6.1 Closed n -sets</a></li><li><a href='#x9-740006.2'>6.2 Boolean tensor factorization</a></li><li><a href='#x9-770006.3'>6.3 Dense blocks: multidimensional multiblock clustering</a></li><li><a href='#x9-830006.4'>6.4 Fuzzy blocks: fuzzy MDMBC</a></li><li><a href='#x9-840006.5'>6.5 Numeric arrays</a></li><li><a href='#x9-87000'>Exercises</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 Gyula Dörgő, László Bántay, János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../biclustkit-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/biclustkit' target="_blank" rel="noopener">biclustkit</a> (MIT) · <code>pip install biclustkit</code> · DOI: <a href='https://doi.org/10.5281/zenodo.25442936' target="_blank" rel="noopener">10.5281/zenodo.25442936</a></footer>
+</body>
+</html>

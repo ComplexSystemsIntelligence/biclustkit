@@ -1,0 +1,50 @@
+
+
+.. _sphx_glr_auto_examples_07_fuzzy:
+
+Fuzzy blocks
+------------
+
+The examples of Chapter 10: fuzzy co-clustering in two and more modes, and fuzzy MDMBC. Each example states its question, runs the method and explains how to read the result. The figures of the book are produced by these scripts.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Membership is often a matter of degree: a document belongs mostly to one topic, a keyword is typical of a topic to some extent, an alarm is part of a flood pattern in most floods. FCCM partitions the objects with graded memberships and gives every item a typicality weight; the n-mode version does the same for any number of modes. Fuzzy MDMBC gives graded memberships to every dimension of an n-way block.">
+
+.. only:: html
+
+  .. image:: /auto_examples/07_fuzzy/images/thumb/sphx_glr_plot_01_fuzzy_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/07_fuzzy/plot_01_fuzzy`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Fuzzy co-clustering and fuzzy MDMBC</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/07_fuzzy/plot_01_fuzzy
+

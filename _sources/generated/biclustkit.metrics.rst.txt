@@ -1,0 +1,6 @@
+﻿biclustkit.metrics
+==================
+
+.. automodule:: biclustkit.metrics
+
+   

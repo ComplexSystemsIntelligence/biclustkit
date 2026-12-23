@@ -1,0 +1,38 @@
+﻿biclustkit.BlockSet
+===================
+
+.. currentmodule:: biclustkit
+
+.. autoclass:: BlockSet
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~BlockSet.__init__
+      ~BlockSet.append
+      ~BlockSet.coverage
+      ~BlockSet.label_matrix
+      ~BlockSet.masks
+      ~BlockSet.overlap_matrix
+      ~BlockSet.sizes
+      ~BlockSet.sorted
+      ~BlockSet.to_frame
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~BlockSet.columns_
+      ~BlockSet.ndim
+      ~BlockSet.rows_
+   
+   

@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>7 Multi-block data and linked tables · Finding Blocks in Data</title>
+<meta name="description" content="Data often come in several tables. The same products are scored by several panels of assessors; the same universities are described by indicators in several fields;" />
+<meta name="author" content="Gyula Dörgő, László Bántay, János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/biclustkit/book/07-multi-block-data-and-linked.html" />
+<meta property="og:title" content="7 Multi-block data and linked tables · Finding Blocks in Data" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/biclustkit/book/07-multi-block-data-and-linked.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/biclustkit/book/cover.png" />
+<meta property="og:description" content="Data often come in several tables. The same products are scored by several panels of assessors; the same universities are described by indicators in several fields;" />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+<script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script data-csi="chapter" type="application/ld+json">{"@context":"https://schema.org","@type":"Chapter","@id":"https://complexsystemsintelligence.github.io/biclustkit/book/07-multi-block-data-and-linked.html#chapter","name":"7 Multi-block data and linked tables","url":"https://complexsystemsintelligence.github.io/biclustkit/book/07-multi-block-data-and-linked.html","description":"Data often come in several tables. The same products are scored by several panels of assessors; the same universities are described by indicators in several fields;","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Book","@id":"https://complexsystemsintelligence.github.io/biclustkit/book/#book","name":"Finding Blocks in Data","url":"https://complexsystemsintelligence.github.io/biclustkit/book/"},"about":{"@id":"https://complexsystemsintelligence.github.io/biclustkit/#software"},"author":{"@type":"Person","name":"János Abonyi","givenName":"János","familyName":"Abonyi","@id":"https://orcid.org/0000-0001-8593-1493","identifier":"https://orcid.org/0000-0001-8593-1493","sameAs":"https://orcid.org/0000-0001-8593-1493"}}</script>
+<link rel="alternate" type="text/markdown" href="https://complexsystemsintelligence.github.io/biclustkit/book/07-multi-block-data-and-linked.md">
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Finding Blocks in Data</b><small>Biclustering, Multi-Way and Multi-Block Clustering in Python</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../biclustkit-book.pdf'>PDF</a><a href='../biclustkit-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/biclustkit' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='notation.html'><span class='num'></span>Notation</a></li><li><a href='01-local-structure-biclustering-and-co.html'><span class='num'>1</span>Local structure: biclustering and co-clustering</a></li><li><a href='02-binary-blocks.html'><span class='num'>2</span>Binary blocks</a></li><li><a href='03-co-clustering-partitions-of-rows.html'><span class='num'>3</span>Co-clustering: partitions of rows and columns</a></li><li><a href='04-biclusters-in-numeric-data.html'><span class='num'>4</span>Biclusters in numeric data</a></li><li><a href='05-factors-layers-and-fuzzy-blocks.html'><span class='num'>5</span>Factors, layers and fuzzy blocks</a></li><li><a href='06-multi-way-blocks.html'><span class='num'>6</span>Multi-way blocks</a></li><li class='current'><a href='07-multi-block-data-and-linked.html'><span class='num'>7</span>Multi-block data and linked tables</a></li><li><a href='08-measuring-blocks-and-choosing-methods.html'><span class='num'>8</span>Measuring blocks and choosing methods</a></li><li><a href='09-seeing-blocks.html'><span class='num'>9</span>Seeing blocks</a></li><li><a href='10-genes-and-cancer.html'><span class='num'>10</span>Genes and cancer</a></li><li><a href='11-plants-and-universities.html'><span class='num'>11</span>Plants and universities</a></li><li><a href='a-api-reference.html'><span class='num'>A</span>API reference</a></li><li><a href='b-the-example-gallery.html'><span class='num'>B</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="chapterHead"><span class="titlemark">Chapter 7</span><br/><a id="x10-880007"></a>Multi-block data and linked tables</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   Data often come in several tables. The same products are scored by several
+panels of assessors; the same universities are described by indicators in several
+fields; alarms are linked to plant units in one table and to operator actions in
+another. This chapter covers two situations. When several tables describe the
+same objects, CLUSTATIS groups the tables whose views of the objects agree.
+When tables share some of their entities, linked blocks select members
+of every entity set so that all tables are dense on them, a multi-block
+extension of MDMBC developed for the package. The linked tables are
+introduced on the shop of the toy example, whose baskets are joined by
+a second table of suppliers, and the chapter shows how the same data
+become a schema of the <span class="ec-lmtt-10x-x-109">cocross </span>toolbox, which orders all entity sets at
+once.
+</p>
+</div>
+<!-- l. 10 --><p class="noindent"></p>
+<table class="tabular" id="TBL-40"><colgroup id="TBL-40-1g"><col id="TBL-40-1"/><col id="TBL-40-2"/></colgroup><tr id="TBL-40-1-"><td class="td01" id="TBL-40-1-1" style="text-align:left;"><!-- l. 10 --><p class="noindent"><span class="ec-lmbx-10">Data</span> </p></td><td class="td10" id="TBL-40-1-2" style="text-align:left;"> <!-- l. 10 --><p class="noindent"><span class="ec-lmr-10">Several
+  tables
+  of
+  the
+  same
+  objects;
+  or
+  tables
+  that
+  share
+  entity
+  sets</span> </p></td>
+</tr><tr id="TBL-40-2-"><td class="td01" id="TBL-40-2-1" style="text-align:left;"><!-- l. 10 --><p class="noindent"><span class="ec-lmbx-10">Question</span> </p></td><td class="td10" id="TBL-40-2-2" style="text-align:left;"> <!-- l. 10 --><p class="noindent"><span class="ec-lmr-10">Which
+  tables
+  agree?
+  Which
+  members
+  of
+  the
+  linked
+  entity
+  sets
+  go
+  together
+  in
+  every
+  table?</span> </p></td>
+</tr><tr id="TBL-40-3-"><td class="td01" id="TBL-40-3-1" style="text-align:left;"><!-- l. 10 --><p class="noindent"><span class="ec-lmbx-10">Input</span> </p></td><td class="td10" id="TBL-40-3-2" style="text-align:left;"> <!-- l. 10 --><p class="noindent"><span class="ec-lmr-10">A
+  list
+  of
+  object</span>
+<!-- l. 10 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">×</mo></math>
+<span class="ec-lmr-10">variable
+  tables;
+  or
+  a
+  </span><span class="ec-lmtt-10">LinkedTables
+ </span><span class="ec-lmr-10">object</span> </p></td>
+</tr><tr id="TBL-40-4-"><td class="td01" id="TBL-40-4-1" style="text-align:left;"><!-- l. 10 --><p class="noindent"><span class="ec-lmbx-10">Result</span> </p></td><td class="td10" id="TBL-40-4-2" style="text-align:left;"> <!-- l. 10 --><p class="noindent"><span class="ec-lmr-10">Clusters
+  of
+  tables
+  with
+  their
+  compromises;
+  linked
+  blocks</span> </p></td>
+</tr><tr id="TBL-40-5-"><td class="td01" id="TBL-40-5-1" style="text-align:left;"><!-- l. 10 --><p class="noindent"><span class="ec-lmbx-10">In
+biclustkit</span> </p></td><td class="td10" id="TBL-40-5-2" style="text-align:left;"> <!-- l. 10 --><p class="noindent"><span class="ec-lmtt-10">CLUSTATIS</span><span class="ec-lmr-10">,
+  </span><span class="ec-lmtt-10">StatisRowClustering</span><span class="ec-lmr-10">,
+  </span><span class="ec-lmtt-10">rv_coefficient</span><span class="ec-lmr-10">,
+  </span><span class="ec-lmtt-10">LinkedTables</span><span class="ec-lmr-10">,
+  </span><span class="ec-lmtt-10">LinkedBlocks</span> </p></td>
+</tr><tr id="TBL-40-6-"><td class="td01" id="TBL-40-6-1" style="text-align:left;"><!-- l. 10 --><p class="noindent"> </p></td>
+</tr></table>
+<h3 class="sectionHead" id="sec-7-1"><span class="titlemark">7.1   </span> <a id="x10-890007.1"></a>Tables of the same objects</h3>
+<!-- l. 14 --><p class="noindent">Let <!-- l. 14 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mstyle mathvariant="bold"><mi>X</mi></mstyle></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mstyle mathvariant="bold"><mi>X</mi></mstyle></mrow><mrow><mi>B</mi></mrow></msub></mrow></math> be
+<!-- l. 14 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>B</mi></math> tables with
+the same <!-- l. 14 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi></math> rows
+(objects) and <!-- l. 14 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>p</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>p</mi></mrow><mrow><mi>B</mi></mrow></msub></mrow></math>
+columns (variables), for example the scores of
+<!-- l. 14 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>B</mi></math> assessors for
+the same <!-- l. 14 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi></math>
+products. Each table gives its own view of the objects, and the question is
+whether the views agree. The tables cannot be compared column by column,
+because their variables differ; they can be compared through the configurations of
+the objects they induce. The <span class="ec-lmri-10x-x-109">configuration matrix </span>of a column-centred table is
+<!-- l. 14 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mstyle mathvariant="bold"><mi>W</mi></mstyle></mrow><mrow><mi>b</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo><msub><mrow> <mstyle mathvariant="bold"><mi>X</mi></mstyle></mrow><mrow><mi>b</mi></mrow></msub><msubsup><mrow><mstyle mathvariant="bold"><mi>X</mi></mstyle></mrow><mrow><mi>b</mi></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msubsup></mrow></math>, an
+<!-- l. 14 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>n</mi> <mo class="MathClass-bin" stretchy="false">×</mo><mi>n</mi></mrow></math>
+matrix of scalar products between the objects. Two tables that place the objects
+in the same relative positions have proportional configuration matrices, whatever
+their variables.
+</p><!-- l. 16 --><p class="indent">   The <span class="ec-lmri-10x-x-109">RV coefficient </span>of Escoufier measures this agreement [<a id="x10-89001"></a><a href="bibliography.html#cite.0@escoufier:1973">73</a>]: </p><table class="equation"><tr><td>
+<!-- l. 17 --><p class="indent">
+</p><!-- l. 17 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x10-89002r1"></mstyle><!-- endlabel --><mtext class="qopname">RV</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mstyle mathvariant="bold"><mi>X</mi></mstyle></mrow><mrow><mi>a</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mstyle mathvariant="bold"><mi>X</mi></mstyle></mrow><mrow><mi>b</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow><mtext class="qopname">tr</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mstyle mathvariant="bold"><mi>W</mi></mstyle></mrow><mrow><mi>a</mi></mrow></msub><msub><mrow><mstyle mathvariant="bold"><mi>W</mi></mstyle></mrow><mrow><mi>b</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow>
+<mrow><msqrt><mrow><mtext class="qopname">tr</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo> <!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><msubsup><mrow><mstyle mathvariant="bold"><mi>W</mi></mstyle> </mrow><mrow><mi>a</mi> </mrow> <mrow> <mn>2</mn> </mrow> </msubsup><mo class="MathClass-close" stretchy="false">)</mo><mspace class="thinspace" width="0.17em"></mspace><mtext class="qopname"> tr</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo> <!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><msubsup><mrow><mstyle mathvariant="bold"><mi>W</mi></mstyle> </mrow><mrow><mi>b</mi> </mrow> <mrow> <mn>2</mn> </mrow> </msubsup><mo class="MathClass-close" stretchy="false">)</mo></mrow></msqrt></mrow></mfrac> <mo class="MathClass-rel" stretchy="false">∈</mo><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo><mo class="MathClass-punc" stretchy="false">.</mo>
+</mrow></math></td><td class="eq-no">(7.1)</td></tr></table>
+<!-- l. 20 --><p class="indent">   It is a correlation coefficient between configurations: one when the
+configurations are proportional, near zero when they are unrelated. STATIS
+combines the tables into a <span class="ec-lmri-10x-x-109">compromise</span>, a weighted sum of the normalised
+configuration matrices with weights from the first eigenvector of the matrix of RV
+coefficients, so that tables that agree with the others weigh more [<a id="x10-89003"></a><a href="bibliography.html#cite.0@lavit:1994">74</a>].
+<span class="ec-lmtt-10x-x-109">statis_compromise </span>computes it; <span class="ec-lmtt-10x-x-109">StatisRowClustering </span>clusters the objects on
+the principal coordinates of the compromise.
+                                                                     
+
+                                                                     
+</p><!-- l. 22 --><p class="noindent">
+</p>
+<h3 class="sectionHead" id="sec-7-2"><span class="titlemark">7.2   </span> <a id="x10-900007.2"></a>CLUSTATIS: clusters of tables</h3>
+<!-- l. 24 --><p class="noindent">When the tables do not all agree, a single compromise is a poor summary. Llobell,
+Cariou, Vigneau, Labenne and Qannari proposed CLUSTATIS, which groups the
+tables and gives every group its own compromise [<a id="x10-90001"></a><a href="bibliography.html#cite.0@llobell:2020">75</a>]. The loss of a group
+<!-- l. 24 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>G</mi></math> with
+compromise <!-- l. 24 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mstyle mathvariant="bold"><mi>C</mi></mstyle></mrow><mrow><mi>G</mi></mrow></msub></math>
+(normalised to unit norm) is </p><table class="equation"><tr><td>
+<!-- l. 25 --><p class="indent">
+</p><!-- l. 25 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x10-90002r2"></mstyle><!-- endlabel --><mi>L</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>G</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo><msub><mrow><mo> ∑</mo>
+</mrow><mrow><mi>b</mi><mo class="MathClass-rel" stretchy="false">∈</mo><mi>G</mi></mrow></msub><msup><mrow><mrow><mo class="MathClass-open" fence="true" mathsize="1.19em">∥</mo><mrow><msub><mrow><mstyle mathvariant="bold"><mi>W</mi></mstyle></mrow><mrow><mi>b</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>α</mi></mrow><mrow><mi>b</mi></mrow></msub><msub><mrow><mstyle mathvariant="bold"><mi>C</mi></mstyle></mrow><mrow><mi>G</mi></mrow></msub></mrow><mo class="MathClass-close" fence="true" mathsize="1.19em">∥</mo></mrow></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="qquad" width="2em"></mspace><msub><mrow><mi>α</mi></mrow><mrow>
+<mi>b</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo><mtext class="qopname"> tr</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mstyle mathvariant="bold"><mi>W</mi></mstyle></mrow><mrow><mi>b</mi></mrow></msub><msub><mrow><mstyle mathvariant="bold"><mi>C</mi></mstyle></mrow><mrow><mi>G</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(7.2)</td></tr></table>
+<!-- l. 28 --><p class="indent">   the part of each configuration that the compromise does not explain. The
+method is agglomerative: starting from single tables, it merges the two
+groups whose merger increases the total loss the least, records the increase,
+and continues until one group remains. The number of groups is read
+from the history: the increase jumps when groups that do not belong
+together are forced into one. A consolidation step then reassigns every
+table to the compromise with which it has the largest RV coefficient, as
+k-means does after a hierarchical clustering. Tables whose RV with their
+compromise stays below <span class="ec-lmtt-10x-x-109">noise_threshold </span>go to a <span class="ec-lmri-10x-x-109">noise cluster</span>, labelled
+<!-- l. 28 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></math>: an
+assessor who scores at random should not distort the compromise of any
+group.
+</p>
+<div class="box example">
+<a id="x10-90003r1"></a>
+<!-- l. 30 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 7.1: Assessors who agree</span>
+</p><!-- l. 31 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Task. </span>Thirty objects are described by 18 simulated tables, as if 18 assessors had
+scored them with their own variables. Five tables of 3–6 variables derive
+from each of three latent two-dimensional configurations by a random
+linear map and noise, and three more tables are pure noise. Which tables
+agree?
+</p>
+<!-- l. 33 --><pre class="lstinputlisting" id="listing-84"><span class="label"><a id="x10-90005r21"></a></span><span style="color:#000000"><span class="ec-lmtt-9">n</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= 30</span> 
+</span><span class="label"><a id="x10-90006r22"></a></span><span style="color:#000000"><span class="ec-lmtt-9">views</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= [</span> 
+</span><span class="label"><a id="x10-90007r23"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">rng.normal(size=(n, 2))</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">_</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">range</span></span><span style="color:#000000"><span class="ec-lmtt-9">(3)</span></span> 
+<span class="label"><a id="x10-90008r24"></a></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span><span style="color:#000000">  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">three latent configurations</span> 
+</span><span class="label"><a id="x10-90009r25"></a></span><span style="color:#000000"><span class="ec-lmtt-9">tables</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">groups = [], []</span> 
+</span><span class="label"><a id="x10-90010r26"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">g, V</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">enumerate</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">views</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span> 
+<span class="label"><a id="x10-90011r27"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">_</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">range</span></span><span style="color:#000000"><span class="ec-lmtt-9">(5)</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span> 
+<span class="label"><a id="x10-90012r28"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">A = rng.normal(size=(2, rng.integers(3, 7)))</span> 
+</span><span class="label"><a id="x10-90013r29"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">tables.append(V @ A + rng.normal(0, 0.4, (n, A.shape[1])))</span> 
+</span><span class="label"><a id="x10-90014r30"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">groups.append(g)</span> 
+</span><span class="label"><a id="x10-90015r31"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">_</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">range</span></span><span style="color:#000000"><span class="ec-lmtt-9">(3)</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000">  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">three tables of pure noise</span> 
+</span><span class="label"><a id="x10-90016r32"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">tables.append(rng.normal(size=(n, 4)))</span> 
+</span><span class="label"><a id="x10-90017r33"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">groups.append(-1)</span></span>
+   </pre>
+<!-- l. 33 --><p class="noindent"><span class="ec-lmr-8">Example
+                                           </span><span class="ec-lmtt-8">09_multiblock/plot_01_clustatis</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/09_multiblock/plot_01_clustatis.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 33 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/09_multiblock/plot_01_clustatis.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p>
+<!-- l. 35 --><pre class="lstinputlisting" id="listing-85"><span class="label"><a id="x10-90021r37"></a></span><span style="color:#000000"><span class="ec-lmtt-9">cs</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.CLUSTATIS(noise_threshold=0.3).fit(tables)</span> 
+</span><span class="label"><a id="x10-90022r38"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">clusters</span></span><span style="color:#008662"><span class="ec-lmtt-9">:</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">cs.n_clusters_)</span> 
+</span><span class="label"><a id="x10-90023r39"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">labels</span></span><span style="color:#008662"><span class="ec-lmtt-9">:</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">cs.labels_)</span> 
+</span><span class="label"><a id="x10-90024r40"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">planted</span></span><span style="color:#008662"><span class="ec-lmtt-9">:</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">np.array(groups))</span> 
+</span><span class="label"><a id="x10-90025r41"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">RV</span></span><span style="color:#008662"> <span class="ec-lmtt-9">with the compromise:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">cs.rv_.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(2)</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 35 --><p class="noindent"><span class="ec-lmr-8">Example
+                                           </span><span class="ec-lmtt-8">09_multiblock/plot_01_clustatis</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/09_multiblock/plot_01_clustatis.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 35 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/09_multiblock/plot_01_clustatis.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p><!-- l. 37 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>CLUSTATIS finds the three groups and the three noise tables exactly.
+The RV coefficients of the tables with their compromises are 0.77–0.97, those of
+the noise tables 0.16–0.19. Figure <a href="#x10-90028r1">7.1</a> shows the matrix of RV coefficients, whose
+block structure is the result, and the agglomeration history, whose jump at three
+clusters is the choice of their number.
+</p>
+<figure class="figure">
+<!-- l. 39 --><p class="noindent"><img alt="Figure 7.1" class="exfig" src="figures/09_multiblock/plot_01_clustatis_1.png"/> <a id="x10-90028r1"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 7.1. </span></span><span class="content"><span class="ec-lmr-10">Left: RV coefficients between the 18 tables, three groups of five and
+three noise tables. Right: the increase of the CLUSTATIS loss in the agglomeration;
+the jump marks three clusters.</span> </span></figcaption><!-- tex4ht:label?: x10-90028r1  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/09_multiblock/plot_01_clustatis.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/09_multiblock/plot_01_clustatis.html" target="_blank" rel="noopener">Example <code>plot_01_clustatis.py</code> in the gallery</a></p></figure>
+<!-- l. 41 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Lesson. </span>Tables with different variables can be compared through the
+configurations of the objects they induce; a noise cluster keeps tables that agree
+with nobody from distorting the compromises.
+</p>
+</div>
+<h3 class="sectionHead" id="sec-7-3"><span class="titlemark">7.3   </span> <a id="x10-910007.3"></a>Linked tables</h3>
+<!-- l. 46 --><p class="noindent">The second situation is different. The tables do not describe the same objects;
+they <span class="ec-lmri-10x-x-109">share </span>some of their entity sets. In the event data of a plant, the alarms are
+linked to the plant units they belong to by one binary table and to the operator
+actions that follow them by another; the two tables share the alarms. In a
+scientometric data set, authors are linked to papers and papers to keywords; the
+two tables share the papers. A <span class="ec-lmtt-10x-x-109">LinkedTables </span>object holds such data:
+named entity sets with their labels, and binary relations between pairs of
+them.
+</p><!-- l. 48 --><p class="indent">   The structure of such data is a graph of entity sets, a <span class="ec-lmri-10x-x-109">schema</span>: every entity set
+is a node, every table an edge between two nodes (fig. <a href="#x10-91001r2">7.2</a>, top). A chain
+customer–product–supplier, a star with alarms in the centre and units
+and actions around it, or any other graph are possible. The tables of a
+chain can be drawn so that the shared entity set is aligned: the customer
+<!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">×</mo></math> product table
+above, the supplier <!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">×</mo></math>
+product table below it, with the products in the same columns (fig. <a href="#x10-91001r2">7.2</a>,
+bottom).
+</p>
+<figure class="figure">
+<!-- l. 51 --><p class="noindent"><img alt="Figure 7.2" src="main_web37x.svg"/>
+<a id="x10-91001r2"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 7.2. </span></span><span class="content"><span class="ec-lmr-10">Linked tables of the shop. Top: the schema, a chain of three entity
+sets joined by two tables. Bottom: the two tables aligned on the shared products,
+with two linked blocks, breakfast (blue) and coffee (vermilion); each block is dense
+in both tables at once.</span>
+</span></figcaption><!-- tex4ht:label?: x10-91001r2  -->
+</figure>
+<!-- l. 86 --><p class="indent">   A <span class="ec-lmri-10x-x-109">linked block  </span>selects a set of members
+<!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mstyle mathvariant="script"><mi>M</mi></mstyle></mrow><mrow><mi>e</mi></mrow></msub></math> from every
+entity set <!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>e</mi></math>
+such that every relation between two selected sets is dense
+on the selected members: the share of ones of the relation
+<!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>e</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>f</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> on
+<!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mstyle mathvariant="script"><mi>M</mi></mstyle></mrow><mrow><mi>e</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">×</mo><msub><mrow><mstyle mathvariant="script"><mi>M</mi></mstyle></mrow><mrow><mi>f</mi></mrow></msub></mrow></math> is at
+least a minimum purity. A linked block of the plant data is a group of alarms
+together with the units they belong to and the actions that respond to them. No
+bicluster of one table alone can express it, and the concatenation of the tables
+side by side, a common workaround, mixes the units and the actions into one
+set of columns and loses the requirement that the alarms be dense in
+both.
+</p><!-- l. 88 --><p class="indent"> <span class="ec-lmtt-10x-x-109">LinkedBlocks </span>carries the search of MDMBC (section <a href="06-multi-way-blocks.html#x9-770006.3">6.3</a>) to
+linked tables. A random one of a random relation is the core. The
+member vector of every entity set is re-estimated in turn: a member of
+<!-- l. 88 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>e</mi></math>
+enters the block when, in every relation that involves
+<!-- l. 88 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>e</mi></math> and
+another selected entity set, its slice over the selected members of the other set
+has at least the minimum purity. The re-estimation repeats until no vector
+changes; entity sets with fewer than <span class="ec-lmtt-10x-x-109">min_members </span>selected members are dropped
+from the block; similar blocks are merged. The purity of a linked block is the
+smallest purity over its relations, so that a block cannot be dense in one table
+and sparse in the other.
+</p><!-- l. 90 --><p class="indent">   The <span class="ec-lmtt-10x-x-109">LinkedTables </span>of the package and the <span class="ec-lmtt-10x-x-109">Schema </span>of the <span class="ec-lmtt-10x-x-109">cocross </span>toolbox
+describe the same thing, entity sets and the relations between them, and
+<span class="ec-lmtt-10x-x-109">bk.ordering.to_schema </span>and <span class="ec-lmtt-10x-x-109">from_schema </span>convert one into the other;
+<span class="ec-lmtt-10x-x-109">LinkedBlocks.fit </span>also accepts a schema directly. The cocross book treats
+schemas, labelled graphs and RDF knowledge graphs as linked tables (chapter 2)
+and orders all entity sets of a schema at once with the star algorithm and its
+generalisation to any schema (chapter 6) [<a id="x10-91002"></a><a href="bibliography.html#cite.0@abonyi:cocross:2026">35</a>].
+</p>
+<div class="box example">
+<a id="x10-91003r2"></a>
+<!-- l. 92 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 7.2: Customers, products and suppliers</span>
+</p><!-- l. 93 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Task. </span>The shop of example <a href="01-local-structure-biclustering-and-co.html#x4-5001r1">1.1</a> keeps a second table: which supplier delivers
+                                                                     
+
+                                                                     
+which product. The farm and the market deliver bread and butter, the farm
+also milk; the roaster and the wholesaler deliver coffee and sugar, the
+wholesaler also nappies. Which groups of customers, products and suppliers go
+together?
+</p>
+<!-- l. 95 --><pre class="lstinputlisting" id="listing-86"><span class="label"><a id="x10-91005r19"></a></span><span style="color:#000000"><span class="ec-lmtt-9">baskets</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">_ = bk.datasets.make_toy()</span> 
+</span><span class="label"><a id="x10-91006r20"></a></span><span style="color:#000000"><span class="ec-lmtt-9">customers</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= [</span> 
+</span><span class="label"><a id="x10-91007r21"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">Anna</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x10-91008r22"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">Bence</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x10-91009r23"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">Csilla</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x10-91010r24"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">Dani</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x10-91011r25"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">Eszter</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x10-91012r26"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">Feri</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x10-91013r27"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">Gabi</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x10-91014r28"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">Hanna</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x10-91015r29"></a></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span> 
+<span class="label"><a id="x10-91016r30"></a></span><span style="color:#000000"><span class="ec-lmtt-9">products</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= [</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">bread</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">butter</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">milk</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">coffee</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sugar</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">nappies</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span> 
+<span class="label"><a id="x10-91017r31"></a></span><span style="color:#000000"><span class="ec-lmtt-9">suppliers</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= [</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">farm</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">market</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">roaster</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">wholesaler</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span> 
+<span class="label"><a id="x10-91018r32"></a></span><span style="color:#000000"><span class="ec-lmtt-9">delivers</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.array(</span> 
+</span><span class="label"><a id="x10-91019r33"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">[</span> 
+</span><span class="label"><a id="x10-91020r34"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">[1, 1, 0, 0],</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">bread: farm, market</span> 
+</span><span class="label"><a id="x10-91021r35"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">[1, 1, 0, 0],</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">butter: farm, market</span> 
+</span><span class="label"><a id="x10-91022r36"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">[1, 0, 0, 0],</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">milk: farm</span> 
+</span><span class="label"><a id="x10-91023r37"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">[0, 0, 1, 1],</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">coffee: roaster, wholesaler</span> 
+</span><span class="label"><a id="x10-91024r38"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">[0, 0, 1, 1],</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">sugar: roaster, wholesaler</span> 
+</span><span class="label"><a id="x10-91025r39"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">[0, 0, 0, 1],</span> 
+</span><span class="label"><a id="x10-91026r40"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">]</span> 
+</span><span class="label"><a id="x10-91027r41"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000">  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">nappies: wholesaler</span> 
+</span><span class="label"><a id="x10-91028r42"></a></span><span style="color:#000000"><span class="ec-lmtt-9">lt</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.LinkedTables()</span> 
+</span><span class="label"><a id="x10-91029r43"></a></span><span style="color:#000000"><span class="ec-lmtt-9">lt</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">add_relation</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">customer</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">product</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">baskets, customers, products)</span> 
+</span><span class="label"><a id="x10-91030r44"></a></span><span style="color:#000000"><span class="ec-lmtt-9">lt</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">add_relation</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">product</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">supplier</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">delivers, products, suppliers)</span> 
+</span><span class="label"><a id="x10-91031r45"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">lt</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 95 --><p class="noindent"><span class="ec-lmr-8">Example
+                                          </span><span class="ec-lmtt-8">09_multiblock/plot_00_shop_links</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/09_multiblock/plot_00_shop_links.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 95 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/09_multiblock/plot_00_shop_links.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p><!-- l. 97 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Computation. </span><span class="ec-lmtt-10x-x-109">LinkedBlocks </span>grows blocks with a minimum purity of 0.8 in
+every table. Then the linked tables are converted to a <span class="ec-lmtt-10x-x-109">cocross </span>schema, and
+<span class="ec-lmtt-10x-x-109">CoCross </span>orders all three entity sets at once so that both tables have few
+crossings.
+</p>
+<!-- l. 99 --><pre class="lstinputlisting" id="listing-87"><span class="label"><a id="x10-91035r49"></a></span><span style="color:#000000"><span class="ec-lmtt-9">model</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.LinkedBlocks(</span> 
+</span><span class="label"><a id="x10-91036r50"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">min_purity=0.8, min_members=2, merge_threshold=0.9, random_state=0</span> 
+</span><span class="label"><a id="x10-91037r51"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">fit</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">lt</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x10-91038r52"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">b</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">model.blocks_[:3]:</span> 
+</span><span class="label"><a id="x10-91039r53"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x10-91040r54"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">{</span> 
+</span><span class="label"><a id="x10-91041r55"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">e: [lt.entities[e][i]</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">i</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">np.flatnonzero(m)]</span> 
+</span><span class="label"><a id="x10-91042r56"></a></span><span style="color:#000000">            </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">e, m</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">b.masks.items()</span> 
+</span><span class="label"><a id="x10-91043r57"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">},</span> 
+</span><span class="label"><a id="x10-91044r58"></a></span><span style="color:#000000">        </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"> <span class="ec-lmtt-9">purity"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x10-91045r59"></a></span><span style="color:#000000">        </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">b</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">info</span></span><span style="color:#000000"><span class="ec-lmtt-9">[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">purity</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">],</span></span><span style="color:#000000"> <span class="ec-lmtt-9">2),</span> 
+</span><span class="label"><a id="x10-91046r60"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 99 --><p class="noindent"><span class="ec-lmr-8">Example
+                                          </span><span class="ec-lmtt-8">09_multiblock/plot_00_shop_links</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/09_multiblock/plot_00_shop_links.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 99 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/09_multiblock/plot_00_shop_links.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p>
+<!-- l. 101 --><pre class="lstinputlisting" id="listing-88"><span class="label"><a id="x10-91050r64"></a></span><span style="color:#000000"><span class="ec-lmtt-9">schema</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.ordering.to_schema(lt)</span> 
+</span><span class="label"><a id="x10-91051r65"></a></span><span style="color:#000000"><span class="ec-lmtt-9">fit</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= cocross.CoCross(random_state=0).fit(schema)</span> 
+</span><span class="label"><a id="x10-91052r66"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">name</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">customer</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">product</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">supplier</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">]:</span></span> 
+<span class="label"><a id="x10-91053r67"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">name</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">[lt.entities[name][i]</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">i</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">fit.orders_[name]])</span></span>
+   </pre>
+<!-- l. 101 --><p class="noindent"><span class="ec-lmr-8">Example
+                                          </span><span class="ec-lmtt-8">09_multiblock/plot_00_shop_links</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/09_multiblock/plot_00_shop_links.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 101 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/09_multiblock/plot_00_shop_links.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p>
+<figure class="figure">
+<!-- l. 103 --><p class="noindent"><img alt="Figure 7.3" class="exfig" src="figures/09_multiblock/plot_00_shop_links_1.png"/> <a id="x10-91056r3"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 7.3.                                   </span></span><span class="content"><span class="ec-lmr-10">The                                  customer</span>
+<!-- l. 103 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">×</mo></math>
+<span class="ec-lmr-10">product                                         and                                         product</span>
+<!-- l. 103 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">×</mo></math>
+<span class="ec-lmr-10">supplier tables in the joint order of </span><span class="ec-lmtt-10">cocross</span><span class="ec-lmr-10">. The products have one order in both
+tables, so the breakfast and the coffee blocks line up across them.</span> </span></figcaption><!-- tex4ht:label?: x10-91056r3  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/09_multiblock/plot_00_shop_links.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/09_multiblock/plot_00_shop_links.html" target="_blank" rel="noopener">Example <code>plot_00_shop_links.py</code> in the gallery</a></p></figure>
+<!-- l. 105 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>Two linked blocks span all three entity sets: Csilla, Dani, Eszter and
+Feri with coffee and sugar from the roaster and the wholesaler, and Anna, Bence,
+Csilla and Dani with bread and butter from the farm and the market; both
+have purity 1.0 in both tables. Milk is missing from the breakfast block
+although all four customers buy it: only the farm delivers milk, so in the
+supplier table the milk slice has density 0.5. A third block — the coffee
+drinkers with milk, coffee and sugar — lives in the customer table only; no
+pair of suppliers delivers all three. The cocross order puts Anna, Bence,
+Csilla and Dani first, then Hanna, Eszter and Feri; butter, bread and
+milk before sugar and coffee; and the market and the farm before the
+roaster and the wholesaler, so that the two blocks line up across the tables
+(fig. <a href="#x10-91056r3">7.3</a>).
+</p><!-- l. 107 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Lesson. </span>A linked block must be dense in every table it touches, so the second
+table can remove members that the first alone would admit. The same linked
+data can be passed to <span class="ec-lmtt-10x-x-109">cocross </span>as a schema, whose joint order is the natural
+picture of linked blocks.
+</p>
+</div>
+<div class="box example">
+<a id="x10-91057r3"></a>
+<!-- l. 110 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 7.3: Alarms, units and actions</span>
+</p><!-- l. 111 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Task. </span>A simulated data set links 60 alarms to 30 units and to 25 actions, with
+two planted linked blocks of 12 alarms, 6 units and 5 actions in a sparse
+background. Does <span class="ec-lmtt-10x-x-109">LinkedBlocks </span>find them?
+</p>
+<!-- l. 113 --><pre class="lstinputlisting" id="listing-89"><span class="label"><a id="x10-91059r17"></a></span><span style="color:#000000"><span class="ec-lmtt-9">lt</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">truth = bk.datasets.make_linked_tables(random_state=0)</span> 
+</span><span class="label"><a id="x10-91060r18"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">lt</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x10-91061r19"></a></span><span style="color:#000000"><span class="ec-lmtt-9">model</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.LinkedBlocks(min_purity=0.8, random_state=0).fit(lt)</span> 
+</span><span class="label"><a id="x10-91062r20"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">b</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">model.blocks_[:3]:</span> 
+</span><span class="label"><a id="x10-91063r21"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">b</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">purity</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">b</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">info</span></span><span style="color:#000000"><span class="ec-lmtt-9">[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">purity</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">],</span></span><span style="color:#000000"> <span class="ec-lmtt-9">2))</span> 
+</span><span class="label"><a id="x10-91064r22"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">planted</span></span><span style="color:#008662"><span class="ec-lmtt-9">:</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">truth)</span></span>
+   </pre>
+<!-- l. 113 --><p class="noindent"><span class="ec-lmr-8">Example
+                                        </span><span class="ec-lmtt-8">09_multiblock/plot_02_linked_tables</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/09_multiblock/plot_02_linked_tables.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 113 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/09_multiblock/plot_02_linked_tables.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p><!-- l. 115 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>The generator links 60 alarms to 30 units and to 25 actions and plants
+two linked blocks of 12 alarms, 6 units and 5 actions in a sparse background. The
+two largest linked blocks match them with Jaccard similarities of 1.00 and
+                                                                     
+
+                                                                     
+0.96:
+</p>
+<!-- l. 117 --><pre class="lstinputlisting" id="listing-90"><span class="label"><a id="x10-91069r28"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">def</span></span><span style="color:#000000"> <span class="ec-lmtt-9">jaccard(a, b):</span> 
+</span><span class="label"><a id="x10-91070r29"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">inter =</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">sum</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x10-91071r30"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">(a.masks[k] &amp; b.masks[k]).</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">sum</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">k</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">a.masks</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">if</span></span><span style="color:#000000"> <span class="ec-lmtt-9">k</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">b.masks</span> 
+</span><span class="label"><a id="x10-91072r31"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">)</span> 
+</span><span class="label"><a id="x10-91073r32"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">union =</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">sum</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x10-91074r33"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">(a.masks[k] | b.masks[k]).</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">sum</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span> 
+<span class="label"><a id="x10-91075r34"></a></span><span style="color:#000000">        </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">k</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">set</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">a</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">masks</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"> <span class="ec-lmtt-9">|</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">set</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">b</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">masks</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x10-91076r35"></a></span><span style="color:#000000">        </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">if</span></span><span style="color:#000000"> <span class="ec-lmtt-9">k</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">a.masks</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">and</span></span><span style="color:#000000"> <span class="ec-lmtt-9">k</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">b.masks</span> 
+</span><span class="label"><a id="x10-91077r36"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">)</span> 
+</span><span class="label"><a id="x10-91078r37"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">return</span></span><span style="color:#000000"> <span class="ec-lmtt-9">inter / union</span> 
+</span><span class="label"><a id="x10-91079r38"></a></span> 
+<span class="label"><a id="x10-91080r39"></a></span> 
+<span class="label"><a id="x10-91081r40"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x10-91082r41"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">np.array(</span> 
+</span><span class="label"><a id="x10-91083r42"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">[[jaccard(f, t)</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">t</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">truth]</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">f</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">model.blocks_]</span> 
+</span><span class="label"><a id="x10-91084r43"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">).</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(2)</span></span> 
+<span class="label"><a id="x10-91085r44"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 117 --><p class="noindent"><span class="ec-lmr-8">Example
+                                        </span><span class="ec-lmtt-8">09_multiblock/plot_02_linked_tables</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/09_multiblock/plot_02_linked_tables.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 117 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/09_multiblock/plot_02_linked_tables.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p><!-- l. 119 --><p class="indent">   The third block, 13 alarms with 2 units and no actions, has a purity of 1.0
+but spans one table only. It is a dense pattern of the alarm–unit table that has no
+counterpart among the actions; whether it is interesting depends on the question,
+and the entity sets in a block’s <span class="ec-lmtt-10x-x-109">masks </span>tell which tables support it. Figure <a href="#x10-91088r4">7.4</a>
+shows the two linked blocks in both tables.
+</p>
+<figure class="figure">
+<!-- l. 121 --><p class="noindent"><img alt="Figure 7.4" class="exfig" src="figures/09_multiblock/plot_02_linked_tables_1.png"/> <a id="x10-91088r4"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 7.4.     </span></span><span class="content"><span class="ec-lmr-10">The     two     largest     linked     blocks     in     the     alarm</span>
+<!-- l. 121 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">×</mo></math>
+<span class="ec-lmr-10">unit                             and                             the                             alarm</span>
+<!-- l. 121 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">×</mo></math>
+<span class="ec-lmr-10">action tables, rows and columns reordered by the blocks. The same alarms are dense
+in both tables.</span> </span></figcaption><!-- tex4ht:label?: x10-91088r4  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/09_multiblock/plot_02_linked_tables.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/09_multiblock/plot_02_linked_tables.html" target="_blank" rel="noopener">Example <code>plot_02_linked_tables.py</code> in the gallery</a></p></figure>
+<!-- l. 123 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Lesson. </span>On larger data the linked search finds planted linked blocks almost
+exactly; blocks that span one table only are reported too, and the entity sets in
+their masks tell them apart.
+</p>
+</div>
+<div class="box hintbox">
+<!-- l. 126 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Multi-block or linked</span>
+</p><!-- l. 127 --><p class="indent">   Use CLUSTATIS when the tables describe the same objects with different
+variables and the question is which tables agree. Use linked blocks when the
+tables share entity sets and the question is which members of all sets go
+together. If the tables describe the same objects with the same variables,
+stack them into an array and use the multi-way methods of chapter <a href="06-multi-way-blocks.html#x9-710006">6</a>
+and section <a href="06-multi-way-blocks.html#x9-770006.3">6.3</a>.
+</p>
+</div>
+<div class="box summarybox">
+<!-- l. 130 --><p class="noindent"><span class="ec-lmbx-10x-x-109">In a nutshell: Multi-block and linked data</span>
+</p>
+<ul class="itemize1">
+<li class="itemize">Tables of the same objects are compared through their configuration
+     matrices; the RV coefficient is the correlation of two configurations,
+     and STATIS combines tables into a compromise.
+     </li>
+<li class="itemize">CLUSTATIS groups the tables agglomeratively by the loss of the group
+     compromises, chooses the number of groups at the jump of the loss,
+     consolidates, and sends disagreeing tables to a noise cluster.
+     </li>
+<li class="itemize">A linked block selects members of several entity sets so that every
+     relation between them is dense; <span class="ec-lmtt-10x-x-109">LinkedBlocks </span>grows such blocks with
+     the slice test of MDMBC.</li></ul>
+</div>
+<!-- l. 138 --><p class="indent">   With the chapters on arrays and linked tables, the methods of the book are
+complete. The fourth part asks how good their results are: how to measure the
+                                                                     
+
+                                                                     
+agreement of found blocks with known ones, how to tell real blocks from artefacts
+of the search, how to choose a method, and how to draw blocks so that a reader
+sees them.
+</p>
+<h3 class="likesectionHead"><a id="x10-92000"></a>Exercises</h3>
+<p><a id="Q1-10-241"></a>
+</p><!-- l. 140 --><p class="noindent">
+</p><dl class="enumerate-enumitem"><dt class="enumerate-enumitem">
+1. </dt><dd class="enumerate-enumitem">Show that the RV coefficient of a table with itself after a rotation of its
+   variables is one.
+   </dd><dt class="enumerate-enumitem">
+2. </dt><dd class="enumerate-enumitem">Lower the noise of the CLUSTATIS example until the noise tables are
+   no longer recognised. At what RV with the compromise should the noise
+   threshold be set?
+   </dd><dt class="enumerate-enumitem">
+3. </dt><dd class="enumerate-enumitem">Concatenate the alarm–unit and alarm–action tables side by side and run
+   <span class="ec-lmtt-10x-x-109">MDMBC </span>on the result. Compare its blocks with the linked blocks.
+   </dd><dt class="enumerate-enumitem">
+4. </dt><dd class="enumerate-enumitem">In example <a href="#x10-91003r2">7.2</a>, let the market also deliver milk. Which linked blocks
+   change, and why?
+   </dd><dt class="enumerate-enumitem">
+5. </dt><dd class="enumerate-enumitem">Add a third relation, units <!-- l. 145 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">×</mo></math>
+   actions, to the linked tables of the example. How does the search change,
+   and when does a block need all three relations to be dense?</dd></dl>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webch7.html"></a> </p>
+<nav class='pager'><a class='prev' href='06-multi-way-blocks.html'><small>Previous</small>Multi-way blocks</a><a class='next' href='08-measuring-blocks-and-choosing-methods.html'><small>Next</small>Measuring blocks and choosing methods</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x10-890007.1'>7.1 Tables of the same objects</a></li><li><a href='#x10-900007.2'>7.2 CLUSTATIS: clusters of tables</a></li><li><a href='#x10-910007.3'>7.3 Linked tables</a></li><li><a href='#x10-92000'>Exercises</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 Gyula Dörgő, László Bántay, János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../biclustkit-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/biclustkit' target="_blank" rel="noopener">biclustkit</a> (MIT) · <code>pip install biclustkit</code> · DOI: <a href='https://doi.org/10.5281/zenodo.25442936' target="_blank" rel="noopener">10.5281/zenodo.25442936</a></footer>
+</body>
+</html>

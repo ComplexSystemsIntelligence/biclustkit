@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>5 Factors, layers and fuzzy blocks · Finding Blocks in Data</title>
+<meta name="description" content="The methods of the previous chapter find one block at a time. This chapter takes a global view: it explains the whole matrix at once by a small number of blocks, and it relaxes the requirement that a row either belongs to a block…" />
+<meta name="author" content="Gyula Dörgő, László Bántay, János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/biclustkit/book/05-factors-layers-and-fuzzy-blocks.html" />
+<meta property="og:title" content="5 Factors, layers and fuzzy blocks · Finding Blocks in Data" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/biclustkit/book/05-factors-layers-and-fuzzy-blocks.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/biclustkit/book/cover.png" />
+<meta property="og:description" content="The methods of the previous chapter find one block at a time. This chapter takes a global view: it explains the whole matrix at once by a small number of blocks, and it relaxes the requirement that a row either belongs to a block…" />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+<script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script data-csi="chapter" type="application/ld+json">{"@context":"https://schema.org","@type":"Chapter","@id":"https://complexsystemsintelligence.github.io/biclustkit/book/05-factors-layers-and-fuzzy-blocks.html#chapter","name":"5 Factors, layers and fuzzy blocks","url":"https://complexsystemsintelligence.github.io/biclustkit/book/05-factors-layers-and-fuzzy-blocks.html","description":"The methods of the previous chapter find one block at a time. This chapter takes a global view: it explains the whole matrix at once by a small number of blocks, and it relaxes the requirement that a row either belongs to a block…","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Book","@id":"https://complexsystemsintelligence.github.io/biclustkit/book/#book","name":"Finding Blocks in Data","url":"https://complexsystemsintelligence.github.io/biclustkit/book/"},"about":{"@id":"https://complexsystemsintelligence.github.io/biclustkit/#software"},"author":{"@type":"Person","name":"János Abonyi","givenName":"János","familyName":"Abonyi","@id":"https://orcid.org/0000-0001-8593-1493","identifier":"https://orcid.org/0000-0001-8593-1493","sameAs":"https://orcid.org/0000-0001-8593-1493"}}</script>
+<link rel="alternate" type="text/markdown" href="https://complexsystemsintelligence.github.io/biclustkit/book/05-factors-layers-and-fuzzy-blocks.md">
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Finding Blocks in Data</b><small>Biclustering, Multi-Way and Multi-Block Clustering in Python</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../biclustkit-book.pdf'>PDF</a><a href='../biclustkit-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/biclustkit' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='notation.html'><span class='num'></span>Notation</a></li><li><a href='01-local-structure-biclustering-and-co.html'><span class='num'>1</span>Local structure: biclustering and co-clustering</a></li><li><a href='02-binary-blocks.html'><span class='num'>2</span>Binary blocks</a></li><li><a href='03-co-clustering-partitions-of-rows.html'><span class='num'>3</span>Co-clustering: partitions of rows and columns</a></li><li><a href='04-biclusters-in-numeric-data.html'><span class='num'>4</span>Biclusters in numeric data</a></li><li class='current'><a href='05-factors-layers-and-fuzzy-blocks.html'><span class='num'>5</span>Factors, layers and fuzzy blocks</a></li><li><a href='06-multi-way-blocks.html'><span class='num'>6</span>Multi-way blocks</a></li><li><a href='07-multi-block-data-and-linked.html'><span class='num'>7</span>Multi-block data and linked tables</a></li><li><a href='08-measuring-blocks-and-choosing-methods.html'><span class='num'>8</span>Measuring blocks and choosing methods</a></li><li><a href='09-seeing-blocks.html'><span class='num'>9</span>Seeing blocks</a></li><li><a href='10-genes-and-cancer.html'><span class='num'>10</span>Genes and cancer</a></li><li><a href='11-plants-and-universities.html'><span class='num'>11</span>Plants and universities</a></li><li><a href='a-api-reference.html'><span class='num'>A</span>API reference</a></li><li><a href='b-the-example-gallery.html'><span class='num'>B</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="chapterHead"><span class="titlemark">Chapter 5</span><br/><a id="x8-610005"></a>Factors, layers and fuzzy blocks</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   The methods of the previous chapter find one block at a time. This chapter
+takes a global view: it explains the whole matrix at once by a small number of
+blocks, and it relaxes the requirement that a row either belongs to a block or
+does not. A bicluster is a rank-one pattern restricted to its rows and columns, so
+a sum of sparse rank-one terms is a model of overlapping biclusters; the chapter
+shows on a small example why ordinary singular vectors do not separate such
+blocks and sparse factors do, and then presents two sparse factor models, FABIA
+and the sparse singular value decomposition with stability selection. It
+turns next to the companion problem of the enumeration methods of
+chapter <a href="02-binary-blocks.html#x5-160002">2</a>: how to choose a few good blocks from many, by merging,
+greedy tiling and the minimum description length. The last part replaces
+yes-or-no membership by degrees: fuzzy co-clustering gives every object a
+membership in every group and every item a typicality, so that objects that mix
+two groups become visible. Fuzzy blocks in arrays of any order follow in
+chapter <a href="06-multi-way-blocks.html#x9-710006">6</a>.
+</p>
+</div>
+<!-- l. 10 --><p class="noindent"></p>
+<table class="tabular" id="TBL-34"><colgroup id="TBL-34-1g"><col id="TBL-34-1"/><col id="TBL-34-2"/></colgroup><tr id="TBL-34-1-"><td class="td01" id="TBL-34-1-1" style="text-align:left;"><!-- l. 10 --><p class="noindent"><span class="ec-lmbx-10">Data</span> </p></td><td class="td10" id="TBL-34-1-2" style="text-align:left;"> <!-- l. 10 --><p class="noindent"><span class="ec-lmr-10">A
+  numeric
+  matrix
+  with
+  overlapping
+  multiplicative
+  patterns;
+  a
+  long
+  list
+  of
+  candidate
+  blocks;
+  or
+  a
+  co-occurrence
+  matrix
+  whose
+  objects
+  belong
+  to
+  groups
+  by
+  degree</span> </p></td>
+</tr><tr id="TBL-34-2-"><td class="td01" id="TBL-34-2-1" style="text-align:left;"><!-- l. 10 --><p class="noindent"><span class="ec-lmbx-10">Question</span> </p></td><td class="td10" id="TBL-34-2-2" style="text-align:left;"> <!-- l. 10 --><p class="noindent"><span class="ec-lmr-10">Which
+  few
+  sparse
+  factors
+  explain
+  the
+  data?
+  Which
+  few
+  blocks
+  summarise
+  many
+  candidates?
+  How
+  strongly
+  does
+  each
+  object
+  belong
+  to
+  each
+  group?</span> </p></td>
+</tr><tr id="TBL-34-3-"><td class="td01" id="TBL-34-3-1" style="text-align:left;"><!-- l. 10 --><p class="noindent"><span class="ec-lmbx-10">Input</span> </p></td><td class="td10" id="TBL-34-3-2" style="text-align:left;"> <!-- l. 10 --><p class="noindent"><span class="ec-lmr-10">A
+  matrix</span>
+<!-- l. 10 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>X</mi></mstyle></math><span class="ec-lmr-10">;
+  or
+  a
+  </span><span class="ec-lmtt-10">BlockSet
+ </span><span class="ec-lmr-10">and
+  the
+  data;
+  or
+  a
+  non-negative
+  matrix
+  or
+  array</span> </p></td>
+</tr><tr id="TBL-34-4-"><td class="td01" id="TBL-34-4-1" style="text-align:left;"><!-- l. 10 --><p class="noindent"><span class="ec-lmbx-10">Result</span> </p></td><td class="td10" id="TBL-34-4-2" style="text-align:left;"> <!-- l. 10 --><p class="noindent"><span class="ec-lmr-10">Sparse
+  factors
+  with
+  their
+  biclusters;
+  a
+  small
+  set
+  of
+  blocks;
+  memberships
+  and
+  typicalities</span> </p></td>
+</tr><tr id="TBL-34-5-"><td class="td01" id="TBL-34-5-1" style="text-align:left;"><!-- l. 10 --><p class="noindent"><span class="ec-lmbx-10">In
+biclustkit</span> </p></td><td class="td10" id="TBL-34-5-2" style="text-align:left;"> <!-- l. 10 --><p class="noindent"><span class="ec-lmtt-10">FABIA</span><span class="ec-lmr-10">,
+  </span><span class="ec-lmtt-10">SSVD</span><span class="ec-lmr-10">,
+  </span><span class="ec-lmtt-10">select.merge_similar</span><span class="ec-lmr-10">,
+  </span><span class="ec-lmtt-10">select.greedy_tiling</span><span class="ec-lmr-10">,
+  </span><span class="ec-lmtt-10">select.mdl_tiling</span><span class="ec-lmr-10">,
+  </span><span class="ec-lmtt-10">FCCM</span><span class="ec-lmr-10">,
+  </span><span class="ec-lmtt-10">FuzzyCoDoK</span> </p></td>
+</tr><tr id="TBL-34-6-"><td class="td01" id="TBL-34-6-1" style="text-align:left;"><!-- l. 10 --><p class="noindent"> </p></td>
+</tr></table>
+<h3 class="sectionHead" id="sec-5-1"><span class="titlemark">5.1   </span> <a id="x8-620005.1"></a>Biclusters as sparse factors</h3>
+<!-- l. 14 --><p class="noindent">A multiplicative bicluster has cells <!-- l. 14 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>x</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>λ</mi></mrow><mrow><mi>i</mi></mrow></msub><msub><mrow><mi>z</mi></mrow><mrow><mi>j</mi></mrow></msub></mrow></math>
+for <!-- l. 14 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>i</mi> <mo class="MathClass-rel" stretchy="false">∈</mo><mstyle mathvariant="script"><mi>R</mi></mstyle></mrow></math>,
+<!-- l. 14 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi> <mo class="MathClass-rel" stretchy="false">∈</mo><mstyle mathvariant="script"><mi>C</mi></mstyle></mrow></math>
+and zero elsewhere. As a matrix it is the outer product
+<!-- l. 14 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>λ</mi></mstyle></mstyle><msup><mrow><mstyle mathvariant="bold"><mi>z</mi></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup></mrow></math> of a
+vector <!-- l. 14 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>λ</mi></mstyle></mstyle></math>
+that is non-zero only on the rows of the block and a vector
+<!-- l. 14 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>z</mi></mstyle></math> that is non-zero only on
+its columns. A set of <!-- l. 14 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>p</mi></math>
+overlapping blocks is then a sum </p><table class="equation"><tr><td>
+<!-- l. 15 --><p class="indent">
+</p><!-- l. 15 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x8-62001r1"></mstyle><!-- endlabel --><mstyle mathvariant="bold"><mi>X</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo><munderover accent="false" accentunder="false"><mrow><mo> ∑</mo>
+</mrow><mrow><mi>k</mi><mo class="MathClass-rel" stretchy="false">=</mo><mn>1</mn></mrow><mrow><mi>p</mi></mrow></munderover><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>λ</mi></mstyle></mstyle></mrow><mrow>
+<mi>k</mi></mrow></msub><msubsup><mrow><mstyle mathvariant="bold"><mi>z</mi></mstyle></mrow><mrow><mi>k</mi></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msubsup> <mo class="MathClass-bin" stretchy="false">+</mo> <mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi mathvariant="bold">Υ</mi></mstyle></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Λ</mi></mstyle></mstyle><mstyle mathvariant="bold"><mi>Z</mi></mstyle> <mo class="MathClass-bin" stretchy="false">+</mo> <mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi mathvariant="bold">Υ</mi></mstyle></mstyle><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(5.1)</td></tr></table>
+<!-- l. 18 --><p class="indent">   a factor model in which both the loadings
+<!-- l. 18 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Λ</mi></mstyle></mstyle></math> and the
+factors <!-- l. 18 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>Z</mi></mstyle></math>
+are sparse. Without sparseness, (<a href="#x8-62001r1">5.1<!-- tex4ht:ref: eq:factors:model  --></a>) is an ordinary factor analysis or a
+truncated singular value decomposition, whose factors are dense and
+say nothing about blocks. The models of this chapter differ in how they
+enforce sparseness. A small example shows why sparseness is the whole
+point.
+</p>
+<div class="box example">
+<a id="x8-62002r1"></a>
+<!-- l. 20 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 5.1: Dense and sparse factors of two overlapping blocks</span>
+</p><!-- l. 21 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Task. </span>A simulated <!-- l. 21 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>10</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>8</mn></mrow></math>
+matrix is the sum of two multiplicative blocks, rows 0–3 on columns
+                                                                     
+
+                                                                     
+0–3 and rows 3–6 on columns 3–5, which share row 3 and column 3,
+plus a little noise. Do the singular vectors of the matrix show the two
+blocks?
+</p>
+<!-- l. 23 --><pre class="lstinputlisting" id="listing-58"><span class="label"><a id="x8-62004r18"></a></span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">simulated: two overlapping multiplicative blocks in a 10 x 8 matrix</span> 
+</span><span class="label"><a id="x8-62005r19"></a></span><span style="color:#000000"><span class="ec-lmtt-9">lam1</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.array([2, 3, 2, 3, 0, 0, 0, 0, 0, 0.0])</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">rows of block 1</span> 
+</span><span class="label"><a id="x8-62006r20"></a></span><span style="color:#000000"><span class="ec-lmtt-9">z1</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.array([1, 1, 1, 1, 0, 0, 0, 0.0])</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">columns of block 1</span> 
+</span><span class="label"><a id="x8-62007r21"></a></span><span style="color:#000000"><span class="ec-lmtt-9">lam2</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.array([0, 0, 0, 2, 3, 2, 3, 0, 0, 0.0])</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">rows of block 2</span> 
+</span><span class="label"><a id="x8-62008r22"></a></span><span style="color:#000000"><span class="ec-lmtt-9">z2</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.array([0, 0, 0, 1, 1, 1, 0, 0.0])</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">columns of block 2</span> 
+</span><span class="label"><a id="x8-62009r23"></a></span><span style="color:#000000"><span class="ec-lmtt-9">rng</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.random.default_rng(0)</span> 
+</span><span class="label"><a id="x8-62010r24"></a></span><span style="color:#000000"><span class="ec-lmtt-9">X</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= (</span> 
+</span><span class="label"><a id="x8-62011r25"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">np.outer(lam1, z1)</span> 
+</span><span class="label"><a id="x8-62012r26"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">+ np.outer(lam2, z2)</span> 
+</span><span class="label"><a id="x8-62013r27"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">+ rng.normal(0, 0.2, (10, 8))</span> 
+</span><span class="label"><a id="x8-62014r28"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x8-62015r29"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">X</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(1)</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 23 --><p class="noindent"><span class="ec-lmr-8">Example
+                                           </span><span class="ec-lmtt-8">06_factors/plot_00_factor_steps</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/06_factors/plot_00_factor_steps.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 23 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/06_factors/plot_00_factor_steps.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p><!-- l. 25 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Computation. </span>The singular value decomposition gives the best rank-two
+approximation; FABIA fits two sparse factors.
+</p>
+<!-- l. 27 --><pre class="lstinputlisting" id="listing-59"><span class="label"><a id="x8-62019r33"></a></span><span style="color:#000000"><span class="ec-lmtt-9">U</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">s, Vt = np.linalg.svd(X)</span> 
+</span><span class="label"><a id="x8-62020r34"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">singular</span></span><span style="color:#008662"> <span class="ec-lmtt-9">values:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">s.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(2)</span></span><span style="color:#000000"><span class="ec-lmtt-9">[:4])</span></span> 
+<span class="label"><a id="x8-62021r35"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">first</span></span><span style="color:#008662"> <span class="ec-lmtt-9">two right singular vectors:\n"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">Vt[:2].</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(2)</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 27 --><p class="noindent"><span class="ec-lmr-8">Example
+                                           </span><span class="ec-lmtt-8">06_factors/plot_00_factor_steps</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/06_factors/plot_00_factor_steps.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 27 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/06_factors/plot_00_factor_steps.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p>
+<!-- l. 29 --><pre class="lstinputlisting" id="listing-60"><span class="label"><a id="x8-62025r39"></a></span><span style="color:#000000"><span class="ec-lmtt-9">fab</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.FABIA(n_components=2, center=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">False</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">random_state=0).fit(X)</span> 
+</span><span class="label"><a id="x8-62026r40"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">FABIA</span></span><span style="color:#008662"> <span class="ec-lmtt-9">loadings (rows x factors):\n"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">fab.loadings_.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(2)</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x8-62027r41"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">k, b</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">enumerate</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">fab</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">blocks_</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span> 
+<span class="label"><a id="x8-62028r42"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">r, c = b.indices()</span> 
+</span><span class="label"><a id="x8-62029r43"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">factor</span></span><span style="color:#008662"> <span class="ec-lmtt-9">{k}: rows {r.tolist()}, columns {c.tolist()}"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 29 --><p class="noindent"><span class="ec-lmr-8">Example
+                                           </span><span class="ec-lmtt-8">06_factors/plot_00_factor_steps</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/06_factors/plot_00_factor_steps.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 29 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/06_factors/plot_00_factor_steps.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p>
+<figure class="figure">
+<!-- l. 31 --><p class="noindent"><img alt="Figure 5.1" class="exfig" src="figures/06_factors/plot_00_factor_steps_1.png"/> <a id="x8-62032r1"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 5.1. </span></span><span class="content"><span class="ec-lmr-10">Left: two overlapping multiplicative blocks. Middle: the first two right
+singular vectors, which mix the blocks, and the sparse vector of example </span><a href="#x8-64003r2"><span class="ec-lmr-10">5.2</span></a><span class="ec-lmr-10">, which
+is exactly zero on the background columns. Right: the FCCM memberships of ten
+readers in example </span><a href="#x8-68011r6"><span class="ec-lmr-10">5.6</span></a><span class="ec-lmr-10">; reader 9 belongs to two clusters.</span> </span></figcaption><!-- tex4ht:label?: x8-62032r1  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/06_factors/plot_00_factor_steps.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/06_factors/plot_00_factor_steps.html" target="_blank" rel="noopener">Example <code>plot_00_factor_steps.py</code> in the gallery</a></p></figure>
+<!-- l. 33 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>Two singular values (12.03 and 6.77) stand far above the
+rest (0.91 and below), so the matrix is indeed of rank two plus
+noise. But the singular vectors do not match the blocks: the first
+right vector is large on all six block columns (with the largest entry,
+<!-- l. 33 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow> <mo class="MathClass-bin" stretchy="false">−</mo><mn>0.66</mn></mrow></math>, on
+the shared column 3), and the second contrasts the two blocks with opposite
+signs. Any rotation of the two vectors fits the data equally well, and the SVD
+picks the one that makes them orthogonal, not the one that makes them sparse.
+FABIA, fitted without centring the rows (on so few columns, centring
+would move the zero background away from zero), returns one factor
+per block: its loadings are near 1 to 1.5 on the rows of one block and
+near zero elsewhere, and its biclusters are exactly rows 0–3 with columns
+0–3 and rows 3–6 with columns 3–5. The blocks are listed by explained
+variance, so the first bicluster comes from the second column of the loading
+matrix.
+</p><!-- l. 35 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Lesson. </span>A low-rank model fixes the space spanned by the blocks, not the blocks
+themselves; sparseness picks, among all bases of that space, the one whose
+vectors are zero outside the blocks.
+</p>
+</div>
+<h3 class="sectionHead" id="sec-5-2"><span class="titlemark">5.2   </span> <a id="x8-630005.2"></a>FABIA</h3>
+<!-- l. 41 --><p class="noindent">FABIA (factor analysis for bicluster acquisition) of Hochreiter et al. puts Laplace
+priors on both the loadings and the factors [<a id="x8-63001"></a><a href="bibliography.html#cite.0@hochreiter:2010">53</a>]. The Laplace distribution has a
+sharp peak at zero and heavy tails, so the posterior pushes most entries
+towards zero and lets a few be large. The model is fitted by variational
+expectation maximisation (algorithm <a href="#x8-63002r1">5.1</a>). The trick that makes the
+Laplace prior tractable is that it can be written as the largest of a family
+of normal distributions with different variances; the E-step therefore
+treats the factors of every column as normal with a variational variance
+<!-- l. 41 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>ξ</mi></math> per factor,
+computes their posterior means and second moments by the usual linear-Gaussian formulas,
+and sets <!-- l. 41 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>ξ</mi></math>
+to the square root of the second moment. The M-step is a regression of the data
+on the expected factors, from which the Laplace prior on the loadings subtracts
+<!-- l. 41 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>α</mi><msub><mrow><mi mathvariant="normal">Ψ</mi></mrow><mrow><mi>i</mi></mrow></msub><mtext class="qopname"> sign</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>λ</mi></mrow><mrow><mi mathvariant="italic">ik</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>, a
+                                                                     
+
+                                                                     
+shrinkage towards zero; a loading that would cross zero is set to zero. <span class="ec-lmtt-10x-x-109">alpha </span>sets
+the strength of this shrinkage.
+</p>
+<p><img alt="Algorithm" class="algobox" src="main_web28x.svg"/><a id="x8-63002r1"></a><a id="x8-63003r16"></a><a id="x8-63004r1"></a><a id="x8-63005r2"></a><a id="x8-63006r3"></a><a id="x8-63007r4"></a><a id="x8-63008r5"></a><a id="x8-63009r6"></a><a id="x8-63010r7"></a><a id="x8-63011r8"></a><a id="x8-63012r9"></a>
+A factor </p><!-- l. 58 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math><p> yields a
+bicluster: the rows with </p><!-- l. 58 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-rel" stretchy="false">|</mo><msub><mrow><mi>λ</mi></mrow><mrow><mi mathvariant="italic">ik</mi></mrow></msub><mo class="MathClass-rel" stretchy="false">|</mo></mrow></math><p>
+above a threshold (by default half of the largest absolute loading of the factor) and the
+columns with </p><!-- l. 58 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-rel" stretchy="false">|</mo><msub><mrow><mi>z</mi></mrow><mrow><mi mathvariant="italic">kj</mi></mrow></msub><mo class="MathClass-rel" stretchy="false">|</mo></mrow></math><p>
+above <span class="ec-lmtt-10x-x-109">thresZ </span>after the factor is scaled to unit variance. The biclusters are ranked
+by the variance their factors explain. Because the factors are fitted jointly,
+overlapping blocks share the explanation of the cells in their intersection, which is
+what the sum in (<a href="#x8-62001r1">5.1<!-- tex4ht:ref: eq:factors:model  --></a>) prescribes.
+</p><!-- l. 60 --><p class="noindent">
+</p>
+<h3 class="sectionHead" id="sec-5-3"><span class="titlemark">5.3   </span> <a id="x8-640005.3"></a>The sparse SVD and stability selection</h3>
+<!-- l. 62 --><p class="noindent">Lee, Shen, Huang and Marron obtained sparse singular vectors by penalising them [<a id="x8-64001"></a><a href="bibliography.html#cite.0@lee:2010:ssvd">54</a>]. For one layer,
+<!-- l. 62 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>X</mi></mstyle> <mo class="MathClass-rel" stretchy="false">≈</mo><mi>d</mi><mspace class="thinspace" width="0.17em"></mspace><mstyle mathvariant="bold"><mi>u</mi></mstyle><msup><mrow><mstyle mathvariant="bold"><mi>v</mi></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup></mrow></math> is fitted by alternating
+updates of <!-- l. 62 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>u</mi></mstyle></math> and
+                                                                     
+
+                                                                     
+<!-- l. 62 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>v</mi></mstyle></math>, each an adaptive lasso
+regression [<a id="x8-64002"></a><a href="bibliography.html#cite.0@zou:2006">55</a>]: with <!-- l. 62 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>u</mi></mstyle></math>
+fixed, <!-- l. 62 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>v</mi></mstyle></math> minimises
+<!-- l. 62 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow> <mrow><mo fence="true" form="prefix"> ‖</mo><mrow><mstyle mathvariant="bold"><mi>X</mi></mstyle> <mo class="MathClass-bin" stretchy="false">−</mo><mstyle mathvariant="bold"><mi>u</mi></mstyle><msup><mrow><mstyle mathvariant="bold"><mi>v</mi></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup></mrow><mo fence="true" form="postfix">‖</mo></mrow> </mrow><mrow><mn>2</mn></mrow></msup> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>λ</mi></mrow><mrow><mi>v</mi></mrow></msub><msub><mrow> <mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>j</mi></mrow></msub><msub><mrow><mi>w</mi></mrow><mrow><mi>j</mi></mrow></msub><mo class="MathClass-rel" stretchy="false">|</mo><msub><mrow><mi>v</mi></mrow><mrow><mi>j</mi></mrow></msub><mo class="MathClass-rel" stretchy="false">|</mo></mrow></math>, whose solution
+soft-thresholds <!-- l. 62 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mstyle mathvariant="bold"><mi>X</mi></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mstyle mathvariant="bold"><mi>u</mi></mstyle></mrow></math> entry by
+entry, with weights <!-- l. 62 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>w</mi></mrow><mrow><mi>j</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-rel" stretchy="false">|</mo><msub><mrow><mover accent="true"><mrow><mi>v</mi></mrow><mo accent="true">~</mo></mover></mrow><mrow><mi>j</mi></mrow></msub><msup><mrow><mo class="MathClass-rel" stretchy="false">|</mo></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mi>γ</mi></mrow></msup></mrow></math> from
+the ordinary singular vector <!-- l. 62 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mover accent="true"><mrow><mstyle mathvariant="bold"><mi>v</mi></mstyle></mrow><mo accent="true">~</mo></mover></math>.
+The penalty <!-- l. 62 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>λ</mi></mrow><mrow><mi>v</mi></mrow></msub></math>
+is chosen by the Bayesian information criterion of the layer. The package
+evaluates the criterion at every penalty at which one more entry becomes zero, so
+that every distinct sparsity pattern is considered. After a layer is found, it is
+subtracted and the next one is fitted to the residual.
+</p>
+<div class="box example">
+<a id="x8-64003r2"></a>
+<!-- l. 64 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 5.2: One soft-threshold step</span>
+</p><!-- l. 65 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Task. </span>Carry out one update of the column vector
+<!-- l. 65 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>v</mi></mstyle></math> of
+the sparse SVD on the matrix of example <a href="#x8-62002r1">5.1</a>, with the first left singular vector
+<!-- l. 65 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>u</mi></mstyle></math> fixed,
+<!-- l. 65 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>γ</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2</mn></mrow></math> and
+<!-- l. 65 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>λ</mi></mrow><mrow><mi>v</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.15</mn></mrow></math>.
+</p>
+<!-- l. 67 --><pre class="lstinputlisting" id="listing-61"><span class="label"><a id="x8-64005r51"></a></span><span style="color:#000000"><span class="ec-lmtt-9">u</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= U[:, 0]</span> 
+</span><span class="label"><a id="x8-64006r52"></a></span><span style="color:#000000"><span class="ec-lmtt-9">a</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= X.T @ u</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">least-squares update of v</span> 
+</span><span class="label"><a id="x8-64007r53"></a></span><span style="color:#000000"><span class="ec-lmtt-9">w</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= 1 / np.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">abs</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">Vt</span></span><span style="color:#000000"><span class="ec-lmtt-9">[0])</span></span><span style="color:#000000"> <span class="ec-lmtt-9">** 2</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">adaptive weights, gamma = 2</span> 
+</span><span class="label"><a id="x8-64008r54"></a></span><span style="color:#000000"><span class="ec-lmtt-9">lam</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= 0.15</span> 
+</span><span class="label"><a id="x8-64009r55"></a></span><span style="color:#000000"><span class="ec-lmtt-9">v</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.sign(a) * np.maximum(np.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">abs</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">a</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"> <span class="ec-lmtt-9">- lam * w / 2, 0)</span> 
+</span><span class="label"><a id="x8-64010r56"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">X</span></span><span style="color:#008662"><span class="ec-lmtt-9">’</span></span><span style="color:#008662"><span class="ec-lmtt-9">u</span></span><span style="color:#008662">      <span class="ec-lmtt-9">:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">a.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(2)</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x8-64011r57"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">weights</span></span><span style="color:#008662">  <span class="ec-lmtt-9">:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">w.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(1)</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x8-64012r58"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sparse</span></span><span style="color:#008662"> <span class="ec-lmtt-9">v :"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">v.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(2)</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 67 --><p class="noindent"><span class="ec-lmr-8">Example
+                                           </span><span class="ec-lmtt-8">06_factors/plot_00_factor_steps</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/06_factors/plot_00_factor_steps.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 67 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/06_factors/plot_00_factor_steps.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p><!-- l. 69 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>The least-squares update <!-- l. 69 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mstyle mathvariant="bold"><mi>X</mi></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mstyle mathvariant="bold"><mi>u</mi></mstyle></mrow></math>
+is large on the six block columns (<!-- l. 69 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow> <mo class="MathClass-bin" stretchy="false">−</mo><mn>3.3</mn></mrow></math>
+to <!-- l. 69 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow> <mo class="MathClass-bin" stretchy="false">−</mo><mn>7.9</mn></mrow></math>) and small on columns
+6 and 7 (0.17 and <!-- l. 69 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow> <mo class="MathClass-bin" stretchy="false">−</mo><mn>0.20</mn></mrow></math>).
+The adaptive weights <!-- l. 69 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-rel" stretchy="false">|</mo><msub><mrow><mover accent="true"><mrow><mi>v</mi></mrow><mo accent="true">~</mo></mover></mrow><mrow><mi>j</mi></mrow></msub><msup><mrow><mo class="MathClass-rel" stretchy="false">|</mo></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>2</mn></mrow></msup></mrow></math>
+are about 2 to 13 on the block columns but several thousand on the background
+columns, whose ordinary singular vector entries are close to zero. The soft threshold
+                                                                     
+
+                                                                     
+subtracts <!-- l. 69 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>λ</mi></mrow><mrow><mi>v</mi></mrow></msub><msub><mrow><mi>w</mi></mrow><mrow><mi>j</mi></mrow></msub><mo class="MathClass-bin" stretchy="false">∕</mo><mn>2</mn></mrow></math>
+from every absolute value: the block columns shrink a little, the background
+columns become exactly zero.
+</p><!-- l. 71 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Lesson. </span>The adaptive weights make the lasso penalise small entries much more
+than large ones, so the sparse vector keeps the block columns almost unchanged
+and removes the background.
+</p>
+</div>
+<!-- l. 74 --><p class="indent">   The result of a lasso depends on the data in a way that is hard to judge from
+one fit. Sill et al. applied <span class="ec-lmri-10x-x-109">stability selection </span>[<a id="x8-64015"></a><a href="bibliography.html#cite.0@meinshausen:2010">56</a>] to the sparse SVD [<a id="x8-64016"></a><a href="bibliography.html#cite.0@sill:2011">57</a>]: the layer
+is fitted to many random half-samples of the rows and the columns, and a row or
+column is kept only if it is selected in a large share of the half-samples in which it
+appears. <span class="ec-lmtt-10x-x-109">SSVD(stability=True) </span>implements this with <span class="ec-lmtt-10x-x-109">n_subsamples</span>
+half-samples and the selection threshold <span class="ec-lmtt-10x-x-109">stability_threshold</span>. Algorithm <a href="#x8-64017r2">5.2</a>
+summarises one layer.
+</p>
+<p><img alt="Algorithm" class="algobox" src="main_web29x.svg"/><a id="x8-64017r2"></a><a id="x8-64018r17"></a><a id="x8-64019r1"></a><a id="x8-64020r2"></a><a id="x8-64021r3"></a><a id="x8-64022r4"></a><a id="x8-64023r5"></a><a id="x8-64024r6"></a><a id="x8-64025r7"></a><a id="x8-64026r8"></a><a id="x8-64027r9"></a>
+</p><!-- l. 91 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">5.3.1   </span> <a id="x8-650005.3.1"></a>Three overlapping blocks</h4>
+<div class="box example">
+<a id="x8-65001r3"></a>
+<!-- l. 93 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 5.3: Joint and greedy factors on overlapping blocks</span>
+</p><!-- l. 94 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Task. </span>Three constant blocks of <!-- l. 94 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>18</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>15</mn></mrow></math>,
+<!-- l. 94 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>37</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>10</mn></mrow></math> and
+<!-- l. 94 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>25</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>11</mn></mrow></math>
+cells with the mean 3 are planted in a simulated
+<!-- l. 94 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>150</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>60</mn></mrow></math>
+matrix of standard normal noise. The blocks overlap slightly: a few rows and
+columns belong to two of them. Which factor model separates them?
+</p>
+<!-- l. 96 --><pre class="lstinputlisting" id="listing-62"><span class="label"><a id="x8-65003r18"></a></span><span style="color:#000000"><span class="ec-lmtt-9">X</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">truth = bk.datasets.make_planted_blocks(</span> 
+</span><span class="label"><a id="x8-65004r19"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">(150, 60),</span> 
+</span><span class="label"><a id="x8-65005r20"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">n_blocks=3,</span> 
+</span><span class="label"><a id="x8-65006r21"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">kind=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">constant</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x8-65007r22"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">signal=3.0,</span> 
+</span><span class="label"><a id="x8-65008r23"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">noise=0.5,</span> 
+</span><span class="label"><a id="x8-65009r24"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">overlap=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x8-65010r25"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">random_state=11,</span> 
+</span><span class="label"><a id="x8-65011r26"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x8-65012r27"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">([</span></span><span style="color:#000000"><span class="ec-lmtt-9">b</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">shape</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">b</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">truth])</span></span>
+   </pre>
+<!-- l. 96 --><p class="noindent"><span class="ec-lmr-8">Example
+                                               </span><span class="ec-lmtt-8">06_factors/plot_01_factors</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/06_factors/plot_01_factors.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 96 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/06_factors/plot_01_factors.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p>
+<!-- l. 98 --><pre class="lstinputlisting" id="listing-63"><span class="label"><a id="x8-65016r31"></a></span><span style="color:#000000"><span class="ec-lmtt-9">fab</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.FABIA(n_components=3, random_state=0).fit(X)</span> 
+</span><span class="label"><a id="x8-65017r32"></a></span><span style="color:#000000"><span class="ec-lmtt-9">ssvd</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.SSVD(n_blocks=3, random_state=0).fit(X)</span> 
+</span><span class="label"><a id="x8-65018r33"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">name, m</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">[(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">FABIA</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">fab), (</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">SSVD</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">ssvd)]:</span> 
+</span><span class="label"><a id="x8-65019r34"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">rep = bk.metrics.external_report(m.blocks_, truth)</span> 
+</span><span class="label"><a id="x8-65020r35"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x8-65021r36"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">{</span></span><span style="color:#008662"><span class="ec-lmtt-9">name</span></span><span style="color:#008662"><span class="ec-lmtt-9">:6</span></span><span style="color:#008662"><span class="ec-lmtt-9">s</span></span><span style="color:#008662"><span class="ec-lmtt-9">}</span></span><span style="color:#008662"> <span class="ec-lmtt-9">blocks {rep[’n_found’]}"</span> 
+</span><span class="label"><a id="x8-65022r37"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662">  <span class="ec-lmtt-9">recovery {rep[’recovery’]:.2f}"</span> 
+</span><span class="label"><a id="x8-65023r38"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662">  <span class="ec-lmtt-9">relevance {rep[’relevance’]:.2f}"</span> 
+</span><span class="label"><a id="x8-65024r39"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 98 --><p class="noindent"><span class="ec-lmr-8">Example
+                                               </span><span class="ec-lmtt-8">06_factors/plot_01_factors</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/06_factors/plot_01_factors.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 98 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/06_factors/plot_01_factors.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p><!-- l. 100 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>FABIA with three factors finds the three blocks with recovery and
+relevance 0.93 (fig. <a href="#x8-65042r2">5.2</a>); the loadings of each factor are large on the rows
+of one block and near zero elsewhere. The sparse SVD finds blocks of
+<!-- l. 100 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>67</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>28</mn></mrow></math>,
+<!-- l. 100 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>42</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>23</mn></mrow></math> and
+<!-- l. 100 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>62</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>27</mn></mrow></math>
+cells, with recovery 0.22. Its first layer is the union of the three blocks:
+because they share rows and columns, their union is itself close to a
+                                                                     
+
+                                                                     
+rank-one pattern, and a single sparse layer that covers all of it explains
+more of the sum of squares than a layer that covers one block. The later
+layers fit what is left in the same way. Stability selection does not change
+this:
+</p>
+<!-- l. 102 --><pre class="lstinputlisting" id="listing-64"><span class="label"><a id="x8-65028r53"></a></span><span style="color:#000000"><span class="ec-lmtt-9">stab</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.SSVD(</span> 
+</span><span class="label"><a id="x8-65029r54"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">n_blocks=3,</span> 
+</span><span class="label"><a id="x8-65030r55"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">stability=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x8-65031r56"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">n_subsamples=30,</span> 
+</span><span class="label"><a id="x8-65032r57"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">stability_threshold=0.6,</span> 
+</span><span class="label"><a id="x8-65033r58"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">random_state=0,</span> 
+</span><span class="label"><a id="x8-65034r59"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">fit</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">X</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x8-65035r60"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x8-65036r61"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">stable</span></span><span style="color:#008662"> <span class="ec-lmtt-9">SSVD recovery"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x8-65037r62"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">bk</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">metrics</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">recovery</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">stab</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">blocks_</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">truth), 2),</span> 
+</span><span class="label"><a id="x8-65038r63"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">[b.shape</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">b</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">stab.blocks_],</span> 
+</span><span class="label"><a id="x8-65039r64"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 102 --><p class="noindent"><span class="ec-lmr-8">Example
+                                               </span><span class="ec-lmtt-8">06_factors/plot_01_factors</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/06_factors/plot_01_factors.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 102 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/06_factors/plot_01_factors.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p><!-- l. 104 --><p class="indent">   It confirms the union, because the union is stably selected. On disjoint blocks
+of the same size the sparse SVD recovers the planted blocks with relevance above
+0.9, as the tests of the package check.
+</p>
+<figure class="figure">
+<!-- l. 106 --><p class="noindent"><img alt="Figure 5.2" class="exfig" src="figures/06_factors/plot_01_factors_1.png"/> <a id="x8-65042r2"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 5.2. </span></span><span class="content"><span class="ec-lmr-10">Left: the absolute FABIA loadings, rows sorted by the first factor;
+each factor is large on one block only. Middle: the three FABIA biclusters on the
+data. Right: a greedy tiling of five closed biclusters of the data binarized at the
+column 0.8-quantile (example </span><a href="#x8-66026r5"><span class="ec-lmr-10">5.5</span></a><span class="ec-lmr-10">).</span> </span></figcaption><!-- tex4ht:label?: x8-65042r2  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/06_factors/plot_01_factors.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/06_factors/plot_01_factors.html" target="_blank" rel="noopener">Example <code>plot_01_factors.py</code> in the gallery</a></p></figure>
+<!-- l. 108 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Lesson. </span>The difference is structural: a sequence of rank-one layers fitted greedily
+cannot separate blocks whose union is nearly rank one, while a joint factor model
+can.
+</p>
+</div>
+<h3 class="sectionHead" id="sec-5-4"><span class="titlemark">5.4   </span> <a id="x8-660005.4"></a>Choosing a few blocks from many</h3>
+<!-- l. 113 --><p class="noindent">The enumeration methods of section <a href="02-binary-blocks.html#x5-220002.3">2.3</a> and of chapter <a href="06-multi-way-blocks.html#x9-710006">6</a> return every block
+that satisfies a definition, which may be hundreds or thousands of overlapping
+blocks for a few real ones. Selecting from them is a problem in its own right,
+studied as pattern set mining [<a id="x8-66001"></a><a href="bibliography.html#cite.0@geerts:2004">58</a>, <a id="x8-66002"></a><a href="bibliography.html#cite.0@vreeken:2011">59</a>]. The package offers four tools, which can be
+combined.
+     </p><dl class="description"><dt class="description">
+<span class="ec-lmbx-10x-x-109">Removing contained blocks.</span> </dt><dd class="description">
+<!-- l. 116 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">remove_contained </span>drops every block that lies inside another. For
+     closed blocks of one matrix this does nothing, since closed blocks are
+     not contained in each other in both dimensions, but for blocks pooled
+     from several runs or projected from higher dimensions it removes much.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Merging similar blocks.</span> </dt><dd class="description">
+<!-- l. 117 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">merge_similar </span>merges, from the largest block down, every block
+     whose cell Jaccard similarity with an already kept block reaches a
+     threshold; with the data and <span class="ec-lmtt-10x-x-109">min_purity </span>a merge is accepted only
+     if the merged block keeps that share of ones. It turns fragments of a
+     noisy block back into one block, as in example <a href="02-binary-blocks.html#x5-29009r10">2.10</a>.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Greedy tiling.</span> </dt><dd class="description">
+<!-- l. 118 --><p class="noindent"> A <span class="ec-lmri-10x-x-109">tiling </span>is a set of blocks that covers the ones of a binary matrix;
+     Geerts, Goethals and Mielikäinen asked for the <!-- l. 118 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math>
+     tiles of largest total area [<a href="bibliography.html#cite.0@geerts:2004">58</a>]. <span class="ec-lmtt-10x-x-109">greedy_tiling </span>chooses, <!-- l. 118 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math>
+     times, the block that adds the most uncovered cells, which has the
+     usual <!-- l. 118 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-bin" stretchy="false">∕</mo><mi>e</mi></mrow></math>
+     approximation guarantee of greedy coverage.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Minimum description length.</span> </dt><dd class="description">
+<!-- l. 119 --><p class="noindent"> The best set of blocks is the one that describes the data with the fewest
+     bits [<a id="x8-66003"></a><a href="bibliography.html#cite.0@vreeken:2011">59</a>]. <span class="ec-lmtt-10x-x-109">mdl_tiling </span>codes every tile by the indices of its members,
+     <!-- l. 119 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>d</mi></mrow></msub><mo class="MathClass-rel" stretchy="false">|</mo><msub><mrow><mstyle mathvariant="script"><mi>M</mi></mstyle></mrow><mrow><mi>d</mi></mrow></msub><mo class="MathClass-rel" stretchy="false">|</mo><msub><mrow><mtext class="qopname">log</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --></mrow><mrow><mn>2</mn></mrow></msub><msub><mrow><mi>n</mi></mrow><mrow><mi>d</mi></mrow></msub></mrow></math>
+     bits, and every cell where the union of the tiles disagrees with the data
+     by its position, <!-- l. 119 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mtext class="qopname">log</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --></mrow><mrow><mn>2</mn></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi mathvariant="italic">nm</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+     bits; it adds tiles greedily while the total code length decreases. The
+     criterion  needs  no  number  of  tiles  and  balances  coverage  against
+     complexity.</p></dd></dl>
+<div class="box example">
+<a id="x8-66004r4"></a>
+<!-- l. 122 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 5.4: Tiles for the toy matrix</span>
+</p><!-- l. 123 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Task. </span>The toy matrix has eight closed blocks of at least one row and one
+column. How much do one to four greedy tiles cover, and how many tiles does the
+minimum description length keep?
+</p>
+<!-- l. 125 --><pre class="lstinputlisting" id="listing-65"><span class="label"><a id="x8-66006r66"></a></span><span style="color:#000000"><span class="ec-lmtt-9">B</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">_ = bk.datasets.make_toy()</span> 
+</span><span class="label"><a id="x8-66007r67"></a></span><span style="color:#000000"><span class="ec-lmtt-9">closed</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.ClosedBiclusters(min_rows=1, min_cols=1).fit(B).blocks_</span> 
+</span><span class="label"><a id="x8-66008r68"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">len</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">closed</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">closed</span></span><span style="color:#008662"> <span class="ec-lmtt-9">blocks"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x8-66009r69"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">k</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">range</span></span><span style="color:#000000"><span class="ec-lmtt-9">(1,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">5):</span> 
+</span><span class="label"><a id="x8-66010r70"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">tiles = bk.select.greedy_tiling(closed, k=k)</span> 
+</span><span class="label"><a id="x8-66011r71"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">covered = np.zeros(B.shape,</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">bool</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x8-66012r72"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">t</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">tiles:</span> 
+</span><span class="label"><a id="x8-66013r73"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">covered[np.ix_(*t.masks)] =</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span> 
+<span class="label"><a id="x8-66014r74"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x8-66015r75"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">k,</span> 
+</span><span class="label"><a id="x8-66016r76"></a></span><span style="color:#000000">        </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">tiles</span></span><span style="color:#008662"> <span class="ec-lmtt-9">cover"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x8-66017r77"></a></span><span style="color:#000000">        </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">int</span></span><span style="color:#000000"><span class="ec-lmtt-9">((</span></span><span style="color:#000000"><span class="ec-lmtt-9">covered</span></span><span style="color:#000000"> <span class="ec-lmtt-9">&amp; (B == 1)).</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">sum</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x8-66018r78"></a></span><span style="color:#000000">        </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">of</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x8-66019r79"></a></span><span style="color:#000000">        </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">int</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">B</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">sum</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x8-66020r80"></a></span><span style="color:#000000">        </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">ones</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x8-66021r81"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">)</span> 
+</span><span class="label"><a id="x8-66022r82"></a></span><span style="color:#000000"><span class="ec-lmtt-9">mdl</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.select.mdl_tiling(closed, B)</span> 
+</span><span class="label"><a id="x8-66023r83"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">MDL</span></span><span style="color:#008662"> <span class="ec-lmtt-9">keeps"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">len</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">mdl</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">tiles</span></span><span style="color:#008662"><span class="ec-lmtt-9">:</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">[b.shape</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">b</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">mdl])</span></span>
+   </pre>
+<!-- l. 125 --><p class="noindent"><span class="ec-lmr-8">Example
+                                           </span><span class="ec-lmtt-8">06_factors/plot_00_factor_steps</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/06_factors/plot_00_factor_steps.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 125 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/06_factors/plot_00_factor_steps.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p><!-- l. 127 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>One tile, block <!-- l. 127 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>A</mi></math>, covers
+12 of the 25 ones; two tiles (<!-- l. 127 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>A</mi></math>
+and <!-- l. 127 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>B</mi></math>)
+cover 22, three cover 24 and four all 25. The MDL tiling stops at two tiles,
+<!-- l. 127 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>A</mi></math> and
+<!-- l. 127 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>B</mi></math>. The toy matrix has
+<!-- l. 127 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>8</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>6</mn> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>48</mn></mrow></math> cells, so a cell left
+uncovered costs <!-- l. 127 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mtext class="qopname">log</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --></mrow><mrow><mn>2</mn></mrow></msub><mn>48</mn> <mo class="MathClass-rel" stretchy="false">≈</mo><mn>5.6</mn></mrow></math>
+bits, while a tile costs the indices of its members,
+<!-- l. 127 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mtext class="qopname">log</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --></mrow><mrow><mn>2</mn></mrow></msub><mn>8</mn> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>3</mn></mrow></math> bits per
+row and <!-- l. 127 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mtext class="qopname">log</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --></mrow><mrow><mn>2</mn></mrow></msub><mn>6</mn> <mo class="MathClass-rel" stretchy="false">≈</mo><mn>2.6</mn></mrow></math>
+bits per column. The third tile, rows 2, 3, 7 with columns 0, 4, would add only
+the two ones of row 7, about 11 bits, but costs about 14 bits; the single cell
+of row 6 costs a tile of 5.6 bits for one cell of 5.6 bits and is left as an
+                                                                     
+
+                                                                     
+exception.
+</p><!-- l. 129 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Lesson. </span>The description length weighs every tile against the cells it explains,
+so it keeps the blocks a person would draw and treats isolated ones as
+noise.
+</p>
+</div>
+<div class="box example">
+<a id="x8-66026r5"></a>
+<!-- l. 132 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 5.5: Selecting from many noisy blocks</span>
+</p><!-- l. 133 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Task. </span>Select a few blocks from the closed biclusters of the data of example <a href="#x8-65001r3">5.3</a>,
+binarized at the column 0.8-quantile.
+</p>
+<!-- l. 135 --><pre class="lstinputlisting" id="listing-66"><span class="label"><a id="x8-66028r75"></a></span><span style="color:#000000"><span class="ec-lmtt-9">B</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.Threshold(method=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">quantile</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">q=0.8, axis=0).fit_transform(X)</span> 
+</span><span class="label"><a id="x8-66029r76"></a></span><span style="color:#000000"><span class="ec-lmtt-9">closed</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.ClosedBiclusters(5, 5).fit(B).blocks_</span> 
+</span><span class="label"><a id="x8-66030r77"></a></span><span style="color:#000000"><span class="ec-lmtt-9">greedy</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.select.greedy_tiling(closed, k=5)</span> 
+</span><span class="label"><a id="x8-66031r78"></a></span><span style="color:#000000"><span class="ec-lmtt-9">mdl</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.select.mdl_tiling(closed, B)</span> 
+</span><span class="label"><a id="x8-66032r79"></a></span><span style="color:#000000"><span class="ec-lmtt-9">merged</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.select.merge_similar(closed, threshold=0.3)</span> 
+</span><span class="label"><a id="x8-66033r80"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">name, bs</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">[</span> 
+</span><span class="label"><a id="x8-66034r81"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">closed</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">closed),</span> 
+</span><span class="label"><a id="x8-66035r82"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">greedy</span></span><span style="color:#008662"> <span class="ec-lmtt-9">tiling"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">greedy),</span> 
+</span><span class="label"><a id="x8-66036r83"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">MDL</span></span><span style="color:#008662"> <span class="ec-lmtt-9">tiling"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">mdl),</span> 
+</span><span class="label"><a id="x8-66037r84"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">merged</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">merged),</span> 
+</span><span class="label"><a id="x8-66038r85"></a></span><span style="color:#000000"><span class="ec-lmtt-9">]:</span></span> 
+<span class="label"><a id="x8-66039r86"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">rec, rel = bk.metrics.recovery(bs, truth), bk.metrics.relevance(</span> 
+</span><span class="label"><a id="x8-66040r87"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">bs, truth</span> 
+</span><span class="label"><a id="x8-66041r88"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">)</span> 
+</span><span class="label"><a id="x8-66042r89"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x8-66043r90"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">{</span></span><span style="color:#008662"><span class="ec-lmtt-9">name</span></span><span style="color:#008662"><span class="ec-lmtt-9">:14</span></span><span style="color:#008662"><span class="ec-lmtt-9">s</span></span><span style="color:#008662"><span class="ec-lmtt-9">}</span></span><span style="color:#008662"> <span class="ec-lmtt-9">{len(bs):4d} blocks  recovery {rec:.2f}"</span> 
+</span><span class="label"><a id="x8-66044r91"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662">  <span class="ec-lmtt-9">relevance {rel:.2f}"</span> 
+</span><span class="label"><a id="x8-66045r92"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 135 --><p class="noindent"><span class="ec-lmr-8">Example
+                                               </span><span class="ec-lmtt-8">06_factors/plot_01_factors</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/06_factors/plot_01_factors.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 135 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/06_factors/plot_01_factors.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p><!-- l. 137 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>On the binarized data binarized at the column 0.8-quantile, the 234 closed biclusters
+of at least <!-- l. 137 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>5</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>5</mn></mrow></math>
+cells recover the planted blocks with 0.49 and a relevance of 0.14: they contain
+fragments of the blocks and many chance rectangles. The greedy tiling with five
+tiles keeps the recovery and raises the relevance to 0.33; the MDL tiling keeps 24
+tiles, because on this noisy binarization many small tiles still pay for themselves;
+merging with a Jaccard threshold of 0.3 raises the recovery to 0.70 at
+the price of 78 blocks. None of them matches FABIA on the numeric
+data.
+</p><!-- l. 139 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Lesson. </span>Selection repairs the output of an enumeration, but the information lost
+by a poor binarization is not recovered.
+</p>
+</div>
+<div class="box hintbox">
+<!-- l. 142 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Selecting blocks</span>
+</p><!-- l. 143 --><p class="indent">   Remove contained blocks first, merge fragments with a threshold between 0.3
+                                                                     
+
+                                                                     
+and 0.5, and then choose: greedy tiling when you know how many blocks you
+want, MDL when you want the data to decide. Check the selection with the
+external measures when a ground truth exists, and with the stability of
+section <a href="08-measuring-blocks-and-choosing-methods.html#x11-1000008.4">8.4</a> when it does not.
+</p>
+</div>
+<!-- l. 146 --><p class="noindent">
+</p>
+<h3 class="sectionHead" id="sec-5-5"><span class="titlemark">5.5   </span> <a id="x8-670005.5"></a>Fuzzy co-clustering</h3>
+<!-- l. 148 --><p class="noindent">So far a row either belongs to a block or does not. Membership is often a matter
+of degree. A document belongs mostly to one topic and a little to another, a
+keyword is more or less typical of a topic, a reader borrows mostly crime novels
+and sometimes romance. Fuzzy co-clustering keeps such degrees instead of
+rounding them away.
+</p><!-- l. 150 --><p class="indent">   Fuzzy clustering replaces the crisp assignment of an object to a cluster by a
+membership <!-- l. 150 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>u</mi></mrow><mrow><mi mathvariant="italic">ci</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">∈</mo><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></mrow></math>
+with <!-- l. 150 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>c</mi></mrow></msub><msub><mrow><mi>u</mi></mrow><mrow><mi mathvariant="italic">ci</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow></math>
+[<a id="x8-67001"></a><a href="bibliography.html#cite.0@bezdek:1981">60</a>]; the <span class="ec-lmtt-10x-x-109">fuzzyclust </span>toolbox of our group covers the classic algorithms for
+objects described by vectors. For co-occurrence data the two dimensions play
+different roles. The objects (documents, samples) are <span class="ec-lmri-10x-x-109">partitioned</span>: each spreads
+a unit of membership over the clusters. The items (words, genes) are
+not partitioned but weighted: every cluster gives each item a <span class="ec-lmri-10x-x-109">typicality</span>
+<!-- l. 150 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>w</mi></mrow><mrow><mi mathvariant="italic">cj</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">≥</mo><mn>0</mn></mrow></math> with
+<!-- l. 150 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>j</mi></mrow></msub><msub><mrow><mi>w</mi></mrow><mrow><mi mathvariant="italic">cj</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow></math>,
+which says how characteristic the item is of the cluster. A word can be typical of
+several topics, and most words are typical of none.
+</p><!-- l. 152 --><p class="indent">   The two kinds of weight meet in the <span class="ec-lmri-10x-x-109">aggregation degree </span>of a cluster,
+</p><table class="equation"><tr><td>
+<!-- l. 153 --><p class="indent">
+</p><!-- l. 153 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x8-67002r2"></mstyle><!-- endlabel --><msub><mrow><mo>∑</mo>
+</mrow><mrow><mi>i</mi></mrow></msub><msub><mrow><mo> ∑</mo>
+</mrow><mrow><mi>j</mi></mrow></msub><msub><mrow><mi>u</mi></mrow><mrow><mi mathvariant="italic">ci</mi></mrow></msub><mspace class="thinspace" width="0.17em"></mspace><msub><mrow><mi>w</mi></mrow><mrow><mi mathvariant="italic">cj</mi></mrow></msub><mspace class="thinspace" width="0.17em"></mspace><msub><mrow><mi>r</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(5.2)</td></tr></table>
+<!-- l. 156 --><p class="indent">   where <!-- l. 156 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>r</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub></math> is the normalised
+co-occurrence of object <!-- l. 156 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>i</mi></math>
+and item <!-- l. 156 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>j</mi></math>.
+It is large when the objects of the cluster co-occur with the typical items of the
+cluster. Maximising it alone would give crisp memberships and put all typicality
+on one item; the methods differ in the regulariser that keeps the solution
+fuzzy.
+</p><!-- l. 158 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">5.5.1   </span> <a id="x8-680005.5.1"></a>FCCM and Fuzzy CoDoK</h4>
+<!-- l. 160 --><p class="noindent">Oh, Honda and Ichihashi proposed fuzzy clustering for co-occurrence matrices
+(FCCM) with entropy regularisation [<a id="x8-68001"></a><a href="bibliography.html#cite.0@oh:2001">61</a>]: </p><table class="equation"><tr><td>
+<!-- l. 161 --><p class="indent">
+</p><!-- l. 161 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x8-68002r3"></mstyle><!-- endlabel --><msub><mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo> </mrow><mrow><mi>U</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>W</mi> </mrow></msub><mspace class="nbsp" width="0.33em"></mspace><msub><mrow><mo> ∑</mo>
+</mrow><mrow><mi>c</mi></mrow></msub><msub><mrow><mo> ∑</mo>
+</mrow><mrow><mi>i</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>j</mi></mrow></msub><msub><mrow><mi>u</mi></mrow><mrow><mi mathvariant="italic">ci</mi></mrow></msub><msub><mrow><mi>w</mi></mrow><mrow><mi mathvariant="italic">cj</mi></mrow></msub><msub><mrow><mi>r</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>λ</mi></mrow><mrow><mi>u</mi></mrow></msub><msub><mrow><mo> ∑</mo>
+</mrow><mrow><mi>c</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>i</mi></mrow></msub><msub><mrow><mi>u</mi></mrow><mrow><mi mathvariant="italic">ci</mi></mrow></msub><mtext class="qopname"> log</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><msub><mrow><mi>u</mi></mrow><mrow><mi mathvariant="italic">ci</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>λ</mi></mrow><mrow><mi>w</mi></mrow></msub><msub><mrow><mo> ∑</mo>
+</mrow><mrow><mi>c</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>j</mi></mrow></msub><msub><mrow><mi>w</mi></mrow><mrow><mi mathvariant="italic">cj</mi></mrow></msub><mtext class="qopname"> log</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><msub><mrow><mi>w</mi></mrow><mrow><mi mathvariant="italic">cj</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">.</mo>
+</mrow></math></td><td class="eq-no">(5.3)</td></tr></table>
+<!-- l. 164 --><p class="indent">   The Lagrangian conditions give closed-form updates of softmax type,
+</p><table class="equation"><tr><td>
+<!-- l. 165 --><p class="indent">
+</p><!-- l. 165 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x8-68003r4"></mstyle><!-- endlabel --><msub><mrow><mi>u</mi></mrow><mrow><mi mathvariant="italic">ci</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow><mtext class="qopname">exp</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mrow><mo class="MathClass-open" fence="true" mathsize="1.19em">(</mo><mrow><mstyle displaystyle="false"><mfrac><mrow> <mn>1</mn>
+</mrow><mrow><msub><mrow><mi>λ</mi></mrow><mrow><mi>u</mi></mrow></msub></mrow></mfrac></mstyle><msub><mrow><mo> ∑</mo>
+</mrow><mrow><mi>j</mi></mrow></msub><msub><mrow><mi>w</mi></mrow><mrow><mi mathvariant="italic">cj</mi></mrow></msub><msub><mrow><mi>r</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub></mrow><mo class="MathClass-close" fence="true" mathsize="1.19em">)</mo></mrow></mrow>
+<mrow><msub><mrow><mo>∑</mo>
+</mrow><mrow><mi mathvariant="italic">c′</mi></mrow></msub><mtext class="qopname">exp</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mrow><mo class="MathClass-open" fence="true" mathsize="1.19em">(</mo><mrow><mstyle displaystyle="false"><mfrac><mrow> <mn>1</mn>
+</mrow><mrow><msub><mrow><mi>λ</mi></mrow><mrow><mi>u</mi></mrow></msub></mrow></mfrac></mstyle><msub><mrow><mo> ∑</mo>
+</mrow><mrow><mi>j</mi></mrow></msub><msub><mrow><mi>w</mi></mrow><mrow><mi mathvariant="italic">c′j</mi></mrow></msub><msub><mrow><mi>r</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub></mrow><mo class="MathClass-close" fence="true" mathsize="1.19em">)</mo></mrow></mrow></mfrac><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="qquad" width="2em"></mspace><msub><mrow><mi>w</mi></mrow><mrow><mi mathvariant="italic">cj</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow><mtext class="qopname">exp</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mrow><mo class="MathClass-open" fence="true" mathsize="1.19em">(</mo><mrow><mstyle displaystyle="false"><mfrac><mrow> <mn>1</mn>
+</mrow><mrow><msub><mrow><mi>λ</mi></mrow><mrow><mi>w</mi></mrow></msub></mrow></mfrac></mstyle><msub><mrow><mo> ∑</mo>
+</mrow><mrow><mi>i</mi></mrow></msub><msub><mrow><mi>u</mi></mrow><mrow><mi mathvariant="italic">ci</mi></mrow></msub><msub><mrow><mi>r</mi></mrow><mrow><mi mathvariant="italic">ij</mi></mrow></msub></mrow><mo class="MathClass-close" fence="true" mathsize="1.19em">)</mo></mrow></mrow>
+<mrow><msub><mrow><mo>∑</mo>
+</mrow><mrow><mi mathvariant="italic">j′</mi></mrow></msub><mtext class="qopname">exp</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mrow><mo class="MathClass-open" fence="true" mathsize="1.19em">(</mo><mrow><mstyle displaystyle="false"><mfrac><mrow> <mn>1</mn>
+</mrow><mrow><msub><mrow><mi>λ</mi></mrow><mrow><mi>w</mi></mrow></msub></mrow></mfrac></mstyle><msub><mrow><mo> ∑</mo>
+</mrow><mrow><mi>i</mi></mrow></msub><msub><mrow><mi>u</mi></mrow><mrow><mi mathvariant="italic">ci</mi></mrow></msub><msub><mrow><mi>r</mi></mrow><mrow><mi mathvariant="italic">ij′</mi></mrow></msub></mrow><mo class="MathClass-close" fence="true" mathsize="1.19em">)</mo></mrow></mrow></mfrac><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(5.4)</td></tr></table>
+<!-- l. 169 --><p class="indent">   which are applied in turn (algorithm <a href="#x8-68004r3">5.3</a>). The updates have an intuitive reading:
+an object’s membership in a cluster grows exponentially with how much it co-occurs
+with the typical items of the cluster, and an item’s typicality grows exponentially
+with how much it co-occurs with the members of the cluster. The parameters
+<!-- l. 169 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>λ</mi></mrow><mrow><mi>u</mi></mrow></msub></math> and
+<!-- l. 169 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>λ</mi></mrow><mrow><mi>w</mi></mrow></msub></math> set the fuzziness:
+as they approach zero the memberships become crisp, as they grow they become uniform.
+</p><p><img alt="Algorithm" class="algobox" src="main_web30x.svg"/><a id="x8-68004r3"></a><a id="x8-68005r18"></a><a id="x8-68006r1"></a><a id="x8-68007r2"></a><a id="x8-68008r3"></a><a id="x8-68009r4"></a><a id="x8-68010r5"></a>
+</p><div class="box example">
+<a id="x8-68011r6"></a>
+<!-- l. 181 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 5.6: A reader between two groups</span>
+</p><!-- l. 182 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Task. </span>Add a tenth reader to the loan table of example <a href="03-co-clustering-partitions-of-rows.html#x6-33001r1">3.1</a>, who borrows crime,
+romance, thriller and drama, and fit FCCM with three clusters.
+</p>
+<!-- l. 184 --><pre class="lstinputlisting" id="listing-67"><span class="label"><a id="x8-68013r91"></a></span><span style="color:#000000"><span class="ec-lmtt-9">loans</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.array(</span> 
+</span><span class="label"><a id="x8-68014r92"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">[</span> 
+</span><span class="label"><a id="x8-68015r93"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">[0, 5, 1, 0, 4, 0],</span> 
+</span><span class="label"><a id="x8-68016r94"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">[1, 0, 0, 6, 0, 3],</span> 
+</span><span class="label"><a id="x8-68017r95"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">[0, 4, 0, 1, 6, 0],</span> 
+</span><span class="label"><a id="x8-68018r96"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">[5, 0, 4, 0, 0, 1],</span> 
+</span><span class="label"><a id="x8-68019r97"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">[0, 1, 0, 5, 0, 4],</span> 
+</span><span class="label"><a id="x8-68020r98"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">[6, 0, 5, 0, 1, 0],</span> 
+</span><span class="label"><a id="x8-68021r99"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">[0, 6, 0, 0, 5, 1],</span> 
+</span><span class="label"><a id="x8-68022r100"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">[1, 0, 0, 4, 0, 5],</span> 
+</span><span class="label"><a id="x8-68023r101"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">[4, 1, 6, 0, 0, 0],</span> 
+</span><span class="label"><a id="x8-68024r102"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">[3, 3, 2, 0, 3, 0],</span> 
+</span><span class="label"><a id="x8-68025r103"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">],</span> 
+</span><span class="label"><a id="x8-68026r104"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">float</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x8-68027r105"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000">  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">reader 9 reads crime and romance</span> 
+</span><span class="label"><a id="x8-68028r106"></a></span><span style="color:#000000"><span class="ec-lmtt-9">genres</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= [</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">crime</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">romance</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">thriller</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">science</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">drama</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">history</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span> 
+<span class="label"><a id="x8-68029r107"></a></span><span style="color:#000000"><span class="ec-lmtt-9">fc</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.FCCM(</span> 
+</span><span class="label"><a id="x8-68030r108"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">n_clusters=3, lambda_u=0.3, lambda_w=0.3, random_state=0</span> 
+</span><span class="label"><a id="x8-68031r109"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">fit</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">loans</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x8-68032r110"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x8-68033r111"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">pd.DataFrame(</span> 
+</span><span class="label"><a id="x8-68034r112"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">fc.object_memberships_.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(2)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x8-68035r113"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">index=[f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">reader</span></span><span style="color:#008662"> <span class="ec-lmtt-9">{i}"</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">i</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">range</span></span><span style="color:#000000"><span class="ec-lmtt-9">(10)</span></span><span style="color:#000000"><span class="ec-lmtt-9">],</span></span> 
+<span class="label"><a id="x8-68036r114"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">)</span> 
+</span><span class="label"><a id="x8-68037r115"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x8-68038r116"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">pd</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">DataFrame</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">fc</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">mode_weights_</span></span><span style="color:#000000"><span class="ec-lmtt-9">[0].</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(2)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">index=genres))</span></span>
+   </pre>
+<!-- l. 184 --><p class="noindent"><span class="ec-lmr-8">Example
+                                           </span><span class="ec-lmtt-8">06_factors/plot_00_factor_steps</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/06_factors/plot_00_factor_steps.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 184 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/06_factors/plot_00_factor_steps.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p><!-- l. 186 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>The nine original readers get a membership of 0.99 or 1.00 in their own
+cluster. Reader 9 gets 0.67 in the romance–drama cluster and 0.33 in the
+crime–thriller cluster (fig. <a href="#x8-62032r1">5.1</a>, right). The typicalities describe the clusters:
+romance and drama share the first cluster (0.50 each), crime (0.54) and
+thriller (0.46) the second, and science dominates the third (0.81) over
+history (0.19): the cluster’s readers borrowed slightly more science (15
+loans) than history (12), and the exponential of the update amplifies the
+difference.
+</p><!-- l. 188 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Lesson. </span>Memberships expose objects that mix groups, which a crisp
+co-clustering would assign to one group without a trace of doubt; typicalities
+rank the items of a cluster by how characteristic they are.
+</p>
+</div>
+<!-- l. 191 --><p class="indent">   Kummamuru, Dhawale and Krishnapuram’s Fuzzy CoDoK uses a quadratic
+(Gini) regulariser instead of the entropy [<a id="x8-68041"></a><a href="bibliography.html#cite.0@kummamuru:2003">62</a>]; its updates are linear in the
+aggregation and are clipped at zero, so it can give an item a typicality of exactly
+zero.
+</p><!-- l. 193 --><p class="indent">   Honda, Suzuki, Ubukata and Notsu generalised both methods to three-mode data, for
+example customers <!-- l. 193 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">×</mo></math>
+products <!-- l. 193 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">×</mo></math>
+time [<a id="x8-68042"></a><a href="bibliography.html#cite.0@honda:2017">63</a>]: the first mode is partitioned, and each further mode
+gets its own typicalities, so the aggregation degree becomes
+<!-- l. 193 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --><msub><mrow><mi>u</mi></mrow><mrow><mi mathvariant="italic">ci</mi></mrow></msub><msubsup><mrow><mi>w</mi></mrow><mrow><mi mathvariant="italic">cj</mi></mrow><mrow><mo class="MathClass-open" stretchy="false">(</mo><mn>2</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></msubsup><msubsup><mrow><mi>w</mi></mrow><mrow><mi mathvariant="italic">ck</mi></mrow><mrow><mo class="MathClass-open" stretchy="false">(</mo><mn>3</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></msubsup><msub><mrow><mi>r</mi></mrow><mrow><mi mathvariant="italic">ijk</mi></mrow></msub></mrow></math>. The
+package implements the same model for any number of modes. Two details
+make the methods easier to use than their original descriptions. The
+regularisation weights are scale-free by default (<span class="ec-lmtt-10x-x-109">scale_lambda=True</span>): they
+are multiplied by the spread of the aggregation degrees, so the same
+<!-- l. 193 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>λ</mi></math> gives
+similar fuzziness on data of any size. And the memberships are initialised from a
+k-means partition of the objects rather than at random, which avoids
+                                                                     
+
+                                                                     
+the poor local optima that random starts often reach in three or more
+modes.
+</p><!-- l. 195 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">5.5.2   </span> <a id="x8-690005.5.2"></a>Mixed objects</h4>
+<div class="box example">
+<a id="x8-69001r7"></a>
+<!-- l. 197 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 5.7: Mixed objects in a count matrix</span>
+</p><!-- l. 198 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Task. </span>A simulated <!-- l. 198 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>120</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>60</mn></mrow></math>
+count matrix has three groups of objects and three groups of items, Poisson
+counts of mean 1.8 where an object group meets its item group and 0.15
+elsewhere. Twenty objects are <span class="ec-lmri-10x-x-109">mixed</span>: their rates are the average of their own
+group and the next one. Do the memberships reveal them?
+</p>
+<!-- l. 200 --><pre class="lstinputlisting" id="listing-68"><span class="label"><a id="x8-69003r22"></a></span><span style="color:#000000"><span class="ec-lmtt-9">zr</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">zc = rng.permutation(np.arange(120) % 3), rng.permutation(</span> 
+</span><span class="label"><a id="x8-69004r23"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">np.arange(60) % 3</span> 
+</span><span class="label"><a id="x8-69005r24"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x8-69006r25"></a></span><span style="color:#000000"><span class="ec-lmtt-9">rate</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.where(zr[:,</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">None</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span><span style="color:#000000"> <span class="ec-lmtt-9">== zc[</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">None</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">:], 1.8, 0.15)</span> 
+</span><span class="label"><a id="x8-69007r26"></a></span><span style="color:#000000"><span class="ec-lmtt-9">mixed</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= rng.choice(</span> 
+</span><span class="label"><a id="x8-69008r27"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">120, 20, replace=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">False</span></span> 
+<span class="label"><a id="x8-69009r28"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000">  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">20 objects share two clusters</span> 
+</span><span class="label"><a id="x8-69010r29"></a></span><span style="color:#000000"><span class="ec-lmtt-9">other</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= (zr[mixed] + 1) % 3</span> 
+</span><span class="label"><a id="x8-69011r30"></a></span><span style="color:#000000"><span class="ec-lmtt-9">rate</span></span><span style="color:#000000"><span class="ec-lmtt-9">[</span></span><span style="color:#000000"><span class="ec-lmtt-9">mixed</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= 0.5 * rate[mixed] + 0.5 * np.where(</span> 
+</span><span class="label"><a id="x8-69012r31"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">other[:,</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">None</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span><span style="color:#000000"> <span class="ec-lmtt-9">== zc[</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">None</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">:], 1.8, 0.15</span> 
+</span><span class="label"><a id="x8-69013r32"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x8-69014r33"></a></span><span style="color:#000000"><span class="ec-lmtt-9">X</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= rng.poisson(rate).astype(</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">float</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x8-69015r34"></a></span><span style="color:#000000"><span class="ec-lmtt-9">fccm</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.FCCM(</span> 
+</span><span class="label"><a id="x8-69016r35"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">n_clusters=3, lambda_u=0.3, lambda_w=0.3, random_state=0</span> 
+</span><span class="label"><a id="x8-69017r36"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">fit</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">X</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x8-69018r37"></a></span><span style="color:#000000"><span class="ec-lmtt-9">U</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= fccm.object_memberships_</span> 
+</span><span class="label"><a id="x8-69019r38"></a></span><span style="color:#000000"><span class="ec-lmtt-9">pure</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.setdiff1d(np.arange(120), mixed)</span> 
+</span><span class="label"><a id="x8-69020r39"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x8-69021r40"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">ARI</span></span><span style="color:#008662"> <span class="ec-lmtt-9">of the pure objects:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x8-69022r41"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">ari</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">zr</span></span><span style="color:#000000"><span class="ec-lmtt-9">[</span></span><span style="color:#000000"><span class="ec-lmtt-9">pure</span></span><span style="color:#000000"><span class="ec-lmtt-9">],</span></span><span style="color:#000000"> <span class="ec-lmtt-9">U[pure].argmax(1)), 2),</span> 
+</span><span class="label"><a id="x8-69023r42"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x8-69024r43"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x8-69025r44"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">mean</span></span><span style="color:#008662"> <span class="ec-lmtt-9">largest membership: pure"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x8-69026r45"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">U[pure].</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">max</span></span><span style="color:#000000"><span class="ec-lmtt-9">(1)</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">mean</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(2)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x8-69027r46"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"> <span class="ec-lmtt-9">mixed"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x8-69028r47"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">U[mixed].</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">max</span></span><span style="color:#000000"><span class="ec-lmtt-9">(1)</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">mean</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(2)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x8-69029r48"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 200 --><p class="noindent"><span class="ec-lmr-8">Example
+                                                  </span><span class="ec-lmtt-8">07_fuzzy/plot_01_fuzzy</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/07_fuzzy/plot_01_fuzzy.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 200 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/07_fuzzy/plot_01_fuzzy.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p><!-- l. 202 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>FCCM with <!-- l. 202 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>λ</mi></mrow><mrow><mi>u</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>λ</mi></mrow><mrow><mi>w</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.3</mn></mrow></math>
+assigns all pure objects correctly (adjusted Rand index 1.0), with a mean largest
+membership of 0.99; the mixed objects have a mean largest membership of 0.71,
+so their double nature is visible in the memberships (fig. <a href="#x8-69032r3">5.3</a>, left). A crisp
+co-clustering would have assigned them to one group without a trace of
+doubt.
+</p>
+<figure class="figure">
+<!-- l. 204 --><p class="noindent"><img alt="Figure 5.3" class="exfig" src="figures/07_fuzzy/plot_01_fuzzy_1.png"/> <a id="x8-69032r3"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 5.3.  </span></span><span class="content"><span class="ec-lmr-10">Left:  FCCM  memberships  of  the  objects,  sorted  by  cluster  and
+membership; the triangles mark the mixed objects, whose largest membership is
+clearly lower. Middle: a matrix with three fuzzy blocks. Right: the row and column
+memberships of the first fuzzy MDMBC block (example </span><a href="06-multi-way-blocks.html#x9-83013r8"><span class="ec-lmr-10">6.8</span></a><span class="ec-lmr-10">), sorted.</span> </span></figcaption><!-- tex4ht:label?: x8-69032r3  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/07_fuzzy/plot_01_fuzzy.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/07_fuzzy/plot_01_fuzzy.html" target="_blank" rel="noopener">Example <code>plot_01_fuzzy.py</code> in the gallery</a></p></figure>
+<!-- l. 206 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Lesson. </span>The size of the largest membership is a diagnostic: values near one
+mark typical objects, intermediate values mark objects between groups.
+</p>
+</div>
+<div class="box example">
+<a id="x8-69033r8"></a>
+<!-- l. 209 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 5.8: Three modes</span>
+</p><!-- l. 210 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Task. </span>Recover the groups of a simulated three-mode array of
+<!-- l. 210 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>60</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>30</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>12</mn></mrow></math>
+counts with three planted co-clusters.
+</p>
+<!-- l. 212 --><pre class="lstinputlisting" id="listing-69"><span class="label"><a id="x8-69035r56"></a></span><span style="color:#000000"><span class="ec-lmtt-9">za</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">zb, zc3 = (rng.permutation(np.arange(n) % 3)</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">n</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">(60, 30, 12))</span> 
+</span><span class="label"><a id="x8-69036r57"></a></span><span style="color:#000000"><span class="ec-lmtt-9">lam</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.where(</span> 
+</span><span class="label"><a id="x8-69037r58"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">(za[:,</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">None</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">None</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span><span style="color:#000000"> <span class="ec-lmtt-9">== zb[</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">None</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">:,</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">None</span></span><span style="color:#000000"><span class="ec-lmtt-9">])</span></span> 
+<span class="label"><a id="x8-69038r59"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">&amp; (zb[</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">None</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">:,</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">None</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span><span style="color:#000000"> <span class="ec-lmtt-9">== zc3[</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">None</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">None</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">:]),</span> 
+</span><span class="label"><a id="x8-69039r60"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">2.0,</span> 
+</span><span class="label"><a id="x8-69040r61"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">0.2,</span> 
+</span><span class="label"><a id="x8-69041r62"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x8-69042r63"></a></span><span style="color:#000000"><span class="ec-lmtt-9">T</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= rng.poisson(lam).astype(</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">float</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x8-69043r64"></a></span><span style="color:#000000"><span class="ec-lmtt-9">fm3</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.FCCM(n_clusters=3, random_state=0).fit(T)</span> 
+</span><span class="label"><a id="x8-69044r65"></a></span><span style="color:#000000"><span class="ec-lmtt-9">codok</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.FuzzyCoDoK(n_clusters=3, random_state=0).fit(T)</span> 
+</span><span class="label"><a id="x8-69045r66"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">name, m</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">[(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">FCCM</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">fm3), (</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">FuzzyCoDoK</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">codok)]:</span> 
+</span><span class="label"><a id="x8-69046r67"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x8-69047r68"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">{</span></span><span style="color:#008662"><span class="ec-lmtt-9">name</span></span><span style="color:#008662"><span class="ec-lmtt-9">:10</span></span><span style="color:#008662"><span class="ec-lmtt-9">s</span></span><span style="color:#008662"><span class="ec-lmtt-9">}</span></span><span style="color:#008662"> <span class="ec-lmtt-9">ARI objects"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x8-69048r69"></a></span><span style="color:#000000">        </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">ari</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">za</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">m.object_memberships_.argmax(1)), 2),</span> 
+</span><span class="label"><a id="x8-69049r70"></a></span><span style="color:#000000">        </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"> <span class="ec-lmtt-9">ARI second mode"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x8-69050r71"></a></span><span style="color:#000000">        </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">ari</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">zb</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">m.mode_weights_[0].argmax(1)), 2),</span> 
+</span><span class="label"><a id="x8-69051r72"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 212 --><p class="noindent"><span class="ec-lmr-8">Example
+                                                  </span><span class="ec-lmtt-8">07_fuzzy/plot_01_fuzzy</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/07_fuzzy/plot_01_fuzzy.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 212 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/07_fuzzy/plot_01_fuzzy.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p><!-- l. 214 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>On this array of <!-- l. 214 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>60</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>30</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>12</mn></mrow></math>
+counts with three planted co-clusters, Fuzzy CoDoK recovers the groups of the
+objects and of the second mode exactly; FCCM recovers the second mode exactly
+and the objects with an adjusted Rand index of 0.85.
+</p><!-- l. 216 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Lesson. </span>The typicalities of the further modes extend co-clustering to arrays
+without any change in the logic of the method; the quadratic regulariser of Fuzzy
+CoDoK, which allows typicalities of exactly zero, is the more robust of the two
+here.
+</p>
+</div>
+<div class="box hintbox">
+<!-- l. 219 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Fuzzy or crisp</span>
+</p><!-- l. 220 --><p class="indent">   Use FCCM or Fuzzy CoDoK when every object should belong
+to some group and the question is how strongly; start with
+<!-- l. 220 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>λ</mi></math>
+between 0.1 and 0.5 and look at the distribution of the largest memberships.
+                                                                     
+
+                                                                     
+When blocks are islands in a background and their boundaries are uncertain, use
+the fuzzy MDMBC of section <a href="06-multi-way-blocks.html#x9-830006.4">6.4</a>.
+</p>
+</div>
+<div class="box summarybox">
+<!-- l. 223 --><p class="noindent"><span class="ec-lmbx-10x-x-109">In a nutshell: Factors, selection and fuzzy blocks</span>
+</p>
+<ul class="itemize1">
+<li class="itemize">Overlapping multiplicative biclusters are a factor model with sparse
+     loadings and sparse factors; dense singular vectors span the right space
+     but mix the blocks.
+     </li>
+<li class="itemize">FABIA uses Laplace priors and fits all factors jointly by variational
+     EM; the sparse SVD fits adaptive-lasso layers one at a time, with
+     the penalty chosen by BIC, and can add stability selection. Greedy
+     rank-one layers merge overlapping blocks whose union is nearly rank
+     one; joint factor models separate them.
+     </li>
+<li class="itemize">From  many  candidate  blocks,  remove  the  contained  ones,  merge
+     fragments,  and  select  by  greedy  tiling  or  by  minimum  description
+     length, which weighs every tile against the cells it explains.
+     </li>
+<li class="itemize">Fuzzy  co-clustering  partitions  the  objects  with  memberships  and
+     weights the items with typicalities; FCCM regularises with entropy,
+     Fuzzy CoDoK quadratically; both extend to any number of modes.</li></ul>
+</div>
+<!-- l. 232 --><p class="indent">   All methods so far work on a single matrix. Many data sets have more
+dimensions — genes, samples and time; universities, indicators, fields and periods
+— or consist of several tables that share some of their dimensions. The third part
+of the book moves to such data, starting with blocks in arrays of any
+order.
+                                                                     
+
+                                                                     
+</p>
+<h3 class="likesectionHead"><a id="x8-70000"></a>Exercises</h3>
+<p><a id="Q1-8-185"></a>
+</p><!-- l. 234 --><p class="noindent">
+</p><dl class="enumerate-enumitem"><dt class="enumerate-enumitem">
+1. </dt><dd class="enumerate-enumitem">Fit FABIA with five factors to the example of example <a href="#x8-65001r3">5.3</a>. What do
+   the two extra factors capture, and how can their information content tell
+   them apart?
+   </dd><dt class="enumerate-enumitem">
+2. </dt><dd class="enumerate-enumitem">Plant three disjoint blocks and compare the sparse SVD with and without
+   stability selection at noise levels 0.5, 1 and 2.
+   </dd><dt class="enumerate-enumitem">
+3. </dt><dd class="enumerate-enumitem">Show that greedy tiling covers at least <!-- l. 237 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-bin" stretchy="false">∕</mo><mi>e</mi></mrow></math>
+   of the area of the best <!-- l. 237 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math>-tiling.
+   (Hint: the covered area is a monotone submodular function of the tile
+   set.)
+   </dd><dt class="enumerate-enumitem">
+4. </dt><dd class="enumerate-enumitem">Change the cell cost of <span class="ec-lmtt-10x-x-109">mdl_tiling </span>to <!-- l. 238 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><msub><mrow><mtext class="qopname">log</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --></mrow><mrow><mn>2</mn></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi mathvariant="italic">nm</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>.
+   How  does  the  number  of  tiles  change  on  the  toy  matrix  and  on
+   example <a href="#x8-66026r5">5.5</a>, and why?
+   </dd><dt class="enumerate-enumitem">
+5. </dt><dd class="enumerate-enumitem">Derive the update of <!-- l. 239 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>u</mi></mrow><mrow><mi mathvariant="italic">ci</mi></mrow></msub></math>
+   in FCCM from (<a href="#x8-68002r3">5.3<!-- tex4ht:ref: eq:fuzzy:fccm  --></a>) with a Lagrange multiplier for <!-- l. 239 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>c</mi></mrow></msub><msub><mrow><mi>u</mi></mrow><mrow><mi mathvariant="italic">ci</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow></math>.
+   </dd><dt class="enumerate-enumitem">
+6. </dt><dd class="enumerate-enumitem">Run FCCM on the mixed-object example with <!-- l. 240 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>λ</mi></mrow><mrow><mi>u</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">∈</mo><mo class="MathClass-open" stretchy="false">{</mo><mn>0.1</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>0.3</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>3</mn><mo class="MathClass-close" stretchy="false">}</mo></mrow></math>
+   and plot the mean largest membership of the pure and the mixed objects.
+   Which value separates them best?</dd></dl>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webch5.html"></a> </p>
+<nav class='pager'><a class='prev' href='04-biclusters-in-numeric-data.html'><small>Previous</small>Biclusters in numeric data</a><a class='next' href='06-multi-way-blocks.html'><small>Next</small>Multi-way blocks</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x8-620005.1'>5.1 Biclusters as sparse factors</a></li><li><a href='#x8-630005.2'>5.2 FABIA</a></li><li><a href='#x8-640005.3'>5.3 The sparse SVD and stability selection</a></li><li><a href='#x8-660005.4'>5.4 Choosing a few blocks from many</a></li><li><a href='#x8-670005.5'>5.5 Fuzzy co-clustering</a></li><li><a href='#x8-70000'>Exercises</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 Gyula Dörgő, László Bántay, János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../biclustkit-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/biclustkit' target="_blank" rel="noopener">biclustkit</a> (MIT) · <code>pip install biclustkit</code> · DOI: <a href='https://doi.org/10.5281/zenodo.25442936' target="_blank" rel="noopener">10.5281/zenodo.25442936</a></footer>
+</body>
+</html>

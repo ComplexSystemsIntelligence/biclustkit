@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Preface · Finding Blocks in Data</title>
+<meta name="description" content="Clustering is usually taught as the search for groups of objects that are alike. The definition hides an assumption: that the objects are alike on every variable that describes them." />
+<meta name="author" content="Gyula Dörgő, László Bántay, János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/biclustkit/book/preface.html" />
+<meta property="og:title" content="Preface · Finding Blocks in Data" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/biclustkit/book/preface.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/biclustkit/book/cover.png" />
+<meta property="og:description" content="Clustering is usually taught as the search for groups of objects that are alike. The definition hides an assumption: that the objects are alike on every variable that describes them." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+<script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script data-csi="chapter" type="application/ld+json">{"@context":"https://schema.org","@type":"Chapter","@id":"https://complexsystemsintelligence.github.io/biclustkit/book/preface.html#chapter","name":"Preface","url":"https://complexsystemsintelligence.github.io/biclustkit/book/preface.html","description":"Clustering is usually taught as the search for groups of objects that are alike. The definition hides an assumption: that the objects are alike on every variable that describes them.","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Book","@id":"https://complexsystemsintelligence.github.io/biclustkit/book/#book","name":"Finding Blocks in Data","url":"https://complexsystemsintelligence.github.io/biclustkit/book/"},"about":{"@id":"https://complexsystemsintelligence.github.io/biclustkit/#software"},"author":{"@type":"Person","name":"János Abonyi","givenName":"János","familyName":"Abonyi","@id":"https://orcid.org/0000-0001-8593-1493","identifier":"https://orcid.org/0000-0001-8593-1493","sameAs":"https://orcid.org/0000-0001-8593-1493"}}</script>
+<link rel="alternate" type="text/markdown" href="https://complexsystemsintelligence.github.io/biclustkit/book/preface.md">
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Finding Blocks in Data</b><small>Biclustering, Multi-Way and Multi-Block Clustering in Python</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../biclustkit-book.pdf'>PDF</a><a href='../biclustkit-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/biclustkit' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li class='current'><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='notation.html'><span class='num'></span>Notation</a></li><li><a href='01-local-structure-biclustering-and-co.html'><span class='num'>1</span>Local structure: biclustering and co-clustering</a></li><li><a href='02-binary-blocks.html'><span class='num'>2</span>Binary blocks</a></li><li><a href='03-co-clustering-partitions-of-rows.html'><span class='num'>3</span>Co-clustering: partitions of rows and columns</a></li><li><a href='04-biclusters-in-numeric-data.html'><span class='num'>4</span>Biclusters in numeric data</a></li><li><a href='05-factors-layers-and-fuzzy-blocks.html'><span class='num'>5</span>Factors, layers and fuzzy blocks</a></li><li><a href='06-multi-way-blocks.html'><span class='num'>6</span>Multi-way blocks</a></li><li><a href='07-multi-block-data-and-linked.html'><span class='num'>7</span>Multi-block data and linked tables</a></li><li><a href='08-measuring-blocks-and-choosing-methods.html'><span class='num'>8</span>Measuring blocks and choosing methods</a></li><li><a href='09-seeing-blocks.html'><span class='num'>9</span>Seeing blocks</a></li><li><a href='10-genes-and-cancer.html'><span class='num'>10</span>Genes and cancer</a></li><li><a href='11-plants-and-universities.html'><span class='num'>11</span>Plants and universities</a></li><li><a href='a-api-reference.html'><span class='num'>A</span>API reference</a></li><li><a href='b-the-example-gallery.html'><span class='num'>B</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="likechapterHead"><a id="x2-1000"></a>Preface</h2>
+<p><a id="x2-1000doc"></a>
+<a id="Q1-2-2"></a>
+</p><!-- l. 4 --><p class="noindent">Clustering is usually taught as the search for groups of objects that are alike. The
+definition hides an assumption: that the objects are alike on every variable that
+describes them. Most data sets of practical interest break this assumption. Genes
+respond together under some conditions and not under others, universities excel
+together on some indicators in some fields, alarms fire together in some
+upsets of a plant and not in others. The structure is local. It lives in a
+subset of the rows and a subset of the columns of a data matrix, and in
+larger data sets in subsets of every dimension of an array or in groups of
+members that span several linked tables. This book is about finding such
+blocks.
+</p><!-- l. 6 --><p class="indent">   The subject has many names, because it was discovered several
+times. Statisticians speak of direct clustering and two-mode clustering,
+bioinformaticians of biclustering, data miners of frequent closed itemsets and
+formal concepts, the text-mining community of co-clustering, and the tensor
+community of triclustering and multiway clustering. The literature is large and
+scattered over these communities, and so is the software: the best tools
+exist in R, in Java and in C, often as the reference implementation of a
+single paper, and many of them have no counterpart in Python. One
+observation ties the field together and runs through the whole book: on
+binary data a bicluster, a closed itemset, a formal concept and a factor of
+a Boolean matrix factorization are the same rectangle, seen from four
+directions.
+</p><!-- l. 8 --><p class="indent">   The book grew out of the work of our research group at the University of
+Pannonia on closed patterns and biclustering, from the bicluster miner and the
+closed pattern mining algorithms of András Király, Asta Laiho and Attila
+Gyenesei to the multidimensional multiblock clustering (MDMBC) developed
+with Zsolt Tibor Kosztyán and Attila Telcs. It is accompanied by <span class="ec-lmtt-10x-x-109">biclustkit</span>,
+a Python package that implements the methods it describes: the classic
+biclustering algorithms, exact enumeration of closed patterns, partitional and
+model-based co-clustering, factor models, fuzzy co-clustering, multiway and
+                                                                     
+
+                                                                     
+multi-block methods, and the measures, tests and pictures that tell real blocks
+from noise. Every method was implemented from its published description,
+so that the package can be released under the MIT License; where we
+found a gap, we filled it with a method of our own, such as the fuzzy and
+population-based variants of MDMBC, the threshold stack that makes
+binary blocks independent of the binarization, and blocks that span linked
+tables.
+</p><!-- l. 10 --><p class="indent">   The package belongs to a family of open toolboxes of the group, and the
+book uses them where they fit: <span class="ec-lmtt-10x-x-109">fuzzyclust </span>for fuzzy clustering, <span class="ec-lmtt-10x-x-109">cocross</span>
+for seriation, <span class="ec-lmtt-10x-x-109">hatvis </span>for hypergraphs, <span class="ec-lmtt-10x-x-109">srdkit </span>for the sum of ranking
+differences, and <span class="ec-lmtt-10x-x-109">alarmkit </span>for the industrial alarm data of one of the case
+studies. The examples of the book overlap deliberately with the examples of
+these toolboxes, so that a reader who knows one of them meets familiar
+data.
+</p><!-- l. 12 --><p class="indent">   The book is written for data scientists who meet local structure in
+their data, for researchers in bioinformatics, scientometrics and process
+engineering, and for students who want to understand a field that is
+often presented as a list of algorithms. It assumes some familiarity with
+matrices, with basic probability and with Python, and nothing about
+biclustering; every concept is introduced with a small example before it is
+formalised, and the first examples need no background in any application
+field.
+</p>
+<h3 class="likesectionHead"><a id="x2-2000"></a>How to read this book</h3>
+<!-- l. 16 --><p class="noindent">Every chapter follows the same pattern. A short <span class="ec-lmri-10x-x-109">roadmap </span>says what the chapter
+covers and why, and a <span class="ec-lmri-10x-x-109">task card </span>states the data, the question, the input, the
+output and the tools. Each method is motivated first — what problem it was
+invented for and what it expresses — then defined, then summarised in an
+algorithm box and traced step by step on a small example. Every example stands
+in a coloured box with four parts: the task, the computation, the results with
+their evaluation, and the lesson. The code in an example is cut from
+an example script of the package, so what you read is what runs; the
+margin links of every listing open the script in the online gallery and as a
+notebook in Colab. Every figure that shows a computed result is produced by
+such a script. Simulated data are marked as simulated. A chapter ends
+with a summary box, a paragraph that leads to the next chapter, and
+exercises.
+                                                                     
+
+                                                                     
+</p><!-- l. 18 --><p class="indent">   The book has five parts (fig. <a href="#x2-2001r1">1</a>). Part I lays the foundations: what local
+structure is, how biclustering and co-clustering differ, what a block looks like and
+how it is measured, and the binary block under its four names, with its exact
+enumeration and the binarization of numeric data. Part II covers the
+matrix methods: co-clustering by graph cuts, information, ordering and
+latent block models; the classic numeric biclustering algorithms; and
+factor models, the selection of blocks and fuzzy co-clustering. Part III
+moves to arrays with more than two dimensions, including MDMBC,
+and to data held in several linked tables. Part IV is about evaluation:
+the measures of a set of blocks, the tests of a single one, the ranking of
+methods, and pictures. Part V applies the methods to four real data sets:
+the yeast cell cycle, a benchmark of 35 cancer data sets, the alarm and
+operator-action log of an alkylation plant, and the Leiden Ranking in four
+dimensions.
+</p>
+<figure class="figure">
+<!-- l. 21 --><p class="noindent"><img alt="Figure 1" src="main_web0x.svg"/>
+<a id="x2-2001r1"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 1. </span></span><span class="content"><span class="ec-lmr-10">The structure of the book. Rows are the five parts; an arrow means
+that a chapter builds on another. A reader who wants the binary methods only can
+read chapters 1, 2 and 6; a reader interested in partitions chapters 1, 3 and 8; the
+case studies (green) draw on all parts.</span>
+</span></figcaption><!-- tex4ht:label?: x2-2001r1  -->
+</figure>
+<!-- l. 49 --><p class="indent">   Three paths through the book suit different readers. For a first course, read
+chapters 1–4 and 8, and one case study. For the exact, binary methods and
+their multi-way extensions, read chapters 1, 2, 6 and 7. For co-clustering
+and model-based methods, read chapters 1, 3, 5 and 8. The notation is
+listed after this preface; it is the same throughout the book and in the
+code.
+</p><!-- l. 51 --><p class="indent">   I thank my colleagues and former students whose work this book builds on, in
+particular András Király, Zsolt Tibor Kosztyán, Attila Telcs, Gyula Dörgő
+and László Bántay, and the members of the HUN-REN–PE Complex Systems
+Research Group for many discussions. The data of the alkylation plant were
+collected with the MOL Group. The Leiden Ranking data are published by
+CWTS under a CC0 licence.
+</p><!-- l. 54 --><p class="noindent">Veszprém, December 2026                                                     János
+Abonyi
+                                                                     
+
+                                                                     
+</p>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webli1.html"></a> </p>
+<nav class='pager'><a class='prev' href='index.html'><small>Previous</small>Title page</a><a class='next' href='notation.html'><small>Next</small>Notation</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x2-2000'>How to read this book</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 Gyula Dörgő, László Bántay, János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../biclustkit-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/biclustkit' target="_blank" rel="noopener">biclustkit</a> (MIT) · <code>pip install biclustkit</code> · DOI: <a href='https://doi.org/10.5281/zenodo.25442936' target="_blank" rel="noopener">10.5281/zenodo.25442936</a></footer>
+</body>
+</html>

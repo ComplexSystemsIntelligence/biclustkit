@@ -1,0 +1,1004 @@
+:orphan:
+
+Gallery
+=======
+
+Runnable examples in the order of the chapters of the book *Finding Blocks in
+Data*. Every figure of the book is produced by one of these scripts; the code
+shown in the book is cut from them, between ``# [snippet:name]`` markers.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+Foundations
+-----------
+
+The examples of Chapters 1-3: local structure, the kinds of blocks, and the four names of a binary block. Each example states its question, runs the method and explains how to read the result. The figures of the book are produced by these scripts.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="What makes a group of rows and columns a block depends on the model of the values inside it. The generator plants each of the six kinds used in the book, without noise, sorted so that the block is in the top-left corner, so that their patterns can be compared; the internal measures show which kind each measure rewards.">
+
+.. only:: html
+
+  .. image:: /auto_examples/01_foundations/images/thumb/sphx_glr_plot_02_bicluster_types_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/01_foundations/plot_02_bicluster_types`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Six kinds of blocks</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="On a 0/1 matrix the maximal all-ones biclusters are at the same time closed itemsets, formal concepts and Boolean factors. Estimators built on the four views return the same blocks on the book&#x27;s toy example; the Boolean factorization picks the few of them that cover all ones.">
+
+.. only:: html
+
+  .. image:: /auto_examples/01_foundations/images/thumb/sphx_glr_plot_03_four_names_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/01_foundations/plot_03_four_names`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">One rectangle, four names</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A clustering assigns every row to one group using all columns. When the groups hold only on some columns, the other columns dilute the similarity, and the groups are not found. A bicluster selects rows and columns.">
+
+.. only:: html
+
+  .. image:: /auto_examples/01_foundations/images/thumb/sphx_glr_plot_01_local_structure_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/01_foundations/plot_01_local_structure`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Global clusters and local blocks</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Eight customers of a small shop and the six products they bought. A clustering puts every customer into one group; a bicluster names a group of customers together with the products they share, and a customer may belong to two. The matrix is the toy matrix of the book, with names.">
+
+.. only:: html
+
+  .. image:: /auto_examples/01_foundations/images/thumb/sphx_glr_plot_00_shopping_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/01_foundations/plot_00_shopping`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Shopping baskets: groups of customers and products</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Co-clustering partitions the rows and the columns: every cell of the matrix belongs to exactly one block, a pair of a row group and a column group. Biclustering looks for a few blocks that may overlap and leaves the rest of the matrix as background. The example fits both kinds of method to two matrices: one with three local, overlapping blocks in a noisy background, and one with a checkerboard, where every pair of groups has its own level. Each method does well on the structure it assumes and poorly on the other.">
+
+.. only:: html
+
+  .. image:: /auto_examples/01_foundations/images/thumb/sphx_glr_plot_04_biclustering_vs_coclustering_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/01_foundations/plot_04_biclustering_vs_coclustering`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Biclustering and co-clustering</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+From numbers to bits
+--------------------
+
+The examples of Chapter 4: thresholds, three-state coding and blocks that do not depend on the threshold. Each example states its question, runs the method and explains how to read the result. The figures of the book are produced by these scripts.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Instead of choosing one threshold, ThresholdStack binarizes at several and stacks the results as a third dimension. A closed 3-set that spans several threshold levels is a block that does not depend on the choice.">
+
+.. only:: html
+
+  .. image:: /auto_examples/02_binarization/images/thumb/sphx_glr_plot_02_robust_blocks_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/02_binarization/plot_02_robust_blocks`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Blocks that survive the choice of the threshold</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Binary methods need a 0/1 matrix, and the threshold decides which blocks can be found. The example binarizes the same numeric matrix in three ways and measures how the blocks found by Bimax depend on the quantile.">
+
+.. only:: html
+
+  .. image:: /auto_examples/02_binarization/images/thumb/sphx_glr_plot_01_thresholds_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/02_binarization/plot_01_thresholds`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">From numbers to bits</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The exam points of eight students in five subjects are coded in several ways: a pass mark, a threshold per subject (median, upper quartile, mean plus one standard deviation, Otsu&#x27;s cut), three states and three ordinal levels. The same numbers give different bits, and the choice should follow the question.">
+
+.. only:: html
+
+  .. image:: /auto_examples/02_binarization/images/thumb/sphx_glr_plot_00_coding_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/02_binarization/plot_00_coding`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Five ways to turn numbers into bits</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+Partitional and model-based co-clustering
+-----------------------------------------
+
+The examples of Chapters 5-6: spectral, modularity and information-theoretic co-clustering, and the latent block model. Each example states its question, runs the method and explains how to read the result. The figures of the book are produced by these scripts.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The latent block model treats the row and column groups as hidden variables and the cells of a block as independent draws from one distribution. Variational EM fits it; the integrated completed likelihood (ICL) chooses the numbers of groups.">
+
+.. only:: html
+
+  .. image:: /auto_examples/03_partitional/images/thumb/sphx_glr_plot_02_latent_block_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/03_partitional/plot_02_latent_block`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">The latent block model and the choice of the number of groups</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Partitional co-clustering splits the rows and the columns into groups at the same time. The diagonal model (every row group pairs with one column group) and the checkerboard model (every pair of groups has its own level) are fitted by spectral methods; modularity and information-theoretic co-clustering treat the matrix as a bipartite graph or a joint distribution.">
+
+.. only:: html
+
+  .. image:: /auto_examples/03_partitional/images/thumb/sphx_glr_plot_01_spectral_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/03_partitional/plot_01_spectral`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Spectral and modularity co-clustering</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A matrix whose rows and columns are in a good order shows its blocks along the diagonal; cutting the order into contiguous cells turns the picture into a co-clustering. cocross does both steps: it orders the rows and columns so that few links cross (the barycentric heuristic refined by sifting) and cuts the order into cells of maximal grouping efficacy. SeriationCoclustering wraps the two steps as a scikit-learn estimator. A permutation test of cocross first asks whether the matrix has block structure at all.">
+
+.. only:: html
+
+  .. image:: /auto_examples/03_partitional/images/thumb/sphx_glr_plot_03_seriation_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/03_partitional/plot_03_seriation`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Co-clustering by ordering and cutting</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Nine readers of a library and the number of books they borrowed in six genres. Three methods of the chapter are traced on this table: the crossing-minimising order of cocross and its cells, the spectral embedding of the bipartite graph, and the modularity of the resulting co-clustering.">
+
+.. only:: html
+
+  .. image:: /auto_examples/03_partitional/images/thumb/sphx_glr_plot_00_cocluster_steps_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/03_partitional/plot_00_cocluster_steps`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Co-clustering a small table step by step</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+Binary blocks
+-------------
+
+The examples of Chapter 7: exact enumeration of closed biclusters and noise-tolerant heuristics. Each example states its question, runs the method and explains how to read the result. The figures of the book are produced by these scripts.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The classic two-mode data set of Davis, Gardner and Gardner (1941), also used by cocross: eighteen women and the fourteen social events they attended. Which groups of women attended the same events? The closed biclusters are all candidate answers; a minimum-description-length tiling keeps the few that summarise the matrix.">
+
+.. only:: html
+
+  .. image:: /auto_examples/04_binary/images/thumb/sphx_glr_plot_02_southern_women_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/04_binary/plot_02_southern_women`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Davis' Southern Women</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A plain-Python version of the Close-by-One enumeration that prints every step on the toy matrix: the column tried, the rows that remain, the closure, and whether the canonicity test accepts the branch. The package&#x27;s ClosedBiclusters returns the same closed biclusters, much faster.">
+
+.. only:: html
+
+  .. image:: /auto_examples/04_binary/images/thumb/sphx_glr_plot_00_cbo_trace_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/04_binary/plot_00_cbo_trace`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Close-by-One step by step</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Close-by-One, Bimax and the closed-itemset miner enumerate the same set of maximal all-ones biclusters by different routes. The number of these blocks grows quickly with the density of the matrix and with the noise inside the blocks; minimum sizes and pattern aggregation keep it in hand.">
+
+.. only:: html
+
+  .. image:: /auto_examples/04_binary/images/thumb/sphx_glr_plot_01_enumeration_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/04_binary/plot_01_enumeration`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Enumerating all closed biclusters</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+Numeric biclusters
+------------------
+
+The examples of Chapter 8: residue, signature, plaid, motif, average and order-preserving biclusters. Each example states its question, runs the method and explains how to read the result. The figures of the book are produced by these scripts.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="In an order-preserving bicluster every row ranks the block columns in the same order, whatever the values. UniBic finds such rows through longest common subsequences of the column rankings; QUBIC discretizes every row into up, down and unchanged states and grows blocks of consistent states.">
+
+.. only:: html
+
+  .. image:: /auto_examples/05_numeric/images/thumb/sphx_glr_plot_02_order_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/05_numeric/plot_02_order`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Trends instead of levels: order-preserving biclusters</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Five classic algorithms search for blocks whose values follow a model: Cheng and Church minimise the mean squared residue of the additive model, ISA iterates signature rows and columns, Plaid fits layers one at a time, xMotifs looks for conserved states and LAS for large average submatrices. Each is run on planted constant and additive blocks.">
+
+.. only:: html
+
+  .. image:: /auto_examples/05_numeric/images/thumb/sphx_glr_plot_01_numeric_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/05_numeric/plot_01_numeric`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Biclusters in numeric data</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Small simulated matrices on which the steps of the classic numeric algorithms can be followed by hand: the deletion and addition phases of Cheng and Church, the score of LAS, the iterations of ISA, one layer of the plaid model, the states of QUBIC and the common subsequence of UniBic.">
+
+.. only:: html
+
+  .. image:: /auto_examples/05_numeric/images/thumb/sphx_glr_plot_00_numeric_steps_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/05_numeric/plot_00_numeric_steps`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Numeric biclustering algorithms step by step</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+Factor models
+-------------
+
+The examples of Chapter 9: FABIA, the sparse SVD, Boolean factors and the selection of a few blocks. Each example states its question, runs the method and explains how to read the result. The figures of the book are produced by these scripts.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A bicluster is a rank-one pattern restricted to its rows and columns, so a sum of sparse rank-one terms is a model of overlapping biclusters. FABIA fits sparse loadings and factors with a Laplace prior; the sparse SVD penalises the singular vectors; on binary data the Boolean factorization covers the ones with as few blocks as possible.">
+
+.. only:: html
+
+  .. image:: /auto_examples/06_factors/images/thumb/sphx_glr_plot_01_factors_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/06_factors/plot_01_factors`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Biclusters as sparse factors</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Small examples for the three ideas of the chapter: overlapping blocks as a sum of sparse rank-one terms (dense SVD factors against sparse FABIA loadings), the choice of a few tiles by their description length, and fuzzy memberships and typicalities of a co-occurrence table.">
+
+.. only:: html
+
+  .. image:: /auto_examples/06_factors/images/thumb/sphx_glr_plot_00_factor_steps_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/06_factors/plot_00_factor_steps`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Factors, tiles and fuzzy memberships step by step</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+Fuzzy blocks
+------------
+
+The examples of Chapter 10: fuzzy co-clustering in two and more modes, and fuzzy MDMBC. Each example states its question, runs the method and explains how to read the result. The figures of the book are produced by these scripts.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Membership is often a matter of degree: a document belongs mostly to one topic, a keyword is typical of a topic to some extent, an alarm is part of a flood pattern in most floods. FCCM partitions the objects with graded memberships and gives every item a typicality weight; the n-mode version does the same for any number of modes. Fuzzy MDMBC gives graded memberships to every dimension of an n-way block.">
+
+.. only:: html
+
+  .. image:: /auto_examples/07_fuzzy/images/thumb/sphx_glr_plot_01_fuzzy_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/07_fuzzy/plot_01_fuzzy`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Fuzzy co-clustering and fuzzy MDMBC</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+Multi-way blocks
+----------------
+
+The examples of Chapters 11-14: closed n-sets, Boolean tensor factorization, MDMBC, and tensor block models. Each example states its question, runs the method and explains how to read the result. The figures of the book are produced by these scripts.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="When the blocks are noisy, enumeration returns thousands of fragments. A Boolean CP decomposition explains the tensor as the Boolean sum of a few rank-one blocks and tolerates the noise; Walk&#x27;n&#x27;Merge finds dense blocks by random walks on the graph of the ones and merges them, and serves as its starting point.">
+
+.. only:: html
+
+  .. image:: /auto_examples/08_multiway/images/thumb/sphx_glr_plot_02_boolean_tensor_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/08_multiway/plot_02_boolean_tensor`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Boolean tensor factorization</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The shopping baskets of the book&#x27;s toy example over four weeks: a binary array of customers x products x weeks. The closed 3-sets list the complete blocks; one hill climb of MDMBC, traced slice by slice, grows a dense block from a single purchase and tolerates the missing purchases.">
+
+.. only:: html
+
+  .. image:: /auto_examples/08_multiway/images/thumb/sphx_glr_plot_00_multiway_steps_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/08_multiway/plot_00_multiway_steps`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Blocks of a three-way array step by step</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A closed 3-set is a set of rows, columns and slices whose every cell is one and which no further row, column or slice can extend. It is the n-way generalisation of the closed bicluster and of the formal concept (triadic concept analysis). The enumeration peels the smallest dimension and calls the two-way enumerator on every subset of it.">
+
+.. only:: html
+
+  .. image:: /auto_examples/08_multiway/images/thumb/sphx_glr_plot_01_closed_nsets_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/08_multiway/plot_01_closed_nsets`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Closed n-sets in a binary tensor</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Numeric tensors have their own models. The tensor block model partitions every mode and gives every combination of groups its own mean (the checkerboard model in n dimensions); the number of groups per mode is chosen by BIC. delta-Trimax extends the Cheng and Church residue to three dimensions and deletes and adds whole rows, columns and slices.">
+
+.. only:: html
+
+  .. image:: /auto_examples/08_multiway/images/thumb/sphx_glr_plot_04_tensor_models_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/08_multiway/plot_04_tensor_models`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Triclustering and tensor block models</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="MDMBC (Kosztyán, Telcs and Abonyi, 2022) codes a block by one binary vector per dimension and grows it from a random core by hill climbing: a category enters while the block stays pure enough, and similar blocks are merged. The hill-climbing search of the paper is compared with the population search of biclustkit, and the blocks are then tested dimension by dimension against their dimensional negations.">
+
+.. only:: html
+
+  .. image:: /auto_examples/08_multiway/images/thumb/sphx_glr_plot_03_mdmbc_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/08_multiway/plot_03_mdmbc`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Multidimensional multiblock clustering (MDMBC)</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+Multi-block data and linked tables
+----------------------------------
+
+The examples of Chapter 15: CLUSTATIS and blocks across linked tables. Each example states its question, runs the method and explains how to read the result. The figures of the book are produced by these scripts.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="In a multi-block data set the same objects are described by several tables: sensory profiles of the same products by several assessors, indicators of the same universities in several fields. CLUSTATIS groups the tables whose configurations of the objects agree (measured by the RV coefficient) and gives each group a compromise; tables that agree with no group go to a noise cluster.">
+
+.. only:: html
+
+  .. image:: /auto_examples/09_multiblock/images/thumb/sphx_glr_plot_01_clustatis_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/09_multiblock/plot_01_clustatis`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Clustering blocks of variables: CLUSTATIS</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Alarms are linked to plant units and to operator actions: two tables that share their rows. A linked block selects alarms, units and actions so that both tables are dense on the selected members, which no bicluster of one table alone can do.">
+
+.. only:: html
+
+  .. image:: /auto_examples/09_multiblock/images/thumb/sphx_glr_plot_02_linked_tables_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/09_multiblock/plot_02_linked_tables`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Blocks across linked tables</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The shop of the book&#x27;s toy example keeps two tables: which customer bought which product, and which supplier delivers which product. The tables share the products. A linked block selects customers, products and suppliers so that both tables are dense on them. The same data become a cocross schema, which orders all three sets at once.">
+
+.. only:: html
+
+  .. image:: /auto_examples/09_multiblock/images/thumb/sphx_glr_plot_00_shop_links_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/09_multiblock/plot_00_shop_links`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Customers, products and suppliers: two linked tables</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+Evaluation
+----------
+
+The examples of Chapters 16-18: benchmarks, ranking methods with SRD, significance and stability. Each example states its question, runs the method and explains how to read the result. The figures of the book are produced by these scripts.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A benchmark gives a table of methods by measures and data sets, and the methods rarely win everywhere. The sum of ranking differences (SRD) ranks every method by how far its ranking of the cases is from a reference ranking (here the row-wise maximum, the ideal method), and a randomisation test shows which differences are larger than chance.">
+
+.. only:: html
+
+  .. image:: /auto_examples/10_evaluation/images/thumb/sphx_glr_plot_02_srd_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/10_evaluation/plot_02_srd`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Ranking methods with the sum of ranking differences</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Three methods scored on six data sets. The reference is the best score of every data set. Each method ranks the six data sets by its own scores; its sum of ranking differences (SRD) is how far this ranking is from the ranking by the reference. srdkit computes the same numbers and the distribution of SRD for random rankings.">
+
+.. only:: html
+
+  .. image:: /auto_examples/10_evaluation/images/thumb/sphx_glr_plot_00_srd_steps_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/10_evaluation/plot_00_srd_steps`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">The sum of ranking differences by hand</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A benchmark plants blocks of known kind, size and noise, runs every method and compares what they find with what was planted. The external measures answer different questions: recovery asks whether every planted block was found, relevance whether every found block is real, the clustering error and RNIA compare the cells covered.">
+
+.. only:: html
+
+  .. image:: /auto_examples/10_evaluation/images/thumb/sphx_glr_plot_01_benchmark_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/10_evaluation/plot_01_benchmark`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Benchmarks with planted blocks</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Every search finds blocks, also in pure noise. Three questions separate real blocks from artefacts: is the block better than random blocks of the same shape (permutation test), is every dimension of it better than its dimensional negation (dimension-wise tests with false discovery rate control), and does the search find it again on subsamples of the data (bootstrap stability)? Only the last one survives the selection of the block by the search.">
+
+.. only:: html
+
+  .. image:: /auto_examples/10_evaluation/images/thumb/sphx_glr_plot_03_significance_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/10_evaluation/plot_03_significance`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Is a block real? Significance and stability</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Each external measure answers its own question, and the difference shows best when the found blocks are distorted in a controlled way. Starting from three planted blocks, the example builds eight block sets - exact, one block missing, extra blocks, a block split in two, two blocks merged, shrunken blocks, enlarged blocks and fragments - and scores each with every measure. It then varies three distortions continuously.">
+
+.. only:: html
+
+  .. image:: /auto_examples/10_evaluation/images/thumb/sphx_glr_plot_04_measures_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/10_evaluation/plot_04_measures`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">How the external measures react</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+Seeing blocks
+-------------
+
+The examples of Chapter 19: reordering, overlap, hypergraphs and the containment order. Each example states its question, runs the method and explains how to read the result. The figures of the book are produced by these scripts.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A list of index sets is hard to read. Four pictures help: the matrix with its rows and columns reordered so that the blocks come together, the overlap matrix of the blocks, the blocks as a hypergraph over the rows (drawn with hatvis) and the containment order of closed blocks.">
+
+.. only:: html
+
+  .. image:: /auto_examples/11_visualization/images/thumb/sphx_glr_plot_01_seeing_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/11_visualization/plot_01_seeing`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Seeing blocks</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+Case studies
+------------
+
+The examples of Chapters 20-23: yeast gene expression, an alkylation plant, the Leiden Ranking and the cancer benchmark. Each example states its question, runs the method and explains how to read the result. The figures of the book are produced by these scripts.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The matrix analysed by Cheng and Church (2000): 2884 yeast genes measured at 17 time points of the cell cycle (Cho et al. 1998, as preprocessed by Tavazoie et al. 1999). Genes that respond together do so in some phases of the cycle only, which is why the data became the first benchmark of biclustering. Three views are compared: Cheng and Church with the residue limit of the original paper, UniBic for genes that keep the same temporal order, and FABIA on log-scaled, gene-standardised data.">
+
+.. only:: html
+
+  .. image:: /auto_examples/12_cases/images/thumb/sphx_glr_plot_01_yeast_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/12_cases/plot_01_yeast`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Gene expression: the yeast cell cycle</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The anonymised log of an industrial HF alkylation plant (Bántay and Abonyi, 2024), loaded through alarmkit: 28,536 alarms and operator actions in 3,956 traces. Which alarms and which actions occur together in the same traces? Routine actions that appear in most traces are removed first; MDMBC then searches for blocks of traces x events, and an acceptance rule keeps only blocks that contain at least one alarm and at least one action: a situation and the response to it.">
+
+.. only:: html
+
+  .. image:: /auto_examples/12_cases/images/thumb/sphx_glr_plot_02_alarms_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/12_cases/plot_02_alarms`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Alarms and operator actions in an alkylation plant</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The CWTS Leiden Ranking Open Edition 2026 reports indicators of impact, collaboration and open access for every university, main field and period. A group of universities that stands out on some indicators in some fields and periods is a block of a four-way array. The indicators are binarized at their upper quartile within every field and period, and MDMBC searches for blocks that are pure in all four dimensions.">
+
+.. only:: html
+
+  .. image:: /auto_examples/12_cases/images/thumb/sphx_glr_plot_03_leiden_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/12_cases/plot_03_leiden`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">The Leiden Ranking in four dimensions</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The benchmark of de Souto et al. (2008) collects 35 cancer gene-expression data sets with known tissue classes. Here the classes are the truth for the samples: a co-clustering that groups the samples into the tissue classes has found the main structure. Five partitional methods are compared by the adjusted Rand index on every data set, and the sum of ranking differences ranks them over all 35 at once. Two biclustering methods are scored by how well the sample sets of their biclusters match the classes.">
+
+.. only:: html
+
+  .. image:: /auto_examples/12_cases/images/thumb/sphx_glr_plot_04_cancer_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/12_cases/plot_04_cancer`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Choosing a method on 35 cancer data sets</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+   :includehidden:
+
+
+   /auto_examples/01_foundations/index.rst
+   /auto_examples/02_binarization/index.rst
+   /auto_examples/03_partitional/index.rst
+   /auto_examples/04_binary/index.rst
+   /auto_examples/05_numeric/index.rst
+   /auto_examples/06_factors/index.rst
+   /auto_examples/07_fuzzy/index.rst
+   /auto_examples/08_multiway/index.rst
+   /auto_examples/09_multiblock/index.rst
+   /auto_examples/10_evaluation/index.rst
+   /auto_examples/11_visualization/index.rst
+   /auto_examples/12_cases/index.rst
+
+
+.. only:: html
+
+  .. container:: sphx-glr-footer sphx-glr-footer-gallery
+
+    .. container:: sphx-glr-download sphx-glr-download-python
+
+      :download:`Download all examples in Python source code: auto_examples_python.zip </auto_examples/auto_examples_python.zip>`
+
+    .. container:: sphx-glr-download sphx-glr-download-jupyter
+
+      :download:`Download all examples in Jupyter notebooks: auto_examples_jupyter.zip </auto_examples/auto_examples_jupyter.zip>`
+
+
+.. only:: html
+
+ .. rst-class:: sphx-glr-signature
+
+    `Gallery generated by Sphinx-Gallery <https://sphinx-gallery.github.io>`_

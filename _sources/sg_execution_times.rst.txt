@@ -1,0 +1,151 @@
+
+:orphan:
+
+.. _sphx_glr_sg_execution_times:
+
+
+Computation times
+=================
+**06:03.539** total execution time for 39 files **from all galleries**:
+
+.. container::
+
+  .. raw:: html
+
+    <style scoped>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet" />
+    </style>
+    <script src="https://code.jquery.com/jquery-3.7.0.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script type="text/javascript" class="init">
+    $(document).ready( function () {
+        $('table.sg-datatable').DataTable({order: [[1, 'desc']]});
+    } );
+    </script>
+
+  .. list-table::
+   :header-rows: 1
+   :class: table table-striped sg-datatable
+
+   * - Example
+     - Time
+     - Mem (MB)
+   * - :ref:`sphx_glr_auto_examples_12_cases_plot_04_cancer.py` (``../examples/12_cases/plot_04_cancer.py``)
+     - 03:27.100
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_12_cases_plot_01_yeast.py` (``../examples/12_cases/plot_01_yeast.py``)
+     - 00:44.723
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_03_partitional_plot_03_seriation.py` (``../examples/03_partitional/plot_03_seriation.py``)
+     - 00:15.011
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_10_evaluation_plot_01_benchmark.py` (``../examples/10_evaluation/plot_01_benchmark.py``)
+     - 00:12.266
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_10_evaluation_plot_02_srd.py` (``../examples/10_evaluation/plot_02_srd.py``)
+     - 00:11.923
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_10_evaluation_plot_03_significance.py` (``../examples/10_evaluation/plot_03_significance.py``)
+     - 00:11.015
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_04_binary_plot_01_enumeration.py` (``../examples/04_binary/plot_01_enumeration.py``)
+     - 00:10.207
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_08_multiway_plot_02_boolean_tensor.py` (``../examples/08_multiway/plot_02_boolean_tensor.py``)
+     - 00:09.147
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_12_cases_plot_02_alarms.py` (``../examples/12_cases/plot_02_alarms.py``)
+     - 00:06.812
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_01_foundations_plot_01_local_structure.py` (``../examples/01_foundations/plot_01_local_structure.py``)
+     - 00:05.610
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_02_binarization_plot_01_thresholds.py` (``../examples/02_binarization/plot_01_thresholds.py``)
+     - 00:03.947
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_06_factors_plot_01_factors.py` (``../examples/06_factors/plot_01_factors.py``)
+     - 00:03.875
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_12_cases_plot_03_leiden.py` (``../examples/12_cases/plot_03_leiden.py``)
+     - 00:03.505
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_08_multiway_plot_03_mdmbc.py` (``../examples/08_multiway/plot_03_mdmbc.py``)
+     - 00:02.707
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_05_numeric_plot_01_numeric.py` (``../examples/05_numeric/plot_01_numeric.py``)
+     - 00:02.275
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_09_multiblock_plot_01_clustatis.py` (``../examples/09_multiblock/plot_01_clustatis.py``)
+     - 00:02.055
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_01_foundations_plot_04_biclustering_vs_coclustering.py` (``../examples/01_foundations/plot_04_biclustering_vs_coclustering.py``)
+     - 00:02.036
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_08_multiway_plot_04_tensor_models.py` (``../examples/08_multiway/plot_04_tensor_models.py``)
+     - 00:01.249
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_03_partitional_plot_02_latent_block.py` (``../examples/03_partitional/plot_02_latent_block.py``)
+     - 00:01.244
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_08_multiway_plot_01_closed_nsets.py` (``../examples/08_multiway/plot_01_closed_nsets.py``)
+     - 00:01.061
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_10_evaluation_plot_04_measures.py` (``../examples/10_evaluation/plot_04_measures.py``)
+     - 00:00.739
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_05_numeric_plot_02_order.py` (``../examples/05_numeric/plot_02_order.py``)
+     - 00:00.549
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_11_visualization_plot_01_seeing.py` (``../examples/11_visualization/plot_01_seeing.py``)
+     - 00:00.475
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_01_foundations_plot_03_four_names.py` (``../examples/01_foundations/plot_03_four_names.py``)
+     - 00:00.469
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_02_binarization_plot_02_robust_blocks.py` (``../examples/02_binarization/plot_02_robust_blocks.py``)
+     - 00:00.396
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_02_binarization_plot_00_coding.py` (``../examples/02_binarization/plot_00_coding.py``)
+     - 00:00.344
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_06_factors_plot_00_factor_steps.py` (``../examples/06_factors/plot_00_factor_steps.py``)
+     - 00:00.323
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_04_binary_plot_02_southern_women.py` (``../examples/04_binary/plot_02_southern_women.py``)
+     - 00:00.320
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_03_partitional_plot_00_cocluster_steps.py` (``../examples/03_partitional/plot_00_cocluster_steps.py``)
+     - 00:00.319
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_03_partitional_plot_01_spectral.py` (``../examples/03_partitional/plot_01_spectral.py``)
+     - 00:00.275
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_01_foundations_plot_02_bicluster_types.py` (``../examples/01_foundations/plot_02_bicluster_types.py``)
+     - 00:00.254
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_07_fuzzy_plot_01_fuzzy.py` (``../examples/07_fuzzy/plot_01_fuzzy.py``)
+     - 00:00.234
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_05_numeric_plot_00_numeric_steps.py` (``../examples/05_numeric/plot_00_numeric_steps.py``)
+     - 00:00.218
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_01_foundations_plot_00_shopping.py` (``../examples/01_foundations/plot_00_shopping.py``)
+     - 00:00.179
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_09_multiblock_plot_00_shop_links.py` (``../examples/09_multiblock/plot_00_shop_links.py``)
+     - 00:00.177
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_09_multiblock_plot_02_linked_tables.py` (``../examples/09_multiblock/plot_02_linked_tables.py``)
+     - 00:00.167
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_08_multiway_plot_00_multiway_steps.py` (``../examples/08_multiway/plot_00_multiway_steps.py``)
+     - 00:00.166
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_10_evaluation_plot_00_srd_steps.py` (``../examples/10_evaluation/plot_00_srd_steps.py``)
+     - 00:00.162
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_04_binary_plot_00_cbo_trace.py` (``../examples/04_binary/plot_00_cbo_trace.py``)
+     - 00:00.003
+     - 0.0

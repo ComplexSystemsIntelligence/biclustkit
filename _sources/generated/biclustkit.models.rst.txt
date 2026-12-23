@@ -1,0 +1,6 @@
+﻿biclustkit.models
+=================
+
+.. automodule:: biclustkit.models
+
+   

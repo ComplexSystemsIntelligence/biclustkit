@@ -1,0 +1,86 @@
+
+
+.. _sphx_glr_auto_examples_05_numeric:
+
+Numeric biclusters
+------------------
+
+The examples of Chapter 8: residue, signature, plaid, motif, average and order-preserving biclusters. Each example states its question, runs the method and explains how to read the result. The figures of the book are produced by these scripts.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="In an order-preserving bicluster every row ranks the block columns in the same order, whatever the values. UniBic finds such rows through longest common subsequences of the column rankings; QUBIC discretizes every row into up, down and unchanged states and grows blocks of consistent states.">
+
+.. only:: html
+
+  .. image:: /auto_examples/05_numeric/images/thumb/sphx_glr_plot_02_order_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/05_numeric/plot_02_order`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Trends instead of levels: order-preserving biclusters</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Five classic algorithms search for blocks whose values follow a model: Cheng and Church minimise the mean squared residue of the additive model, ISA iterates signature rows and columns, Plaid fits layers one at a time, xMotifs looks for conserved states and LAS for large average submatrices. Each is run on planted constant and additive blocks.">
+
+.. only:: html
+
+  .. image:: /auto_examples/05_numeric/images/thumb/sphx_glr_plot_01_numeric_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/05_numeric/plot_01_numeric`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Biclusters in numeric data</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Small simulated matrices on which the steps of the classic numeric algorithms can be followed by hand: the deletion and addition phases of Cheng and Church, the score of LAS, the iterations of ISA, one layer of the plaid model, the states of QUBIC and the common subsequence of UniBic.">
+
+.. only:: html
+
+  .. image:: /auto_examples/05_numeric/images/thumb/sphx_glr_plot_00_numeric_steps_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/05_numeric/plot_00_numeric_steps`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Numeric biclustering algorithms step by step</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/05_numeric/plot_02_order
+   /auto_examples/05_numeric/plot_01_numeric
+   /auto_examples/05_numeric/plot_00_numeric_steps
+

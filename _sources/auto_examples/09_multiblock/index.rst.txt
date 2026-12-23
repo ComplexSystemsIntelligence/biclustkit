@@ -1,0 +1,86 @@
+
+
+.. _sphx_glr_auto_examples_09_multiblock:
+
+Multi-block data and linked tables
+----------------------------------
+
+The examples of Chapter 15: CLUSTATIS and blocks across linked tables. Each example states its question, runs the method and explains how to read the result. The figures of the book are produced by these scripts.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="In a multi-block data set the same objects are described by several tables: sensory profiles of the same products by several assessors, indicators of the same universities in several fields. CLUSTATIS groups the tables whose configurations of the objects agree (measured by the RV coefficient) and gives each group a compromise; tables that agree with no group go to a noise cluster.">
+
+.. only:: html
+
+  .. image:: /auto_examples/09_multiblock/images/thumb/sphx_glr_plot_01_clustatis_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/09_multiblock/plot_01_clustatis`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Clustering blocks of variables: CLUSTATIS</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Alarms are linked to plant units and to operator actions: two tables that share their rows. A linked block selects alarms, units and actions so that both tables are dense on the selected members, which no bicluster of one table alone can do.">
+
+.. only:: html
+
+  .. image:: /auto_examples/09_multiblock/images/thumb/sphx_glr_plot_02_linked_tables_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/09_multiblock/plot_02_linked_tables`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Blocks across linked tables</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The shop of the book&#x27;s toy example keeps two tables: which customer bought which product, and which supplier delivers which product. The tables share the products. A linked block selects customers, products and suppliers so that both tables are dense on them. The same data become a cocross schema, which orders all three sets at once.">
+
+.. only:: html
+
+  .. image:: /auto_examples/09_multiblock/images/thumb/sphx_glr_plot_00_shop_links_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/09_multiblock/plot_00_shop_links`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Customers, products and suppliers: two linked tables</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/09_multiblock/plot_01_clustatis
+   /auto_examples/09_multiblock/plot_02_linked_tables
+   /auto_examples/09_multiblock/plot_00_shop_links
+

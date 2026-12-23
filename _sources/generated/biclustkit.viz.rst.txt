@@ -1,0 +1,20 @@
+﻿biclustkit.viz
+==============
+
+.. automodule:: biclustkit.viz
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      block_order
+      plot_bigraph
+      plot_blocks
+      plot_lattice
+      plot_memberships
+      plot_overlap
+      plot_profiles
+      plot_tensor_block
+      to_hypergraph
+   

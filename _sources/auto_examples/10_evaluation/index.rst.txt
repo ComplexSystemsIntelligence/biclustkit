@@ -1,0 +1,122 @@
+
+
+.. _sphx_glr_auto_examples_10_evaluation:
+
+Evaluation
+----------
+
+The examples of Chapters 16-18: benchmarks, ranking methods with SRD, significance and stability. Each example states its question, runs the method and explains how to read the result. The figures of the book are produced by these scripts.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A benchmark gives a table of methods by measures and data sets, and the methods rarely win everywhere. The sum of ranking differences (SRD) ranks every method by how far its ranking of the cases is from a reference ranking (here the row-wise maximum, the ideal method), and a randomisation test shows which differences are larger than chance.">
+
+.. only:: html
+
+  .. image:: /auto_examples/10_evaluation/images/thumb/sphx_glr_plot_02_srd_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/10_evaluation/plot_02_srd`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Ranking methods with the sum of ranking differences</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Three methods scored on six data sets. The reference is the best score of every data set. Each method ranks the six data sets by its own scores; its sum of ranking differences (SRD) is how far this ranking is from the ranking by the reference. srdkit computes the same numbers and the distribution of SRD for random rankings.">
+
+.. only:: html
+
+  .. image:: /auto_examples/10_evaluation/images/thumb/sphx_glr_plot_00_srd_steps_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/10_evaluation/plot_00_srd_steps`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">The sum of ranking differences by hand</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A benchmark plants blocks of known kind, size and noise, runs every method and compares what they find with what was planted. The external measures answer different questions: recovery asks whether every planted block was found, relevance whether every found block is real, the clustering error and RNIA compare the cells covered.">
+
+.. only:: html
+
+  .. image:: /auto_examples/10_evaluation/images/thumb/sphx_glr_plot_01_benchmark_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/10_evaluation/plot_01_benchmark`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Benchmarks with planted blocks</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Every search finds blocks, also in pure noise. Three questions separate real blocks from artefacts: is the block better than random blocks of the same shape (permutation test), is every dimension of it better than its dimensional negation (dimension-wise tests with false discovery rate control), and does the search find it again on subsamples of the data (bootstrap stability)? Only the last one survives the selection of the block by the search.">
+
+.. only:: html
+
+  .. image:: /auto_examples/10_evaluation/images/thumb/sphx_glr_plot_03_significance_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/10_evaluation/plot_03_significance`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Is a block real? Significance and stability</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Each external measure answers its own question, and the difference shows best when the found blocks are distorted in a controlled way. Starting from three planted blocks, the example builds eight block sets - exact, one block missing, extra blocks, a block split in two, two blocks merged, shrunken blocks, enlarged blocks and fragments - and scores each with every measure. It then varies three distortions continuously.">
+
+.. only:: html
+
+  .. image:: /auto_examples/10_evaluation/images/thumb/sphx_glr_plot_04_measures_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/10_evaluation/plot_04_measures`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">How the external measures react</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/10_evaluation/plot_02_srd
+   /auto_examples/10_evaluation/plot_00_srd_steps
+   /auto_examples/10_evaluation/plot_01_benchmark
+   /auto_examples/10_evaluation/plot_03_significance
+   /auto_examples/10_evaluation/plot_04_measures
+

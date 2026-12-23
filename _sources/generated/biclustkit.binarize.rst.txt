@@ -1,0 +1,22 @@
+﻿biclustkit.binarize
+===================
+
+.. automodule:: biclustkit.binarize
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      otsu_threshold
+      threshold_sensitivity
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      Discretizer
+      Threshold
+      ThresholdStack
+      TriState
+   

@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>8 Measuring blocks and choosing methods · Finding Blocks in Data</title>
+<meta name="description" content="How good is a set of blocks? With a ground truth the found blocks can be compared with the planted ones; without it, only the blocks and the data remain. This chapter treats both situations." />
+<meta name="author" content="Gyula Dörgő, László Bántay, János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/biclustkit/book/08-measuring-blocks-and-choosing-methods.html" />
+<meta property="og:title" content="8 Measuring blocks and choosing methods · Finding Blocks in Data" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/biclustkit/book/08-measuring-blocks-and-choosing-methods.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/biclustkit/book/cover.png" />
+<meta property="og:description" content="How good is a set of blocks? With a ground truth the found blocks can be compared with the planted ones; without it, only the blocks and the data remain. This chapter treats both situations." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+<script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script data-csi="chapter" type="application/ld+json">{"@context":"https://schema.org","@type":"Chapter","@id":"https://complexsystemsintelligence.github.io/biclustkit/book/08-measuring-blocks-and-choosing-methods.html#chapter","name":"8 Measuring blocks and choosing methods","url":"https://complexsystemsintelligence.github.io/biclustkit/book/08-measuring-blocks-and-choosing-methods.html","description":"How good is a set of blocks? With a ground truth the found blocks can be compared with the planted ones; without it, only the blocks and the data remain. This chapter treats both situations.","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Book","@id":"https://complexsystemsintelligence.github.io/biclustkit/book/#book","name":"Finding Blocks in Data","url":"https://complexsystemsintelligence.github.io/biclustkit/book/"},"about":{"@id":"https://complexsystemsintelligence.github.io/biclustkit/#software"},"author":{"@type":"Person","name":"János Abonyi","givenName":"János","familyName":"Abonyi","@id":"https://orcid.org/0000-0001-8593-1493","identifier":"https://orcid.org/0000-0001-8593-1493","sameAs":"https://orcid.org/0000-0001-8593-1493"}}</script>
+<link rel="alternate" type="text/markdown" href="https://complexsystemsintelligence.github.io/biclustkit/book/08-measuring-blocks-and-choosing-methods.md">
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Finding Blocks in Data</b><small>Biclustering, Multi-Way and Multi-Block Clustering in Python</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../biclustkit-book.pdf'>PDF</a><a href='../biclustkit-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/biclustkit' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='notation.html'><span class='num'></span>Notation</a></li><li><a href='01-local-structure-biclustering-and-co.html'><span class='num'>1</span>Local structure: biclustering and co-clustering</a></li><li><a href='02-binary-blocks.html'><span class='num'>2</span>Binary blocks</a></li><li><a href='03-co-clustering-partitions-of-rows.html'><span class='num'>3</span>Co-clustering: partitions of rows and columns</a></li><li><a href='04-biclusters-in-numeric-data.html'><span class='num'>4</span>Biclusters in numeric data</a></li><li><a href='05-factors-layers-and-fuzzy-blocks.html'><span class='num'>5</span>Factors, layers and fuzzy blocks</a></li><li><a href='06-multi-way-blocks.html'><span class='num'>6</span>Multi-way blocks</a></li><li><a href='07-multi-block-data-and-linked.html'><span class='num'>7</span>Multi-block data and linked tables</a></li><li class='current'><a href='08-measuring-blocks-and-choosing-methods.html'><span class='num'>8</span>Measuring blocks and choosing methods</a></li><li><a href='09-seeing-blocks.html'><span class='num'>9</span>Seeing blocks</a></li><li><a href='10-genes-and-cancer.html'><span class='num'>10</span>Genes and cancer</a></li><li><a href='11-plants-and-universities.html'><span class='num'>11</span>Plants and universities</a></li><li><a href='a-api-reference.html'><span class='num'>A</span>API reference</a></li><li><a href='b-the-example-gallery.html'><span class='num'>B</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="chapterHead"><span class="titlemark">Chapter 8</span><br/><a id="x11-930008"></a>Measuring blocks and choosing methods</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   How good is a set of blocks? With a ground truth the found blocks can be
+compared with the planted ones; without it, only the blocks and the data remain.
+This chapter treats both situations. It first builds the external measures from a
+single quantity, the Jaccard similarity of two blocks, and shows on a small
+drawing how recovery, relevance and the consensus score combine it. It then
+distorts a set of planted blocks in eight controlled ways and in three continuous
+ones, so that the reaction of every measure can be seen rather than described.
+The second part turns to data without a truth: the internal measures of a
+block and of a partition, and the question every search must answer,
+whether a block is real, by tests, by stability and by held-out data. The
+last part compares methods: it builds a benchmark from planted blocks,
+runs six methods on it, and ranks them over all data sets and measures
+with the sum of ranking differences, worked out first by hand on a small
+table.
+</p>
+</div>
+<!-- l. 10 --><p class="noindent"></p>
+<table class="tabular" id="TBL-43"><colgroup id="TBL-43-1g"><col id="TBL-43-1"/><col id="TBL-43-2"/></colgroup><tr id="TBL-43-1-"><td class="td01" id="TBL-43-1-1" style="text-align:left;"><!-- l. 10 --><p class="noindent"><span class="ec-lmbx-10">Data</span> </p></td><td class="td10" id="TBL-43-1-2" style="text-align:left;"> <!-- l. 10 --><p class="noindent"><span class="ec-lmr-10">Found
+  blocks,
+  with
+  or
+  without
+  reference
+  blocks</span> </p></td>
+</tr><tr id="TBL-43-2-"><td class="td01" id="TBL-43-2-1" style="text-align:left;"><!-- l. 10 --><p class="noindent"><span class="ec-lmbx-10">Question</span> </p></td><td class="td10" id="TBL-43-2-2" style="text-align:left;"> <!-- l. 10 --><p class="noindent"><span class="ec-lmr-10">How
+  well
+  do
+  the
+  blocks
+  match
+  the
+  truth,
+  and
+  in
+  what
+  sense?
+  Without
+  a
+  truth:
+  are
+  they
+  real?</span> </p></td>
+</tr><tr id="TBL-43-3-"><td class="td01" id="TBL-43-3-1" style="text-align:left;"><!-- l. 10 --><p class="noindent"><span class="ec-lmbx-10">Input</span> </p></td><td class="td10" id="TBL-43-3-2" style="text-align:left;"> <!-- l. 10 --><p class="noindent"><span class="ec-lmr-10">Found
+  blocks;
+  reference
+  blocks,
+  or
+  the
+  data
+  and
+  the
+  estimator;
+  for
+  a
+  comparison,
+  several
+  methods
+  and
+  data
+  sets</span> </p></td>
+</tr><tr id="TBL-43-4-"><td class="td01" id="TBL-43-4-1" style="text-align:left;"><!-- l. 10 --><p class="noindent"><span class="ec-lmbx-10">Result</span> </p></td><td class="td10" id="TBL-43-4-2" style="text-align:left;"> <!-- l. 10 --><p class="noindent"><span class="ec-lmr-10">External
+  measures;
+  internal
+  measures;</span>
+<!-- l. 10 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>p</mi></math><span class="ec-lmr-10">-values
+  and
+  stability
+  scores
+  per
+  block;
+  a
+  ranking
+  of
+  methods</span> </p></td>
+</tr><tr id="TBL-43-5-"><td class="td01" id="TBL-43-5-1" style="text-align:left;"><!-- l. 10 --><p class="noindent"><span class="ec-lmbx-10">In
+biclustkit</span> </p></td><td class="td10" id="TBL-43-5-2" style="text-align:left;"> <!-- l. 10 --><p class="noindent"><span class="ec-lmtt-10">metrics.external_report</span><span class="ec-lmr-10">,
+  </span><span class="ec-lmtt-10">metrics</span><span class="ec-lmr-10">,
+  </span><span class="ec-lmtt-10">ordering.cell_measures</span><span class="ec-lmr-10">,
+  </span><span class="ec-lmtt-10">significance</span><span class="ec-lmr-10">,
+  </span><span class="ec-lmtt-10">benchmark</span><span class="ec-lmr-10">,
+  </span><span class="ec-lmtt-10">srdkit</span> </p></td>
+</tr><tr id="TBL-43-6-"><td class="td01" id="TBL-43-6-1" style="text-align:left;"><!-- l. 10 --><p class="noindent"> </p></td>
+</tr></table>
+<h3 class="sectionHead" id="sec-8-1"><span class="titlemark">8.1   </span> <a id="x11-940008.1"></a>Comparing found blocks with true ones</h3>
+<!-- l. 14 --><p class="noindent">Let <!-- l. 14 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>𝔹</mi></math> be the blocks
+found by a method and <!-- l. 14 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>𝔹</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msup></math>
+the reference blocks. Comparing them is harder than comparing two partitions,
+for three reasons: the two sets may have different sizes, blocks may overlap, and
+most cells may belong to no block at all. The measures in use differ in how they
+handle these complications, and each answers a slightly different question. All of
+them are one for a perfect match and zero for no overlap. This section builds
+them step by step, from the comparison of two blocks to the comparison of two
+sets.
+</p><!-- l. 16 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">8.1.1   </span> <a id="x11-950008.1.1"></a>Two blocks: the Jaccard similarity</h4>
+<!-- l. 18 --><p class="noindent">The basic similarity of two blocks is the <span class="ec-lmri-10x-x-109">Jaccard similarity of their cells</span>,
+the number of cells they share divided by the number of cells in either:
+</p><table class="equation"><tr><td>
+<!-- l. 19 --><p class="indent">
+</p><!-- l. 19 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x11-95001r1"></mstyle><!-- endlabel --><mtext class="qopname">J</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="script"><mi>B</mi></mstyle><mo class="MathClass-punc" stretchy="false">,</mo><mstyle mathvariant="script"><mi>B</mi></mstyle><mi>′</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow><mo class="MathClass-rel" stretchy="false">|</mo><mstyle mathvariant="script"><mi>B</mi></mstyle> <mo class="MathClass-bin" stretchy="false">∩</mo><mstyle mathvariant="script"><mi>B</mi></mstyle><mi>′</mi><mo class="MathClass-rel" stretchy="false">|</mo></mrow>
+<mrow><mo class="MathClass-rel" stretchy="false">|</mo><mstyle mathvariant="script"><mi>B</mi></mstyle> <mo class="MathClass-bin" stretchy="false">∪</mo><mstyle mathvariant="script"><mi>B</mi></mstyle><mi>′</mi><mo class="MathClass-rel" stretchy="false">|</mo></mrow></mfrac><mo class="MathClass-punc" stretchy="false">.</mo>
+</mrow></math></td><td class="eq-no">(8.1)</td></tr></table>
+<!-- l. 22 --><p class="indent">   Because a block is a product of a row set and a column set, its intersection with another
+block is again a block, the product of the common rows and the common columns, and
+<!-- l. 22 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-rel" stretchy="false">|</mo><mstyle mathvariant="script"><mi>B</mi></mstyle> <mo class="MathClass-bin" stretchy="false">∩</mo><mstyle mathvariant="script"><mi>B</mi></mstyle><mi>′</mi><mo class="MathClass-rel" stretchy="false">|</mo><mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-rel" stretchy="false">|</mo><mstyle mathvariant="script"><mi>R</mi></mstyle> <mo class="MathClass-bin" stretchy="false">∩</mo><mstyle mathvariant="script"><mi>R</mi></mstyle><mi>′</mi><mo class="MathClass-rel" stretchy="false">|</mo><mo class="MathClass-bin" stretchy="false">⋅</mo><mo class="MathClass-rel" stretchy="false">|</mo><mstyle mathvariant="script"><mi>C</mi></mstyle> <mo class="MathClass-bin" stretchy="false">∩</mo><mstyle mathvariant="script"><mi>C</mi></mstyle><mi>′</mi><mo class="MathClass-rel" stretchy="false">|</mo></mrow></math>. Figure <a href="#x11-95002r1">8.1</a> works
+out an example: two <!-- l. 22 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>4</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>4</mn></mrow></math>
+blocks that share two rows and three columns have
+<!-- l. 22 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>3</mn> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>6</mn></mrow></math> common
+cells out of <!-- l. 22 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>16</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>16</mn> <mo class="MathClass-bin" stretchy="false">−</mo><mn>6</mn> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>26</mn></mrow></math>,
+                                                                     
+
+                                                                     
+and <!-- l. 22 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="qopname">J</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.23</mn></mrow></math>.
+The product makes the Jaccard similarity strict: a block that has the right rows
+and half of the right columns has a similarity of only one half, and one with half
+the rows and half the columns only one quarter.
+</p>
+<figure class="figure">
+<!-- l. 25 --><p class="noindent"><img alt="Figure 8.1" src="main_web38x.svg"/>
+<a id="x11-95002r1"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 8.1. </span></span><span class="content"><span class="ec-lmr-10">The Jaccard similarity of two blocks. The intersection of two blocks is
+the product of their common rows and common columns (dark), so a partial match
+in both dimensions is penalised twice.</span>
+</span></figcaption><!-- tex4ht:label?: x11-95002r1  -->
+</figure>
+<h4 class="subsectionHead"><span class="titlemark">8.1.2   </span> <a id="x11-960008.1.2"></a>Two sets: best matches and one-to-one matches</h4>
+<!-- l. 46 --><p class="noindent">With several blocks on both sides, the Jaccard similarities form a
+<!-- l. 46 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-rel" stretchy="false">|</mo><msup><mrow><mi>𝔹</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msup><mo class="MathClass-rel" stretchy="false">|</mo><mo class="MathClass-bin" stretchy="false">×</mo><mo class="MathClass-rel" stretchy="false">|</mo><mi>𝔹</mi><mo class="MathClass-rel" stretchy="false">|</mo></mrow></math>
+matrix, and the measures differ in how they read it. Prelić et al. defined the
+<span class="ec-lmri-10x-x-109">match score </span>of one set with respect to another as the average, over its blocks, of
+their best Jaccard match in the other set [<a id="x11-96001"></a><a href="bibliography.html#cite.0@prelic:2006">4</a>]. Used in both directions it gives two
+measures: </p><table class="equation"><tr><td>
+<!-- l. 47 --><p class="indent">
+</p><!-- l. 47 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x11-96002r2"></mstyle><!-- endlabel --><mstyle class="text"><mtext>recovery</mtext></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow><mn>1</mn></mrow>
+<mrow><mo class="MathClass-rel" stretchy="false">|</mo><msup><mrow><mi>𝔹</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msup><mo class="MathClass-rel" stretchy="false">|</mo></mrow></mfrac><msub><mrow><mo>∑</mo>
+</mrow><mrow><msup><mrow><mstyle mathvariant="script"><mi>B</mi></mstyle></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msup><mo class="MathClass-rel" stretchy="false">∈</mo><msup><mrow><mi>𝔹</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msup></mrow></msub><msub><mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo> </mrow><mrow><mstyle mathvariant="script"><mi>B</mi></mstyle><mo class="MathClass-rel" stretchy="false">∈</mo><mi>𝔹</mi></mrow></msub><mtext class="qopname"> J</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><msup><mrow><mstyle mathvariant="script"><mi>B</mi></mstyle></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msup><mo class="MathClass-punc" stretchy="false">,</mo><mstyle mathvariant="script"><mi>B</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="qquad" width="2em"></mspace><mstyle class="text"><mtext>relevance</mtext></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow><mn>1</mn></mrow>
+<mrow><mo class="MathClass-rel" stretchy="false">|</mo><mi>𝔹</mi><mo class="MathClass-rel" stretchy="false">|</mo></mrow></mfrac><msub><mrow><mo>∑</mo>
+</mrow><mrow><mstyle mathvariant="script"><mi>B</mi></mstyle><mo class="MathClass-rel" stretchy="false">∈</mo><mi>𝔹</mi></mrow></msub><msub><mrow><mtext class="qopname"> max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo> </mrow><mrow><msup><mrow><mstyle mathvariant="script"><mi>B</mi></mstyle></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msup><mo class="MathClass-rel" stretchy="false">∈</mo><msup><mrow><mi>𝔹</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msup></mrow></msub><mtext class="qopname">J</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="script"><mi>B</mi></mstyle><mo class="MathClass-punc" stretchy="false">,</mo><msup><mrow><mstyle mathvariant="script"><mi>B</mi></mstyle></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msup><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">.</mo>
+</mrow></math></td><td class="eq-no">(8.2)</td></tr></table>
+<!-- l. 51 --><p class="indent"> <span class="ec-lmri-10x-x-109">Recovery </span>asks whether every true block was found; it does not penalise
+spurious blocks. <span class="ec-lmri-10x-x-109">Relevance </span>asks whether every found block is real; it does not
+penalise missed ones. A method that returns thousands of blocks has a high
+recovery and a low relevance; a method that returns one perfect block out of
+three has a relevance of one and a recovery of one third. The two must be read
+together.
+</p><!-- l. 53 --><p class="indent">   The best match lets one found block serve several true ones. The <span class="ec-lmri-10x-x-109">consensus
+score </span>forbids this: it pairs the blocks one to one by the Hungarian algorithm,
+maximising the total Jaccard similarity, and divides the total by the size of the
+larger set [<a id="x11-96003"></a><a href="bibliography.html#cite.0@hochreiter:2010">53</a>]. It penalises missing blocks, extra blocks and merged blocks alike.
+Figure <a href="#x11-96004r2">8.2</a> contrasts the two readings on a found set that merged two true blocks
+into one: recovery credits the merged block twice, the consensus score only
+once.
+</p>
+<figure class="figure">
+<!-- l. 56 --><p class="noindent"><img alt="Figure 8.2" src="main_web39x.svg"/>
+<a id="x11-96004r2"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 8.2.  </span></span><span class="content"><span class="ec-lmr-10">Three  true  blocks  (grey)  and  two  found  blocks  (blue),  of  which</span>
+<!-- l. 78 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mstyle mathvariant="script"><mi>B</mi></mstyle></mrow><mrow><mn>1</mn></mrow></msub></math>
+<span class="ec-lmr-10">merges </span><!-- l. 78 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mrow><mstyle mathvariant="script"><mi>B</mi></mstyle></mrow><mrow><mn>1</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msubsup></math>
+<span class="ec-lmr-10">and </span><!-- l. 78 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mrow><mstyle mathvariant="script"><mi>B</mi></mstyle></mrow><mrow><mn>2</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msubsup></math><span class="ec-lmr-10">;
+the     numbers     are     Jaccard     similarities.     The     match     scores     let</span>
+<!-- l. 78 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mstyle mathvariant="script"><mi>B</mi></mstyle></mrow><mrow><mn>1</mn></mrow></msub></math>
+<span class="ec-lmr-10">serve two true blocks; the consensus score pairs the blocks one to one and leaves a
+true block unmatched.</span>
+</span></figcaption><!-- tex4ht:label?: x11-96004r2  -->
+</figure>
+<h4 class="subsectionHead"><span class="titlemark">8.1.3   </span> <a id="x11-970008.1.3"></a>Covered cells</h4>
+<!-- l. 83 --><p class="noindent">Two further families compare cells rather than blocks. The <span class="ec-lmri-10x-x-109">clustering
+error </span>and the <span class="ec-lmri-10x-x-109">relative non-intersecting area </span>(RNIA) of Patrikainen
+and Meilă count a cell as many times as blocks cover it [<a id="x11-97001"></a><a href="bibliography.html#cite.0@patrikainen:2006">76</a>]. With
+<!-- l. 83 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>U</mi></math> the size
+of the union of the two coverages (with multiplicities), RNIA reports the share of
+<!-- l. 83 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>U</mi></math>
+covered by both, and the clustering error the share of
+<!-- l. 83 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>U</mi></math> in the
+optimal one-to-one matching of the blocks; the package reports both as similarities
+(<!-- l. 83 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo class="MathClass-bin" stretchy="false">−</mo></mrow></math>error),
+so that one is best. They judge the shapes and positions of the blocks together
+and are sensitive to overlaps.
+</p><!-- l. 85 --><p class="indent"> <span class="ec-lmri-10x-x-109">Cell precision and recall </span>treat the union of the found blocks as a prediction of
+the union of the true blocks: precision is the share of covered cells that are truly
+in a block, recall the share of true block cells that are covered. They ignore which
+block a cell belongs to, and they are the right measures when the question is
+where the signal is rather than how it is organised. For partitions, as in the
+co-clustering of chapter <a href="03-co-clustering-partitions-of-rows.html#x6-320003">3</a>, the adjusted Rand index of the row and of
+the column labels is the usual measure [<a id="x11-97002"></a><a href="bibliography.html#cite.0@hubert:1985">77</a>]. All of them come from one
+call:
+</p>
+<!-- l. 87 -->
+<pre class="lstlisting" id="listing-91"><span class="label"><a id="x11-97003r1"></a></span><span style="color:#000000"><span class="ec-lmtt-9">rep</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.metrics.external_report(found, truth)</span> 
+</span><span class="label"><a id="x11-97004r2"></a></span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">{’recovery’, ’relevance’, ’consensus’, ’ce’, ’rnia’, ’cell_precision’,</span> 
+</span><span class="label"><a id="x11-97005r3"></a></span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785">  <span class="ec-lmtti-10x-x-90">’cell_recall’, ’cell_f1’, ’n_found’, ’n_reference’}</span></span></pre>
+<!-- l. 93 --><p class="indent">   Table <a href="#x11-97006r1">8.1</a> summarises what each measure punishes. The measures are not
+alternatives but views: each is blind to some error, and the errors a method tends
+to make decide which views matter.
+</p>
+<div class="table">
+<!-- l. 95 --><p class="indent"> </p><figure class="float">
+<a id="x11-97006r1"></a>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Table 8.1. </span></span><span class="content"><span class="ec-lmr-10">What the external measures penalise. A dot means that the error lowers
+the measure; the rows follow the distortions of section </span><a href="#x11-980008.2"><span class="ec-lmr-10">8.2</span></a><span class="ec-lmr-10">.</span> </span></figcaption><!-- tex4ht:label?: x11-97006r1  -->
+<div class="tabular">
+<table class="tabular" id="TBL-44"><colgroup id="TBL-44-1g"><col id="TBL-44-1"/><col id="TBL-44-2"/><col id="TBL-44-3"/><col id="TBL-44-4"/><col id="TBL-44-5"/><col id="TBL-44-6"/><col id="TBL-44-7"/><col id="TBL-44-8"/></colgroup><tr id="TBL-44-1-"><td class="td01" id="TBL-44-1-1" style="text-align:left; white-space:nowrap;"><span class="ec-lmr-10">error                 </span></td><td class="td11" id="TBL-44-1-2" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">recov.                                                   </span></td><td class="td11" id="TBL-44-1-3" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">relev.                                                    </span></td><td class="td11" id="TBL-44-1-4" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">cons.                                                    </span></td><td class="td11" id="TBL-44-1-5" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">CE                                                     </span></td><td class="td11" id="TBL-44-1-6" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">RNIA                                                   </span></td><td class="td11" id="TBL-44-1-7" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">cell prec.                                                 </span></td><td class="td10" id="TBL-44-1-8" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">cell rec.                                                 </span></td>
+</tr><tr id="TBL-44-2-"><td class="td01" id="TBL-44-2-1" style="text-align:left; white-space:nowrap;"><span class="ec-lmr-10">true block missed </span></td><td class="td11" id="TBL-44-2-2" style="text-align:center; white-space:nowrap;"> <!-- l. 100 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">∙</mo></math> </td><td class="td11" id="TBL-44-2-3" style="text-align:center; white-space:nowrap;"> </td><td class="td11" id="TBL-44-2-4" style="text-align:center; white-space:nowrap;"> <!-- l. 100 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">∙</mo></math> </td><td class="td11" id="TBL-44-2-5" style="text-align:center; white-space:nowrap;"> <!-- l. 100 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">∙</mo></math> </td><td class="td11" id="TBL-44-2-6" style="text-align:center; white-space:nowrap;"> <!-- l. 100 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">∙</mo></math> </td><td class="td11" id="TBL-44-2-7" style="text-align:center; white-space:nowrap;"> </td><td class="td10" id="TBL-44-2-8" style="text-align:center; white-space:nowrap;"> <!-- l. 100 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">∙</mo></math></td></tr><tr id="TBL-44-3-"><td class="td01" id="TBL-44-3-1" style="text-align:left; white-space:nowrap;"><span class="ec-lmr-10">spurious block </span></td><td class="td11" id="TBL-44-3-2" style="text-align:center; white-space:nowrap;"> </td><td class="td11" id="TBL-44-3-3" style="text-align:center; white-space:nowrap;"> <!-- l. 101 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">∙</mo></math> </td><td class="td11" id="TBL-44-3-4" style="text-align:center; white-space:nowrap;"> <!-- l. 101 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">∙</mo></math> </td><td class="td11" id="TBL-44-3-5" style="text-align:center; white-space:nowrap;"> <!-- l. 101 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">∙</mo></math> </td><td class="td11" id="TBL-44-3-6" style="text-align:center; white-space:nowrap;"> <!-- l. 101 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">∙</mo></math> </td><td class="td11" id="TBL-44-3-7" style="text-align:center; white-space:nowrap;"> <!-- l. 101 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">∙</mo></math> </td><td class="td10" id="TBL-44-3-8" style="text-align:center; white-space:nowrap;"></td>
+</tr><tr id="TBL-44-4-"><td class="td01" id="TBL-44-4-1" style="text-align:left; white-space:nowrap;"><span class="ec-lmr-10">block split           </span></td><td class="td11" id="TBL-44-4-2" style="text-align:center; white-space:nowrap;"> <!-- l. 102 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">∙</mo></math> </td><td class="td11" id="TBL-44-4-3" style="text-align:center; white-space:nowrap;"> <!-- l. 102 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">∙</mo></math> </td><td class="td11" id="TBL-44-4-4" style="text-align:center; white-space:nowrap;"> <!-- l. 102 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">∙</mo></math> </td><td class="td11" id="TBL-44-4-5" style="text-align:center; white-space:nowrap;"> <!-- l. 102 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">∙</mo></math> </td><td class="td11" id="TBL-44-4-6" style="text-align:center; white-space:nowrap;"> </td><td class="td11" id="TBL-44-4-7" style="text-align:center; white-space:nowrap;"> </td><td class="td10" id="TBL-44-4-8" style="text-align:center; white-space:nowrap;"> </td>
+</tr><tr id="TBL-44-5-"><td class="td01" id="TBL-44-5-1" style="text-align:left; white-space:nowrap;"><span class="ec-lmr-10">blocks merged      </span></td><td class="td11" id="TBL-44-5-2" style="text-align:center; white-space:nowrap;"> <!-- l. 103 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">∙</mo></math> </td><td class="td11" id="TBL-44-5-3" style="text-align:center; white-space:nowrap;"> <!-- l. 103 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">∙</mo></math> </td><td class="td11" id="TBL-44-5-4" style="text-align:center; white-space:nowrap;"> <!-- l. 103 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">∙</mo></math> </td><td class="td11" id="TBL-44-5-5" style="text-align:center; white-space:nowrap;"> <!-- l. 103 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">∙</mo></math> </td><td class="td11" id="TBL-44-5-6" style="text-align:center; white-space:nowrap;"> <!-- l. 103 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">∙</mo></math> </td><td class="td11" id="TBL-44-5-7" style="text-align:center; white-space:nowrap;"> <!-- l. 103 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">∙</mo></math> </td><td class="td10" id="TBL-44-5-8" style="text-align:center; white-space:nowrap;"> </td>
+</tr><tr id="TBL-44-6-"><td class="td01" id="TBL-44-6-1" style="text-align:left; white-space:nowrap;"><span class="ec-lmr-10">block too small    </span></td><td class="td11" id="TBL-44-6-2" style="text-align:center; white-space:nowrap;"> <!-- l. 104 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">∙</mo></math> </td><td class="td11" id="TBL-44-6-3" style="text-align:center; white-space:nowrap;"> <!-- l. 104 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">∙</mo></math> </td><td class="td11" id="TBL-44-6-4" style="text-align:center; white-space:nowrap;"> <!-- l. 104 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">∙</mo></math> </td><td class="td11" id="TBL-44-6-5" style="text-align:center; white-space:nowrap;"> <!-- l. 104 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">∙</mo></math> </td><td class="td11" id="TBL-44-6-6" style="text-align:center; white-space:nowrap;"> <!-- l. 104 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">∙</mo></math> </td><td class="td11" id="TBL-44-6-7" style="text-align:center; white-space:nowrap;"> </td><td class="td10" id="TBL-44-6-8" style="text-align:center; white-space:nowrap;"> <!-- l. 104 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">∙</mo></math></td>
+</tr><tr id="TBL-44-7-"><td class="td01" id="TBL-44-7-1" style="text-align:left; white-space:nowrap;"><span class="ec-lmr-10">block too large     </span></td><td class="td11" id="TBL-44-7-2" style="text-align:center; white-space:nowrap;"> <!-- l. 105 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">∙</mo></math> </td><td class="td11" id="TBL-44-7-3" style="text-align:center; white-space:nowrap;"> <!-- l. 105 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">∙</mo></math> </td><td class="td11" id="TBL-44-7-4" style="text-align:center; white-space:nowrap;"> <!-- l. 105 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">∙</mo></math> </td><td class="td11" id="TBL-44-7-5" style="text-align:center; white-space:nowrap;"> <!-- l. 105 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">∙</mo></math> </td><td class="td11" id="TBL-44-7-6" style="text-align:center; white-space:nowrap;"> <!-- l. 105 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">∙</mo></math> </td><td class="td11" id="TBL-44-7-7" style="text-align:center; white-space:nowrap;"> <!-- l. 105 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">∙</mo></math> </td><td class="td10" id="TBL-44-7-8" style="text-align:center; white-space:nowrap;"> </td>
+</tr></table> </div>
+</figure>
+</div>
+<h3 class="sectionHead" id="sec-8-2"><span class="titlemark">8.2   </span> <a id="x11-980008.2"></a>How the measures react</h3>
+<!-- l. 111 --><p class="noindent">Definitions say what a measure computes; seeing it react to known errors says
+what it means. </p><div class="box example">
+<a id="x11-98001r1"></a>
+<!-- l. 111 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 8.1: Eight controlled distortions</span>
+</p><!-- l. 112 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Task. </span>Three blocks are planted in a simulated
+<!-- l. 112 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>60</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>40</mn></mrow></math>
+matrix, and eight found block sets are built, each with one kind of error
+(fig. <a href="#x11-98054r3">8.3</a>): the exact blocks, one block missing, three random extra blocks, one
+block split in two, two overlapping blocks merged, all blocks shrunk to 70% of
+their rows and columns, all enlarged by 30%, and every block replaced by four
+random fragments of half its rows and half its columns. How does every measure
+react?
+</p>
+<!-- l. 114 --><pre class="lstinputlisting" id="listing-92"><span class="label"><a id="x11-98003r60"></a></span><span style="color:#000000"><span class="ec-lmtt-9">r0</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">c0 = truth[0].indices()</span> 
+</span><span class="label"><a id="x11-98004r61"></a></span><span style="color:#000000"><span class="ec-lmtt-9">r1</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">c1 = truth[1].indices()</span> 
+</span><span class="label"><a id="x11-98005r62"></a></span><span style="color:#000000"><span class="ec-lmtt-9">scenarios</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {</span> 
+</span><span class="label"><a id="x11-98006r63"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">exact</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">list</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">truth</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x11-98007r64"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">one</span></span><span style="color:#008662"> <span class="ec-lmtt-9">missing"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">list</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">truth</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">[:2],</span></span> 
+<span class="label"><a id="x11-98008r65"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">three</span></span><span style="color:#008662"> <span class="ec-lmtt-9">extra"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">list</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">truth</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"> <span class="ec-lmtt-9">+ [random_block()</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">_</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">range</span></span><span style="color:#000000"><span class="ec-lmtt-9">(3)</span></span><span style="color:#000000"><span class="ec-lmtt-9">],</span></span> 
+<span class="label"><a id="x11-98009r66"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">one</span></span><span style="color:#008662"> <span class="ec-lmtt-9">split"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">[block(r0[:10], c0), block(r0[10:], c0)]</span> 
+</span><span class="label"><a id="x11-98010r67"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">+</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">list</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">truth</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">[1:],</span></span> 
+<span class="label"><a id="x11-98011r68"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">two</span></span><span style="color:#008662"> <span class="ec-lmtt-9">merged"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">[</span> 
+</span><span class="label"><a id="x11-98012r69"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">block(np.union1d(r0, r1), np.union1d(c0, c1)),</span> 
+</span><span class="label"><a id="x11-98013r70"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">truth[2],</span> 
+</span><span class="label"><a id="x11-98014r71"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">],</span> 
+</span><span class="label"><a id="x11-98015r72"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">shrunk</span></span><span style="color:#008662"> <span class="ec-lmtt-9">to 70%"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">[resized(b, 0.7)</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">b</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">truth],</span> 
+</span><span class="label"><a id="x11-98016r73"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">enlarged</span></span><span style="color:#008662"> <span class="ec-lmtt-9">by 30%"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">[resized(b, 1.3)</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">b</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">truth],</span> 
+</span><span class="label"><a id="x11-98017r74"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">fragments</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">[</span> 
+</span><span class="label"><a id="x11-98018r75"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">block(</span> 
+</span><span class="label"><a id="x11-98019r76"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">rng.choice(</span> 
+</span><span class="label"><a id="x11-98020r77"></a></span><span style="color:#000000">                <span class="ec-lmtt-9">b.indices()[0],</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">len</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">b</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">indices</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"><span class="ec-lmtt-9">[0])</span></span><span style="color:#000000"> <span class="ec-lmtt-9">// 2, replace=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">False</span></span> 
+<span class="label"><a id="x11-98021r78"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">),</span> 
+</span><span class="label"><a id="x11-98022r79"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">rng.choice(</span> 
+</span><span class="label"><a id="x11-98023r80"></a></span><span style="color:#000000">                <span class="ec-lmtt-9">b.indices()[1],</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">len</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">b</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">indices</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"><span class="ec-lmtt-9">[1])</span></span><span style="color:#000000"> <span class="ec-lmtt-9">// 2, replace=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">False</span></span> 
+<span class="label"><a id="x11-98024r81"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">),</span> 
+</span><span class="label"><a id="x11-98025r82"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">)</span> 
+</span><span class="label"><a id="x11-98026r83"></a></span><span style="color:#000000">        </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">b</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">truth</span> 
+</span><span class="label"><a id="x11-98027r84"></a></span><span style="color:#000000">        </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">_</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">range</span></span><span style="color:#000000"><span class="ec-lmtt-9">(4)</span></span> 
+<span class="label"><a id="x11-98028r85"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">],</span> 
+</span><span class="label"><a id="x11-98029r86"></a></span><span style="color:#000000"><span class="ec-lmtt-9">}</span></span> 
+<span class="label"><a id="x11-98030r87"></a></span><span style="color:#000000"><span class="ec-lmtt-9">measures</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= [</span> 
+</span><span class="label"><a id="x11-98031r88"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">recovery</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x11-98032r89"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">relevance</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x11-98033r90"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">consensus</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x11-98034r91"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">ce</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x11-98035r92"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">rnia</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x11-98036r93"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">cell_precision</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x11-98037r94"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">cell_recall</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x11-98038r95"></a></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span> 
+<span class="label"><a id="x11-98039r96"></a></span><span style="color:#000000"><span class="ec-lmtt-9">table</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= (</span> 
+</span><span class="label"><a id="x11-98040r97"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">pd.DataFrame(</span> 
+</span><span class="label"><a id="x11-98041r98"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">{</span> 
+</span><span class="label"><a id="x11-98042r99"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">name: bk.metrics.external_report(</span> 
+</span><span class="label"><a id="x11-98043r100"></a></span><span style="color:#000000">                <span class="ec-lmtt-9">bk.BlockSet(bs, shape), truth</span> 
+</span><span class="label"><a id="x11-98044r101"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">)</span> 
+</span><span class="label"><a id="x11-98045r102"></a></span><span style="color:#000000">            </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">name, bs</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">scenarios.items()</span> 
+</span><span class="label"><a id="x11-98046r103"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">}</span> 
+</span><span class="label"><a id="x11-98047r104"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">)</span> 
+</span><span class="label"><a id="x11-98048r105"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">.T[measures]</span> 
+</span><span class="label"><a id="x11-98049r106"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">.astype(</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">float</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x11-98050r107"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x11-98051r108"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">table</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(2)</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">to_string</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 114 --><p class="noindent"><span class="ec-lmr-8">Example
+                                            </span><span class="ec-lmtt-8">10_evaluation/plot_04_measures</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/10_evaluation/plot_04_measures.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 114 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/10_evaluation/plot_04_measures.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p>
+<figure class="figure">
+<!-- l. 116 --><p class="noindent"><img alt="Figure 8.3" class="exfig" src="figures/10_evaluation/plot_04_measures_1.png"/> <a id="x11-98054r3"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 8.3. </span></span><span class="content"><span class="ec-lmr-10">Eight found block sets (colours) over three planted blocks (grey): the
+exact blocks and seven kinds of error.</span> </span></figcaption><!-- tex4ht:label?: x11-98054r3  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/10_evaluation/plot_04_measures.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/10_evaluation/plot_04_measures.html" target="_blank" rel="noopener">Example <code>plot_04_measures.py</code> in the gallery</a></p></figure>
+<!-- l. 118 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>The table of scores, drawn in fig. <a href="#x11-98055r4">8.4</a>, reads like a diagnosis. <span class="ec-lmri-10x-x-109">A missing
+block </span>costs recovery, consensus and the cell measures a third (0.67, 0.73), while
+relevance and cell precision stay at one: what was found is right. <span class="ec-lmri-10x-x-109">Three extra
+blocks </span>leave recovery and cell recall at one and halve relevance (0.52)
+and consensus (0.50); cell precision drops less (0.84), because the extra
+blocks are small. <span class="ec-lmri-10x-x-109">A split block </span>keeps RNIA and both cell measures at
+one — the same cells are covered — while recovery (0.83), relevance
+(0.75) and consensus (0.62) see two half blocks where one should be. <span class="ec-lmri-10x-x-109">A
+merge </span>is penalised by every block measure (recovery 0.54, consensus 0.44)
+and, because the merged block covers cells between the two, also by
+cell precision (0.68). <span class="ec-lmri-10x-x-109">Shrunk blocks </span>show the strictness of the product in
+eq. (<a href="#x11-95001r1">8.1</a>): keeping 70% of the rows and of the columns keeps 49% of the
+cells, and every block measure falls to 0.48 while precision stays one.
+<span class="ec-lmri-10x-x-109">Enlarged blocks </span>are the mirror image, with recall at one and precision at
+0.64. <span class="ec-lmri-10x-x-109">Fragments </span>are the hardest case: cell precision is still one, because
+every fragment lies in a true block, but the consensus score collapses to
+0.06, since no one-to-one pairing can assemble a block from twelve small
+pieces.
+</p>
+<figure class="figure">
+<!-- l. 120 --><p class="noindent"><img alt="Figure 8.4" class="exfig" src="figures/10_evaluation/plot_04_measures_2.png"/> <a id="x11-98055r4"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 8.4. </span></span><span class="content"><span class="ec-lmr-10">The seven external measures (columns) under the eight distortions
+(rows) of fig. </span><a href="#x11-98054r3"><span class="ec-lmr-10">8.3</span></a><span class="ec-lmr-10">. Every row has light cells: every measure is blind to some error.</span> </span></figcaption><!-- tex4ht:label?: x11-98055r4  -->
+</figure>
+<!-- l. 122 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Lesson. </span>Each measure answers its own question, and only together do they
+diagnose what went wrong.
+</p>
+</div>
+<div class="box example">
+<a id="x11-98056r2"></a>
+<!-- l. 125 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 8.2: Continuous distortions</span>
+</p><!-- l. 126 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Task. </span>Vary three distortions continuously: the share of each block’s rows and
+columns that is kept, the number of random extra blocks, and the number of
+pieces into which each block is cut along its rows.
+</p>
+<!-- l. 128 --><pre class="lstinputlisting" id="listing-93"><span class="label"><a id="x11-98058r159"></a></span><span style="color:#000000"><span class="ec-lmtt-9">curves</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {}</span> 
+</span><span class="label"><a id="x11-98059r160"></a></span><span style="color:#000000"><span class="ec-lmtt-9">fs</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.linspace(0.3, 1.0, 8)</span> 
+</span><span class="label"><a id="x11-98060r161"></a></span><span style="color:#000000"><span class="ec-lmtt-9">curves</span></span><span style="color:#000000"><span class="ec-lmtt-9">[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">block</span></span><span style="color:#008662"> <span class="ec-lmtt-9">size kept"</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= (</span> 
+</span><span class="label"><a id="x11-98061r162"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">fs,</span> 
+</span><span class="label"><a id="x11-98062r163"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">[</span> 
+</span><span class="label"><a id="x11-98063r164"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">bk.metrics.external_report(</span> 
+</span><span class="label"><a id="x11-98064r165"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">bk.BlockSet([resized(b, f)</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">b</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">truth], shape), truth</span> 
+</span><span class="label"><a id="x11-98065r166"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">)</span> 
+</span><span class="label"><a id="x11-98066r167"></a></span><span style="color:#000000">        </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">f</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">fs</span> 
+</span><span class="label"><a id="x11-98067r168"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">],</span> 
+</span><span class="label"><a id="x11-98068r169"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x11-98069r170"></a></span><span style="color:#000000"><span class="ec-lmtt-9">ks</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.arange(0, 11)</span> 
+</span><span class="label"><a id="x11-98070r171"></a></span><span style="color:#000000"><span class="ec-lmtt-9">curves</span></span><span style="color:#000000"><span class="ec-lmtt-9">[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">extra</span></span><span style="color:#008662"> <span class="ec-lmtt-9">random blocks"</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= (</span> 
+</span><span class="label"><a id="x11-98071r172"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">ks,</span> 
+</span><span class="label"><a id="x11-98072r173"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">[</span> 
+</span><span class="label"><a id="x11-98073r174"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">bk.metrics.external_report(</span> 
+</span><span class="label"><a id="x11-98074r175"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">bk.BlockSet(</span> 
+</span><span class="label"><a id="x11-98075r176"></a></span><span style="color:#000000">                </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">list</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">truth</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"> <span class="ec-lmtt-9">+ [random_block()</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">_</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">range</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">k</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">],</span></span><span style="color:#000000"> <span class="ec-lmtt-9">shape</span> 
+</span><span class="label"><a id="x11-98076r177"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">),</span> 
+</span><span class="label"><a id="x11-98077r178"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">truth,</span> 
+</span><span class="label"><a id="x11-98078r179"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">)</span> 
+</span><span class="label"><a id="x11-98079r180"></a></span><span style="color:#000000">        </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">k</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">ks</span> 
+</span><span class="label"><a id="x11-98080r181"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">],</span> 
+</span><span class="label"><a id="x11-98081r182"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x11-98082r183"></a></span><span style="color:#000000"><span class="ec-lmtt-9">ps</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.arange(1, 9)</span> 
+</span><span class="label"><a id="x11-98083r184"></a></span><span style="color:#000000"><span class="ec-lmtt-9">curves</span></span><span style="color:#000000"><span class="ec-lmtt-9">[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">pieces</span></span><span style="color:#008662"> <span class="ec-lmtt-9">per block"</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= (</span> 
+</span><span class="label"><a id="x11-98084r185"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">ps,</span> 
+</span><span class="label"><a id="x11-98085r186"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">[</span> 
+</span><span class="label"><a id="x11-98086r187"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">bk.metrics.external_report(</span> 
+</span><span class="label"><a id="x11-98087r188"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">bk.BlockSet(</span> 
+</span><span class="label"><a id="x11-98088r189"></a></span><span style="color:#000000">                <span class="ec-lmtt-9">[</span> 
+</span><span class="label"><a id="x11-98089r190"></a></span><span style="color:#000000">                    <span class="ec-lmtt-9">block(</span> 
+</span><span class="label"><a id="x11-98090r191"></a></span><span style="color:#000000">                        <span class="ec-lmtt-9">np.array_split(b.indices()[0], p)[q],</span> 
+</span><span class="label"><a id="x11-98091r192"></a></span><span style="color:#000000">                        <span class="ec-lmtt-9">b.indices()[1],</span> 
+</span><span class="label"><a id="x11-98092r193"></a></span><span style="color:#000000">                    <span class="ec-lmtt-9">)</span> 
+</span><span class="label"><a id="x11-98093r194"></a></span><span style="color:#000000">                    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">b</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">truth</span> 
+</span><span class="label"><a id="x11-98094r195"></a></span><span style="color:#000000">                    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">q</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">range</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">p</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x11-98095r196"></a></span><span style="color:#000000">                <span class="ec-lmtt-9">],</span> 
+</span><span class="label"><a id="x11-98096r197"></a></span><span style="color:#000000">                <span class="ec-lmtt-9">shape,</span> 
+</span><span class="label"><a id="x11-98097r198"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">),</span> 
+</span><span class="label"><a id="x11-98098r199"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">truth,</span> 
+</span><span class="label"><a id="x11-98099r200"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">)</span> 
+</span><span class="label"><a id="x11-98100r201"></a></span><span style="color:#000000">        </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">p</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">ps</span> 
+</span><span class="label"><a id="x11-98101r202"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">],</span> 
+</span><span class="label"><a id="x11-98102r203"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 128 --><p class="noindent"><span class="ec-lmr-8">Example
+                                            </span><span class="ec-lmtt-8">10_evaluation/plot_04_measures</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/10_evaluation/plot_04_measures.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 128 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/10_evaluation/plot_04_measures.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p><!-- l. 130 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>Figure <a href="#x11-98105r5">8.5</a> shows three different shapes. As blocks shrink, the five
+block-level measures fall together and quadratically, from one to about 0.1 at 30% of
+the rows and columns, while cell precision stays at one. As extra blocks are added,
+recovery and cell recall do not move at all; relevance and consensus decline roughly
+like <!-- l. 130 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3</mn><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mn>3</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+to about 0.3, and RNIA, the clustering error and cell precision fall more slowly,
+to about 0.55–0.65, because each extra block is small. As blocks are cut into
+pieces, RNIA and both cell measures stay at one — the pieces cover exactly the
+true cells — recovery, relevance and the clustering error fall to about 0.15, and
+consensus falls fastest, to 0.03 at eight pieces.
+</p>
+<figure class="figure">
+<!-- l. 132 --><p class="noindent"><img alt="Figure 8.5" class="exfig" src="figures/10_evaluation/plot_04_measures_3.png"/> <a id="x11-98105r5"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 8.5. </span></span><span class="content"><span class="ec-lmr-10">The external measures as each block is shrunk (left), as random blocks
+are added (middle) and as each block is cut into pieces along its rows (right).
+The block measures fall quadratically with shrinking; extra blocks leave recovery
+untouched; fragments leave the cell measures untouched.</span> </span></figcaption><!-- tex4ht:label?: x11-98105r5  -->
+</figure>
+<!-- l. 134 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Lesson. </span>A method that fragments its blocks, as enumeration does in noise
+(section <a href="02-binary-blocks.html#x5-230002.4">2.4</a>), looks perfect by cell precision and recall and useless by consensus;
+both are right about different questions.
+</p>
+</div>
+<div class="box hintbox">
+<!-- l. 137 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Which measure to report</span>
+</p><!-- l. 138 --><p class="indent">   Report recovery and relevance together, and the numbers of found and true
+blocks; add the consensus score when the number of blocks matters, RNIA when
+their exact extent matters, and cell precision and recall when only the location of
+the signal matters. Avoid reporting a single measure: as the curves show, every
+one of them can be satisfied by a method that returns too many, too few or too
+fragmented blocks.
+</p>
+</div>
+<h3 class="sectionHead" id="sec-8-3"><span class="titlemark">8.3   </span> <a id="x11-990008.3"></a>Measures without a ground truth</h3>
+<!-- l. 143 --><p class="noindent">On real data the truth is unknown, and only the blocks and the data remain.
+<span class="ec-lmri-10x-x-109">Internal measures </span>judge each block by the pattern it was meant to have; they
+were introduced with the patterns in section <a href="01-local-structure-biclustering-and-co.html#x4-110001.3.3">1.3.3</a> and are collected in
+<span class="ec-lmtt-10x-x-109">bk.metrics </span>(<span class="ec-lmtt-10x-x-109">internal_report </span>computes them all): the mean squared residue
+for additive blocks, the variance for constant ones, the purity (share of ones) for
+binary blocks, and the order score for trends. They are necessary but not
+sufficient. Every method optimises one of them, so a method always scores
+well by its own measure, and every one of them can be improved by
+making the block smaller: a single cell has zero residue and a purity of one.
+Internal measures must therefore be read with the size of the block, and
+compared across methods only by a measure that none of the methods
+optimised.
+</p><!-- l. 145 --><p class="indent">   For a co-clustering, the internal measures judge the whole partition. The
+<span class="ec-lmri-10x-x-109">grouping efficacy </span>of cell formation, which <span class="ec-lmtt-10x-x-109">SeriationCoclustering </span>maximises
+(section <a href="03-co-clustering-partitions-of-rows.html#x6-400003.3">3.3</a>), counts the ones that fall into the diagonal cells against the zeros
+inside them and the ones outside; the bipartite <span class="ec-lmri-10x-x-109">modularity </span>compares the weight
+inside the blocks with that expected from the row and column sums
+(section <a href="03-co-clustering-partitions-of-rows.html#x6-370003.2.3">3.2.3</a>). <span class="ec-lmtt-10x-x-109">ordering.cell_measures </span>computes both, with the densities
+                                                                     
+
+                                                                     
+inside and outside the cells and the counts of exceptional elements and voids,
+through the <span class="ec-lmtt-10x-x-109">cocross </span>toolbox, so that the partitions of different methods can be
+compared on the same scale.
+</p><!-- l. 147 --><p class="indent">   Internal measures say whether a block has its pattern. They cannot say
+whether a pattern of that strength would arise by chance in a matrix of that size,
+nor whether the search would find the block again. These are the questions of the
+rest of the chapter.
+</p><!-- l. 149 --><p class="noindent">
+</p>
+<h3 class="sectionHead" id="sec-8-4"><span class="titlemark">8.4   </span> <a id="x11-1000008.4"></a>Is a block real?</h3>
+<!-- l. 151 --><p class="noindent">Every search finds blocks, also in pure noise. A block found by a method may be
+a real structure of the data or an artefact of the search, and three questions help
+to decide. Is the block better than a <span class="ec-lmri-10x-x-109">random block of the same shape</span>? This
+is the question of a permutation test. Is <span class="ec-lmri-10x-x-109">every dimension </span>of the block
+needed, or would the block be just as good with other rows, or other
+columns? This is the question of the dimension-wise tests of MDMBC
+(section <a href="06-multi-way-blocks.html#x9-770006.3">6.3</a>). And would the search <span class="ec-lmri-10x-x-109">find the block again </span>on other data
+from the same source? This is the question of stability. Several methods
+build the first question into their search: the plaid model keeps a layer
+only if it beats layers fitted to permuted residuals [<a id="x11-100001"></a><a href="bibliography.html#cite.0@lazzeroni:2002">49</a>, <a id="x11-100002"></a><a href="bibliography.html#cite.0@turner:2005">50</a>], LAS scores
+blocks by a Bonferroni-corrected tail probability [<a id="x11-100003"></a><a href="bibliography.html#cite.0@shabalin:2009">48</a>], and SAMBA scores
+them by the likelihood ratio of a statistical model of the bipartite graph
+[<a id="x11-100004"></a><a href="bibliography.html#cite.0@tanay:2002">78</a>].
+</p><!-- l. 153 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">8.4.1   </span> <a id="x11-1010008.4.1"></a>Permutation and dimension tests</h4>
+<!-- l. 155 --><p class="noindent">The permutation test of <span class="ec-lmtt-10x-x-109">significance.permutation_test </span>compares a statistic of
+the block — its mean, its share of non-zero cells, or its residue, for which smaller
+is better — with the same statistic of many random blocks of the same shape, drawn
+by choosing the same number of categories in every dimension at random. The
+<!-- l. 155 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>p</mi></math>-value
+is the share of random blocks that are at least as good, with the usual correction
+<!-- l. 155 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>#</mi><mo class="MathClass-open" stretchy="false">{</mo><mstyle class="text"><mtext>better</mtext></mstyle><mo class="MathClass-close" stretchy="false">}</mo><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>#</mi><mo class="MathClass-open" stretchy="false">{</mo><mstyle class="text"><mtext>random</mtext></mstyle><mo class="MathClass-close" stretchy="false">}</mo><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>.
+                                                                     
+
+                                                                     
+</p><!-- l. 157 --><p class="indent">   The dimension-wise tests of <span class="ec-lmtt-10x-x-109">significance.dimension_tests</span>
+follow the MDMBC paper [<a id="x11-101001"></a><a href="bibliography.html#cite.0@kosztyan:2022">25</a>]. For every block and every dimension
+<!-- l. 157 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>d</mi></math>, the
+cells of the block are compared with the cells of its dimensional negation — same
+categories in the other dimensions, categories outside the block in dimension
+<!-- l. 157 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>d</mi></math> — by a
+two-sample <!-- l. 157 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>t</mi></math>-test
+of the means (one-sided with <span class="ec-lmtt-10x-x-109">alternative="greater"</span>) and an
+<!-- l. 157 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>F</mi></math>-test of
+the variances. With many blocks and dimensions, many tests are made, and the
+<!-- l. 157 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>p</mi></math>-values
+are adjusted with the false discovery rate procedure of Benjamini and Hochberg [<a id="x11-101002"></a><a href="bibliography.html#cite.0@benjamini:1995">70</a>],
+which keeps the expected share of false rejections among all rejections below the
+level <!-- l. 157 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>α</mi></math>.
+A block is significant when it is significant in every dimension that can be
+tested.
+</p><!-- l. 159 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">8.4.2   </span> <a id="x11-1020008.4.2"></a>Selection makes tests optimistic</h4>
+<div class="box example">
+<a id="x11-102001r3"></a>
+<!-- l. 161 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 8.3: Significant blocks in pure noise</span>
+</p><!-- l. 162 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Task. </span>ISA is run with permissive thresholds on two simulated matrices of
+<!-- l. 162 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>100</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>50</mn></mrow></math> cells:
+one of pure standard normal noise, and one with two planted blocks of mean 1.5
+in noise of standard deviation 1. Do the permutation and dimension tests tell the
+two apart?
+</p>
+<!-- l. 164 --><pre class="lstinputlisting" id="listing-94"><span class="label"><a id="x11-102003r20"></a></span><span style="color:#000000"><span class="ec-lmtt-9">rng</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.random.default_rng(0)</span> 
+</span><span class="label"><a id="x11-102004r21"></a></span><span style="color:#000000"><span class="ec-lmtt-9">noise</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= rng.normal(size=(100, 50))</span> 
+</span><span class="label"><a id="x11-102005r22"></a></span><span style="color:#000000"><span class="ec-lmtt-9">X</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">truth = bk.datasets.make_planted_blocks(</span> 
+</span><span class="label"><a id="x11-102006r23"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">(100, 50),</span> 
+</span><span class="label"><a id="x11-102007r24"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">n_blocks=2,</span> 
+</span><span class="label"><a id="x11-102008r25"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">kind=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">constant</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x11-102009r26"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">signal=1.5,</span> 
+</span><span class="label"><a id="x11-102010r27"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">noise=1.0,</span> 
+</span><span class="label"><a id="x11-102011r28"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">overlap=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">False</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x11-102012r29"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">random_state=1,</span> 
+</span><span class="label"><a id="x11-102013r30"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x11-102014r31"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">name, data</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">[(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">pure</span></span><span style="color:#008662"> <span class="ec-lmtt-9">noise"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">noise), (</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">planted</span></span><span style="color:#008662"> <span class="ec-lmtt-9">blocks"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">X)]:</span> 
+</span><span class="label"><a id="x11-102015r32"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">blocks = (</span> 
+</span><span class="label"><a id="x11-102016r33"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">bk.ISA(thr_row=1.0, thr_col=1.0, random_state=0)</span> 
+</span><span class="label"><a id="x11-102017r34"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">.fit(data)</span> 
+</span><span class="label"><a id="x11-102018r35"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">.blocks_</span> 
+</span><span class="label"><a id="x11-102019r36"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">)</span> 
+</span><span class="label"><a id="x11-102020r37"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">pvals = [</span> 
+</span><span class="label"><a id="x11-102021r38"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">bk.significance.permutation_test(</span> 
+</span><span class="label"><a id="x11-102022r39"></a></span><span style="color:#000000">            <span class="ec-lmtt-9">b, data,</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">mean</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">n_perm=499, random_state=0</span> 
+</span><span class="label"><a id="x11-102023r40"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">)[1]</span> 
+</span><span class="label"><a id="x11-102024r41"></a></span><span style="color:#000000">        </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">b</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">blocks</span> 
+</span><span class="label"><a id="x11-102025r42"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">]</span> 
+</span><span class="label"><a id="x11-102026r43"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">n_small =</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">sum</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">p</span></span><span style="color:#000000"> <span class="ec-lmtt-9">&lt; 0.01</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">p</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">pvals)</span> 
+</span><span class="label"><a id="x11-102027r44"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">{</span></span><span style="color:#008662"><span class="ec-lmtt-9">name</span></span><span style="color:#008662"><span class="ec-lmtt-9">:15</span></span><span style="color:#008662"><span class="ec-lmtt-9">s</span></span><span style="color:#008662"><span class="ec-lmtt-9">}</span></span><span style="color:#008662"> <span class="ec-lmtt-9">blocks {len(blocks):3d}  p &lt; 0.01 for {n_small}"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 164 --><p class="noindent"><span class="ec-lmr-8">Example
+                                         </span><span class="ec-lmtt-8">10_evaluation/plot_03_significance</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/10_evaluation/plot_03_significance.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 164 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/10_evaluation/plot_03_significance.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p><!-- l. 166 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>On pure noise ISA finds 93 modules, and every one of them has a permutation
+<!-- l. 166 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>p</mi></math>-value
+below 0.01. On the matrix with blocks it finds 6 modules, all with
+<!-- l. 166 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi> <mo class="MathClass-rel" stretchy="false">&lt;</mo> <mn>0.01</mn></mrow></math> as
+well. The test does not separate the two cases at all. The reason is not
+a flaw of the test but of its use: ISA selected each module <span class="ec-lmri-10x-x-109">because </span>its
+rows and columns have high values, and a random block of the same
+shape has not been selected. Compared with random blocks, a selected
+block always looks good. The dimension-wise tests are fooled in the same
+way:
+</p>
+<!-- l. 168 --><pre class="lstinputlisting" id="listing-95"><span class="label"><a id="x11-102031r55"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">name, data</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">[(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">pure</span></span><span style="color:#008662"> <span class="ec-lmtt-9">noise"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">noise), (</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">planted</span></span><span style="color:#008662"> <span class="ec-lmtt-9">blocks"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">X)]:</span> 
+</span><span class="label"><a id="x11-102032r56"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">blocks = (</span> 
+</span><span class="label"><a id="x11-102033r57"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">bk.ISA(thr_row=1.0, thr_col=1.0, random_state=0)</span> 
+</span><span class="label"><a id="x11-102034r58"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">.fit(data)</span> 
+</span><span class="label"><a id="x11-102035r59"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">.blocks_</span> 
+</span><span class="label"><a id="x11-102036r60"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">)</span> 
+</span><span class="label"><a id="x11-102037r61"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">table, significant = bk.significance.dimension_tests(</span> 
+</span><span class="label"><a id="x11-102038r62"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">blocks, data, alternative=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">greater</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span> 
+<span class="label"><a id="x11-102039r63"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">)</span> 
+</span><span class="label"><a id="x11-102040r64"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x11-102041r65"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">{</span></span><span style="color:#008662"><span class="ec-lmtt-9">name</span></span><span style="color:#008662"><span class="ec-lmtt-9">:15</span></span><span style="color:#008662"><span class="ec-lmtt-9">s</span></span><span style="color:#008662"><span class="ec-lmtt-9">}</span></span><span style="color:#008662"> <span class="ec-lmtt-9">significant in every dimension:"</span> 
+</span><span class="label"><a id="x11-102042r66"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"> <span class="ec-lmtt-9">{len(significant)} of {len(blocks)}"</span> 
+</span><span class="label"><a id="x11-102043r67"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 168 --><p class="noindent"><span class="ec-lmr-8">Example
+                                         </span><span class="ec-lmtt-8">10_evaluation/plot_03_significance</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/10_evaluation/plot_03_significance.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 168 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/10_evaluation/plot_03_significance.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p><!-- l. 170 --><p class="indent">   All 93 noise modules are significant in both dimensions after FDR
+adjustment, because their rows were chosen for being high on their columns and
+their columns for being high on their rows.
+</p><!-- l. 172 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Lesson. </span>A test computed on the data that selected a block is not a test of that
+block.
+</p>
+</div>
+<!-- l. 175 --><p class="indent">   This is the problem of <span class="ec-lmri-10x-x-109">selective inference</span>: a test computed on the data that
+selected the hypothesis is not valid for that hypothesis. The tests remain useful in
+two situations. They are valid for blocks that were defined independently of the
+data being tested, for example blocks found on one part of the data and tested on
+another part. And they are informative <span class="ec-lmri-10x-x-109">between </span>the blocks of one search: a
+block that fails a dimension test even though the search selected it has a
+dimension that adds nothing, as the dense-rows artefact of section <a href="06-multi-way-blocks.html#x9-770006.3">6.3</a>
+shows.
+                                                                     
+
+                                                                     
+</p><!-- l. 177 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">8.4.3   </span> <a id="x11-1030008.4.3"></a>Stability</h4>
+<!-- l. 179 --><p class="noindent">Stability asks a question that selection cannot fake: whether the search finds the
+same block on other data from the same source [<a id="x11-103001"></a><a href="bibliography.html#cite.0@meinshausen:2010">56</a>]. With only one data set at
+hand, subsamples stand in for new data. <span class="ec-lmtt-10x-x-109">significance.bootstrap_stability</span>
+fits the estimator to the full data and to <span class="ec-lmtt-10x-x-109">n_boot </span>subsamples of the rows (or of
+another dimension), each with a share <span class="ec-lmtt-10x-x-109">fraction </span>of them, maps the blocks of
+every subsample back to the full index set, and records for every block of the full
+fit its best Jaccard match among the blocks of the subsample, both restricted to
+the subsampled rows. The stability of a block is the mean of these matches, so it
+is the recovery of eq. (<a href="#x11-96002r2">8.2</a>) for a single block, with the full fit playing the role of
+the truth.
+</p>
+<p><img alt="Algorithm" class="algobox" src="main_web40x.svg"/><a id="x11-103002r1"></a><a id="x11-103003r23"></a><a id="x11-103004r1"></a><a id="x11-103005r2"></a><a id="x11-103006r3"></a><a id="x11-103007r4"></a><a id="x11-103008r5"></a><a id="x11-103009r6"></a><a id="x11-103010r7"></a>
+</p><div class="box example">
+<a id="x11-103011r4"></a>
+<!-- l. 195 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 8.4: Stability separates real blocks from noise</span>
+</p><!-- l. 196 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Task. </span>Compute the subsampling stability of the ISA modules of example <a href="#x11-102001r3">8.3</a>, on
+the noise and on the planted blocks.
+</p>
+<!-- l. 198 --><pre class="lstinputlisting" id="listing-96"><span class="label"><a id="x11-103013r76"></a></span><span style="color:#000000"><span class="ec-lmtt-9">est</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.ISA(thr_row=1.0, thr_col=1.0, random_state=0)</span> 
+</span><span class="label"><a id="x11-103014r77"></a></span><span style="color:#000000"><span class="ec-lmtt-9">stab_noise</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.significance.bootstrap_stability(</span> 
+</span><span class="label"><a id="x11-103015r78"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">est, noise, n_boot=20, random_state=0</span> 
+</span><span class="label"><a id="x11-103016r79"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x11-103017r80"></a></span><span style="color:#000000"><span class="ec-lmtt-9">stab_real</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.significance.bootstrap_stability(</span> 
+</span><span class="label"><a id="x11-103018r81"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">est, X, n_boot=20, random_state=0</span> 
+</span><span class="label"><a id="x11-103019r82"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x11-103020r83"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">stability</span></span><span style="color:#008662"> <span class="ec-lmtt-9">in noise:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">np.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">np</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">sort</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">stab_noise</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">[::-1][:5],</span></span><span style="color:#000000"> <span class="ec-lmtt-9">2))</span> 
+</span><span class="label"><a id="x11-103021r84"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x11-103022r85"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">stability</span></span><span style="color:#008662"> <span class="ec-lmtt-9">with blocks:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">np.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">np</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">sort</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">stab_real</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">[::-1][:5],</span></span><span style="color:#000000"> <span class="ec-lmtt-9">2)</span> 
+</span><span class="label"><a id="x11-103023r86"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 198 --><p class="noindent"><span class="ec-lmr-8">Example
+                                         </span><span class="ec-lmtt-8">10_evaluation/plot_03_significance</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/10_evaluation/plot_03_significance.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 198 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/10_evaluation/plot_03_significance.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p><!-- l. 200 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>On pure noise the most stable module reaches 0.61, and most stay far
+lower: a random module is found again in parts at best. On the matrix with
+two planted blocks, two modules have stabilities of 0.98 and 0.90 — the
+planted blocks — and the other four fall to 0.15 and below (fig. <a href="#x11-103026r6">8.6</a>). The
+gap between the real blocks and the rest is wide, and no threshold on a
+<!-- l. 200 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>p</mi></math>-value
+would have produced it.
+</p>
+<figure class="figure">
+<!-- l. 202 --><p class="noindent"><img alt="Figure 8.6" class="exfig" src="figures/10_evaluation/plot_03_significance_1.png"/> <a id="x11-103026r6"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 8.6. </span></span><span class="content"><span class="ec-lmr-10">Subsampling stability of the blocks found by ISA in pure noise and
+in data with two planted blocks. Only the two planted blocks are found again on
+almost every subsample.</span> </span></figcaption><!-- tex4ht:label?: x11-103026r6  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/10_evaluation/plot_03_significance.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/10_evaluation/plot_03_significance.html" target="_blank" rel="noopener">Example <code>plot_03_significance.py</code> in the gallery</a></p></figure>
+<!-- l. 204 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Lesson. </span>Selection cannot fake reproducibility: real blocks are found again on
+subsamples, chance blocks are not.
+</p>
+</div>
+<h4 class="subsectionHead"><span class="titlemark">8.4.4   </span> <a id="x11-1040008.4.4"></a>Testing on held-out data</h4>
+<!-- l. 209 --><p class="noindent">Sample splitting restores the validity of the tests. Split the rows at random into
+a training half and a test half; run the search on the training half; for
+every block, take its columns and ask whether the test half contains
+rows that are high on these columns, for example by a one-sided test
+of the row means of the test half over the block columns against the
+row means over random column sets of the same size. A block of pure
+noise has columns that mean nothing for new rows, and the test fails; a
+real block brings its columns into the test half, where its own rows light
+up. The price is power: half the rows are used for the search and half
+for the test. The same idea applies to every dimension, and it is the
+bridge between the descriptive use of the tests above and a confirmatory
+one.
+</p>
+<div class="box hintbox">
+<!-- l. 211 --><p class="noindent"><span class="ec-lmbx-10x-x-109">A practical protocol</span>
+</p><!-- l. 212 --><p class="indent">   Run the search, then compute the stability of every block on 20–50
+subsamples of 80% of the rows (and, for small numbers of columns, of the
+columns as well). Keep the blocks whose stability clearly exceeds the largest
+stability reached on a matrix of the same size whose cells have been permuted,
+which is the best estimate of what noise can do. Report the permutation and
+dimension tests only as descriptions of the kept blocks, or compute them on
+held-out data.
+</p>
+</div>
+<!-- l. 215 --><p class="noindent">
+</p>
+<h3 class="sectionHead" id="sec-8-5"><span class="titlemark">8.5   </span> <a id="x11-1050008.5"></a>Benchmarks</h3>
+<!-- l. 217 --><p class="noindent">The measures of the first sections judge one set of blocks. Choosing a method
+needs many: every method on many data sets, scored by several measures. A
+benchmark answers the question of section <a href="#x11-940008.1">8.1</a> many times over. Figure <a href="#x11-105001r7">8.7</a>
+shows its parts: a family of data sets that vary one factor at a time, a set of
+estimators, the external measures, and a summary that turns the resulting table
+into a ranking.
+</p>
+<figure class="figure">
+<!-- l. 220 --><p class="noindent"><img alt="Figure 8.7" src="main_web41x.svg"/>
+<a id="x11-105001r7"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 8.7. </span></span><span class="content"><span class="ec-lmr-10">The parts of a benchmark and the functions of the package that build
+them.</span>
+</span></figcaption><!-- tex4ht:label?: x11-105001r7  -->
+</figure>
+<h4 class="subsectionHead"><span class="titlemark">8.5.1   </span> <a id="x11-1060008.5.1"></a>Designing a benchmark</h4>
+<!-- l. 236 --><p class="noindent">A synthetic benchmark plants blocks of known kind, size and noise and asks each
+method to find them. The comparative studies of the field have converged on a
+few design rules [<a id="x11-106001"></a><a href="bibliography.html#cite.0@prelic:2006">4</a>, <a id="x11-106002"></a><a href="bibliography.html#cite.0@padilha:2017">17</a>, <a id="x11-106003"></a><a href="bibliography.html#cite.0@eren:2013">52</a>]. Vary one factor at a time — the kind of block, the
+noise, the overlap, the size of the matrix, the number of blocks — so that the
+effect of each can be read. Use several data sets per setting, because
+a single random matrix can favour any method by chance. Give every
+method the information it needs and no more: the number of blocks if it
+requires one, a binarization if it works on binary data. And tune the
+parameters of every method on data that is not used for the comparison,
+or not at all; a method tuned on the benchmark looks better than it
+is.
+</p><!-- l. 238 --><p class="indent"> <span class="ec-lmtt-10x-x-109">benchmark_suite </span>generates such a family: for every combination of
+kind, shape, noise level and overlap it plants a number of blocks with
+<span class="ec-lmtt-10x-x-109">make_planted_blocks </span>and names the data set after its setting. <span class="ec-lmtt-10x-x-109">run_benchmark</span>
+fits a fresh clone of every estimator on every data set, optionally binarizing the
+input for the binary methods, computes the external measures and returns a tidy
+table with one row per data set, method and measure, together with the run
+time and any error message, so that a failing method does not stop the
+benchmark.
+</p><!-- l. 240 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">8.5.2   </span> <a id="x11-1070008.5.2"></a>Six methods on sixteen data sets</h4>
+<div class="box example">
+<a id="x11-107001r5"></a>
+<!-- l. 242 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 8.5: A benchmark of six methods</span>
+</p><!-- l. 243 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Task. </span>Build a benchmark of simulated data sets and compare six numeric
+biclustering methods on it.
+</p>
+<!-- l. 245 --><pre class="lstinputlisting" id="listing-97"><span class="label"><a id="x11-107003r17"></a></span><span style="color:#000000"><span class="ec-lmtt-9">datasets</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.benchmark.benchmark_suite(</span> 
+</span><span class="label"><a id="x11-107004r18"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">kinds=(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">constant</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">additive</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x11-107005r19"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">noise_levels=(0.5, 1.0, 1.5, 2.0),</span> 
+</span><span class="label"><a id="x11-107006r20"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">overlap=(</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">False</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x11-107007r21"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">random_state=0,</span> 
+</span><span class="label"><a id="x11-107008r22"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x11-107009r23"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x11-107010r24"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">len</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">datasets</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x11-107011r25"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">data</span></span><span style="color:#008662"> <span class="ec-lmtt-9">sets:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x11-107012r26"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">[name</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">name, X, truth</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">datasets][:3],</span> 
+</span><span class="label"><a id="x11-107013r27"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">...</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x11-107014r28"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 245 --><p class="noindent"><span class="ec-lmr-8">Example
+                                           </span><span class="ec-lmtt-8">10_evaluation/plot_01_benchmark</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/10_evaluation/plot_01_benchmark.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 245 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/10_evaluation/plot_01_benchmark.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p>
+<!-- l. 247 --><pre class="lstinputlisting" id="listing-98"><span class="label"><a id="x11-107018r32"></a></span><span style="color:#000000"><span class="ec-lmtt-9">methods</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {</span> 
+</span><span class="label"><a id="x11-107019r33"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">ISA</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">bk.ISA(random_state=0),</span> 
+</span><span class="label"><a id="x11-107020r34"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">Plaid</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">bk.Plaid(3, random_state=0),</span> 
+</span><span class="label"><a id="x11-107021r35"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">LAS</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">bk.LAS(3, random_state=0),</span> 
+</span><span class="label"><a id="x11-107022r36"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">FABIA</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">bk.FABIA(3, random_state=0),</span> 
+</span><span class="label"><a id="x11-107023r37"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">SSVD</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">bk.SSVD(3, random_state=0),</span> 
+</span><span class="label"><a id="x11-107024r38"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">ChengChurch</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">bk.ChengChurch(3, delta=0.5, random_state=0),</span> 
+</span><span class="label"><a id="x11-107025r39"></a></span><span style="color:#000000"><span class="ec-lmtt-9">}</span></span> 
+<span class="label"><a id="x11-107026r40"></a></span><span style="color:#000000"><span class="ec-lmtt-9">results</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.benchmark.run_benchmark(methods, datasets)</span> 
+</span><span class="label"><a id="x11-107027r41"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">results</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">head</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x11-107028r42"></a></span><span style="color:#000000"><span class="ec-lmtt-9">table</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= results[results.measure ==</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">recovery</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">].</span></span><span style="color:#000000"><span class="ec-lmtt-9">pivot</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span> 
+<span class="label"><a id="x11-107029r43"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">index=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">dataset</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">columns=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">method</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">values=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">value</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span> 
+<span class="label"><a id="x11-107030r44"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x11-107031r45"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">table</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(2)</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 247 --><p class="noindent"><span class="ec-lmr-8">Example
+                                           </span><span class="ec-lmtt-8">10_evaluation/plot_01_benchmark</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/10_evaluation/plot_01_benchmark.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 247 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/10_evaluation/plot_01_benchmark.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p><!-- l. 249 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>The benchmark of the example has sixteen data sets: constant and
+additive blocks, four noise levels from 0.5 to 2 standard deviations around a
+block level of 3, and disjoint or overlapping blocks, three blocks in a
+<!-- l. 249 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>100</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>50</mn></mrow></math>
+matrix each. Six methods are compared: ISA, Plaid, LAS, FABIA, the sparse
+SVD and Cheng and Church.
+</p><!-- l. 251 --><p class="indent">   The table of recoveries printed by the example, and fig. <a href="#x11-107034r8">8.8</a>, show
+four patterns. On disjoint blocks, LAS, Plaid, FABIA and the sparse
+SVD are nearly perfect up to a noise of 1.5 and remain above 0.8 at
+2; ISA loses some blocks at higher noise. Overlap changes the ranking:
+the sparse SVD drops to about 0.25 on every overlapping data set, for
+the reason analysed in chapter <a href="05-factors-layers-and-fuzzy-blocks.html#x8-610005">5</a>; LAS falls mostly to 0.5–0.8 because
+it subtracts a found block before the next search, which distorts the
+overlapping one; Plaid and FABIA, which model overlapping layers as
+sums, are the most robust on average, although FABIA fails on one of
+the eight overlapping data sets (0.39). Cheng and Church find none of
+the planted blocks, as in chapter <a href="04-biclusters-in-numeric-data.html#x7-530004">4</a>. And no method is best everywhere:
+LAS wins on disjoint constant blocks at high noise, ISA on overlapping
+constant blocks at low noise, FABIA on overlapping additive blocks at high
+noise.
+</p>
+<figure class="figure">
+<!-- l. 253 --><p class="noindent"><img alt="Figure 8.8" class="exfig" src="figures/10_evaluation/plot_01_benchmark_1.png"/> <a id="x11-107034r8"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 8.8. </span></span><span class="content"><span class="ec-lmr-10">Mean recovery of six methods as a function of the noise, on disjoint
+(left) and overlapping (right) planted blocks of constant and additive kind. Overlap
+changes the ranking more than noise does.</span> </span></figcaption><!-- tex4ht:label?: x11-107034r8  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/10_evaluation/plot_01_benchmark.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/10_evaluation/plot_01_benchmark.html" target="_blank" rel="noopener">Example <code>plot_01_benchmark.py</code> in the gallery</a></p></figure>
+<!-- l. 255 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Lesson. </span>No method is best everywhere. This is the rule rather than the
+exception in comparisons of biclustering methods [<a id="x11-107035"></a><a href="bibliography.html#cite.0@padilha:2017">17</a>, <a id="x11-107036"></a><a href="bibliography.html#cite.0@eren:2013">52</a>], and it raises the
+question of the next section: how to rank methods that win on different data sets
+and different measures.
+</p>
+</div>
+<h4 class="subsectionHead"><span class="titlemark">8.5.3   </span> <a id="x11-1080008.5.3"></a>Benchmarks with real data</h4>
+<!-- l. 260 --><p class="noindent">Synthetic data control the truth but not the realism. Real data with a known
+structure complement them. Gene-expression data sets with known tissue
+classes are the most common: a biclustering whose blocks separate the
+classes has found the main structure, and the 35 cancer data sets of de
+Souto et al. [<a id="x11-108001"></a><a href="bibliography.html#cite.0@desouto:2008">79</a>], analysed in section <a href="10-genes-and-cancer.html#x13-12600010.2">10.2</a>, are a standard collection.
+Biological annotations such as gene ontology categories give a weaker, partial
+truth: the blocks are scored by the enrichment of their genes in annotated
+categories [<a id="x11-108002"></a><a href="bibliography.html#cite.0@prelic:2006">4</a>, <a href="bibliography.html#cite.0@padilha:2017">17</a>]. In every case the truth covers only part of the structure,
+and a method may find real blocks that the reference does not contain,
+so external measures on real data are lower bounds of the quality of a
+method.
+</p><!-- l. 262 --><p class="noindent">
+</p>
+<h3 class="sectionHead" id="sec-8-6"><span class="titlemark">8.6   </span> <a id="x11-1090008.6"></a>Ranking methods</h3>
+<!-- l. 264 --><p class="noindent">A benchmark produces a table of scores, one row per data set and measure, one
+column per method. This section explains why the column means are a poor
+summary of such a table, introduces the sum of ranking differences as a better
+one, shows how to tell real differences from chance, and ranks the methods of the
+benchmark.
+</p><!-- l. 266 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">8.6.1   </span> <a id="x11-1100008.6.1"></a>Why averages mislead</h4>
+<!-- l. 268 --><p class="noindent">The obvious summary of a benchmark is the mean score of every method. It
+hides two things. First, scores from different data sets and measures are on
+different scales of difficulty: a recovery of 0.8 is excellent on a hard data set and
+poor on an easy one, and the mean mixes them. Second, a method can reach a
+good mean by being excellent on a few cases and poor on the others,
+while another is never the best but always close to it. Which of the two
+is preferable depends on the purpose, but the mean cannot tell them
+apart.
+</p><!-- l. 270 --><p class="indent">   A small table shows the effect. Three methods are scored on four
+cases:
+</p>
+<div class="center">
+<!-- l. 272 --><p class="noindent">
+</p>
+<div class="tabular">
+<table class="tabular" id="TBL-45"><colgroup id="TBL-45-1g"><col id="TBL-45-1"/><col id="TBL-45-2"/><col id="TBL-45-3"/><col id="TBL-45-4"/><col id="TBL-45-5"/><col id="TBL-45-6"/></colgroup><tr id="TBL-45-1-"><td class="td01" id="TBL-45-1-1" style="text-align:left; white-space:nowrap;"><span class="ec-lmr-10">case  </span></td><td class="td11" id="TBL-45-1-2" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">A   </span></td><td class="td11" id="TBL-45-1-3" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">B   </span></td><td class="td11" id="TBL-45-1-4" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">C   </span></td><td class="td11" id="TBL-45-1-5" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">reference (row maximum)  </span></td>
+</tr><tr id="TBL-45-2-"><td class="td01" id="TBL-45-2-1" style="text-align:left; white-space:nowrap;"><span class="ec-lmr-10">1       </span></td><td class="td11" id="TBL-45-2-2" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">0.9   </span></td><td class="td11" id="TBL-45-2-3" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">0.8   </span></td><td class="td11" id="TBL-45-2-4" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">0.5   </span></td><td class="td11" id="TBL-45-2-5" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">0.9                 </span></td></tr><tr id="TBL-45-3-"><td class="td01" id="TBL-45-3-1" style="text-align:left; white-space:nowrap;"><span class="ec-lmr-10">2 </span></td><td class="td11" id="TBL-45-3-2" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">0.7 </span></td><td class="td11" id="TBL-45-3-3" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">0.9 </span></td><td class="td11" id="TBL-45-3-4" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">0.6 </span></td><td class="td11" id="TBL-45-3-5" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">0.9</span></td>
+</tr><tr id="TBL-45-4-"><td class="td01" id="TBL-45-4-1" style="text-align:left; white-space:nowrap;"><span class="ec-lmr-10">3       </span></td><td class="td11" id="TBL-45-4-2" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">0.4   </span></td><td class="td11" id="TBL-45-4-3" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">0.6   </span></td><td class="td11" id="TBL-45-4-4" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">0.8   </span></td><td class="td11" id="TBL-45-4-5" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">0.8                 </span></td>
+</tr><tr id="TBL-45-5-"><td class="td01" id="TBL-45-5-1" style="text-align:left; white-space:nowrap;"><span class="ec-lmr-10">4       </span></td><td class="td11" id="TBL-45-5-2" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">0.8   </span></td><td class="td11" id="TBL-45-5-3" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">0.5   </span></td><td class="td11" id="TBL-45-5-4" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">0.3   </span></td><td class="td11" id="TBL-45-5-5" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">0.8                 </span></td>
+</tr><tr id="TBL-45-6-"><td class="td01" id="TBL-45-6-1" style="text-align:left; white-space:nowrap;"><span class="ec-lmr-10">mean  </span></td><td class="td11" id="TBL-45-6-2" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">0.70  </span></td><td class="td11" id="TBL-45-6-3" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">0.70  </span></td><td class="td11" id="TBL-45-6-4" style="text-align:center; white-space:nowrap;"> <span class="ec-lmr-10">0.55  </span></td><td class="td11" id="TBL-45-6-5" style="text-align:center; white-space:nowrap;"> </td>
+</tr></table> </div></div>
+<!-- l. 283 --><p class="indent">   A and B have the same mean. But the cases on which B scores high are the
+cases on which the best method scores high; the order of the cases by B’s score
+follows the order of the cases by the best score. That is the idea of the sum of
+ranking differences.
+</p><!-- l. 285 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">8.6.2   </span> <a id="x11-1110008.6.2"></a>The sum of ranking differences</h4>
+<!-- l. 287 --><p class="noindent">Héberger proposed to compare methods with a <span class="ec-lmri-10x-x-109">reference </span>through the rankings
+they induce on the cases [<a id="x11-111001"></a><a href="bibliography.html#cite.0@heberger:2010">80</a>]. The reference is the ideal method; when no gold
+standard exists, a consensus serves: the row-wise maximum for scores that should
+be high, the minimum for errors, or the row average. For every method, the cases
+are ranked by its scores and by the reference, and the <span class="ec-lmri-10x-x-109">sum of ranking differences</span>
+is </p><table class="equation"><tr><td>
+<!-- l. 288 --><p class="indent">
+</p><!-- l. 288 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x11-111002r3"></mstyle><!-- endlabel --><mtext class="qopname">SRD</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --> <mo class="MathClass-rel" stretchy="false">=</mo><munderover accent="false" accentunder="false"><mrow><mo> ∑</mo>
+</mrow><mrow><mi>i</mi><mo class="MathClass-rel" stretchy="false">=</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><mrow><mo class="MathClass-open" fence="true" mathsize="1.19em">|</mo><mrow><msub><mrow><mtext class="qopname">rank</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --></mrow><mrow>
+<mi>i</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mstyle class="text"><mtext>method</mtext></mstyle><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mtext class="qopname">rank</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mstyle class="text"><mtext>reference</mtext></mstyle><mo class="MathClass-close" stretchy="false">)</mo></mrow><mo class="MathClass-close" fence="true" mathsize="1.19em">|</mo></mrow><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(8.3)</td></tr></table>
+<!-- l. 291 --><p class="indent">   with tied values receiving their average rank [<a id="x11-111003"></a><a href="bibliography.html#cite.0@kollar:2013">81</a>]. A
+method that orders the cases exactly as the reference has
+<!-- l. 291 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="qopname">SRD</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0</mn></mrow></math>.
+The largest possible value, reached by the reverse order, is
+<!-- l. 291 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mi>n</mi></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-bin" stretchy="false">∕</mo><mn>2</mn></mrow></math> for even
+<!-- l. 291 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi></math> and
+<!-- l. 291 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><msup><mrow><mi>n</mi></mrow><mrow><mn>2</mn></mrow></msup> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-bin" stretchy="false">∕</mo><mn>2</mn></mrow></math> for odd
+<!-- l. 291 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi></math>; dividing by it gives
+the normalised <!-- l. 291 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="qopname">SRD</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mi>%</mi></mrow></math>,
+comparable across tables of different size.
+</p><!-- l. 293 --><p class="indent">   In the small example, the reference ranks the cases
+<!-- l. 293 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><mn>3.5</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>3.5</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1.5</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1.5</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> (two ties). Method
+A ranks them <!-- l. 293 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><mn>4</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>2</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>3</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+so <!-- l. 293 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mtext class="qopname">SRD</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --></mrow><mrow><mi>A</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.5</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1.5</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>0.5</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1.5</mn> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>4</mn></mrow></math>; B ranks
+them <!-- l. 293 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><mn>3</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>4</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>2</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>, so
+<!-- l. 293 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mtext class="qopname">SRD</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --></mrow><mrow><mi>B</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2</mn></mrow></math>; C ranks
+them <!-- l. 293 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><mn>2</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>3</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>4</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>, so
+<!-- l. 293 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mtext class="qopname">SRD</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --></mrow><mrow><mi>C</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>5</mn></mrow></math>. With the
+maximum <!-- l. 293 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mn>4</mn></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-bin" stretchy="false">∕</mo><mn>2</mn> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>8</mn></mrow></math>,
+the normalised values are 50%, 25% and 62.5%. B is closest to the reference,
+although its mean equals A’s.
+</p>
+<div class="box example">
+<a id="x11-111004r6"></a>
+<!-- l. 295 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 8.6: SRD by hand and with srdkit</span>
+</p><!-- l. 296 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Task. </span>Three methods are scored on six data sets. Rank them by their sum
+of ranking differences from the row maximum, and compare with their
+                                                                     
+
+                                                                     
+means.
+</p>
+<!-- l. 298 --><pre class="lstinputlisting" id="listing-99"><span class="label"><a id="x11-111006r19"></a></span><span style="color:#000000"><span class="ec-lmtt-9">scores</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= pd.DataFrame(</span> 
+</span><span class="label"><a id="x11-111007r20"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">{</span> 
+</span><span class="label"><a id="x11-111008r21"></a></span><span style="color:#000000">        </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">A</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">[0.95, 0.90, 0.80, 0.70, 0.55, 0.40],</span> 
+</span><span class="label"><a id="x11-111009r22"></a></span><span style="color:#000000">        </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">B</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">[0.99, 0.60, 0.85, 0.75, 0.50, 0.45],</span> 
+</span><span class="label"><a id="x11-111010r23"></a></span><span style="color:#000000">        </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">C</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">[0.70, 0.72, 0.65, 0.90, 0.68, 0.66],</span> 
+</span><span class="label"><a id="x11-111011r24"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">},</span> 
+</span><span class="label"><a id="x11-111012r25"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">index=[f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">data</span></span><span style="color:#008662"> <span class="ec-lmtt-9">set {i}"</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">i</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">range</span></span><span style="color:#000000"><span class="ec-lmtt-9">(6)</span></span><span style="color:#000000"><span class="ec-lmtt-9">],</span></span> 
+<span class="label"><a id="x11-111013r26"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x11-111014r27"></a></span><span style="color:#000000"><span class="ec-lmtt-9">scores</span></span><span style="color:#000000"><span class="ec-lmtt-9">[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">reference</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= scores[[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">A</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">B</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">C</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">]].</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">max</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">axis</span></span><span style="color:#000000"><span class="ec-lmtt-9">=1)</span></span> 
+<span class="label"><a id="x11-111015r28"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">scores</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 298 --><p class="noindent"><span class="ec-lmr-8">Example
+                                           </span><span class="ec-lmtt-8">10_evaluation/plot_00_srd_steps</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/10_evaluation/plot_00_srd_steps.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 298 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/10_evaluation/plot_00_srd_steps.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p><!-- l. 300 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Computation. </span>Every column is ranked (1 for the lowest score, ties averaged),
+and the absolute differences from the ranks of the reference are summed; <span class="ec-lmtt-10x-x-109">srdkit</span>
+does the same and normalises.
+</p>
+<!-- l. 302 --><pre class="lstinputlisting" id="listing-100"><span class="label"><a id="x11-111019r32"></a></span><span style="color:#000000"><span class="ec-lmtt-9">ranks</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= scores.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">apply</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">lambda</span></span><span style="color:#000000"> <span class="ec-lmtt-9">col: rankdata(col))</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">1 = lowest score</span> 
+</span><span class="label"><a id="x11-111020r33"></a></span><span style="color:#000000"><span class="ec-lmtt-9">diff</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= ranks[[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">A</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">B</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">C</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">]].</span></span><span style="color:#000000"><span class="ec-lmtt-9">sub</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">ranks</span></span><span style="color:#000000"><span class="ec-lmtt-9">[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">reference</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">],</span></span><span style="color:#000000"> <span class="ec-lmtt-9">axis=0).</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">abs</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span> 
+<span class="label"><a id="x11-111021r34"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">ranks</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x11-111022r35"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">SRD</span></span><span style="color:#008662"><span class="ec-lmtt-9">:</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">diff.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">sum</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">to_dict</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"> <span class="ec-lmtt-9">maximum for 6 cases:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">6**2 // 2)</span></span>
+   </pre>
+<!-- l. 302 --><p class="noindent"><span class="ec-lmr-8">Example
+                                           </span><span class="ec-lmtt-8">10_evaluation/plot_00_srd_steps</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/10_evaluation/plot_00_srd_steps.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 302 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/10_evaluation/plot_00_srd_steps.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p>
+<!-- l. 304 --><pre class="lstinputlisting" id="listing-101"><span class="label"><a id="x11-111026r39"></a></span><span style="color:#000000"><span class="ec-lmtt-9">res</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= srdkit.srd(scores[[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">A</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">B</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">C</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">]].</span></span><span style="color:#000000"><span class="ec-lmtt-9">to_numpy</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">reference=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">max</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x11-111027r40"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">res</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 304 --><p class="noindent"><span class="ec-lmr-8">Example
+                                           </span><span class="ec-lmtt-8">10_evaluation/plot_00_srd_steps</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/10_evaluation/plot_00_srd_steps.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 304 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/10_evaluation/plot_00_srd_steps.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p>
+<figure class="figure">
+<!-- l. 306 --><p class="noindent"><img alt="Figure 8.9" class="exfig" src="figures/10_evaluation/plot_00_srd_steps_1.png"/> <a id="x11-111030r9"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 8.9.  </span></span><span class="content"><span class="ec-lmr-10">Rank  of  every  data  set  by  each  method  against  its  rank  by  the
+reference; the grey bars are the ranking differences, whose sum is the SRD. Method
+C scores  highest  on  average  but  orders  the  data  sets  differently  from  the  best
+achievable scores.</span> </span></figcaption><!-- tex4ht:label?: x11-111030r9  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/10_evaluation/plot_00_srd_steps.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/10_evaluation/plot_00_srd_steps.html" target="_blank" rel="noopener">Example <code>plot_00_srd_steps.py</code> in the gallery</a></p></figure>
+<!-- l. 308 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>The reference ranks the data sets 6, 4.5, 3, 4.5, 2, 1
+(data sets 1 and 3 share the reference score 0.90). Method A ranks
+them 6, 5, 4, 3, 2, 1 and differs by 0.5, 1 and 1.5 on three of them,
+<!-- l. 308 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mtext class="qopname">SRD</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --></mrow><mrow><mi>A</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>3</mn></mrow></math>; B differs on
+four data sets, <!-- l. 308 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mtext class="qopname">SRD</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --></mrow><mrow><mi>B</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>4</mn></mrow></math>;
+C ranks data set 2 lowest and data set 3 highest,
+<!-- l. 308 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mtext class="qopname">SRD</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --></mrow><mrow><mi>C</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>8</mn></mrow></math>. With the
+maximum <!-- l. 308 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mn>6</mn></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-bin" stretchy="false">∕</mo><mn>2</mn> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>18</mn></mrow></math>,
+the normalised values are 16.7%, 22.2% and 44.4%, the numbers that <span class="ec-lmtt-10x-x-109">srdkit</span>
+prints. Yet C has the highest mean score, 0.718, against 0.717 for A and
+0.69 for B: it is good on the hard data sets and mediocre on the easy
+ones.
+</p><!-- l. 310 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Lesson. </span>SRD rewards a method whose scores follow the difficulty of the cases as
+the best achievable scores do; the mean rewards height. Both are worth
+reporting, and they can disagree.
+</p>
+</div>
+<h4 class="subsectionHead"><span class="titlemark">8.6.3   </span> <a id="x11-1120008.6.3"></a>Is the difference real?</h4>
+<!-- l. 315 --><p class="noindent">Two validation steps accompany SRD [<a id="x11-112001"></a><a href="bibliography.html#cite.0@heberger:2010">80</a>, <a id="x11-112002"></a><a href="bibliography.html#cite.0@kollar:2013">81</a>]. The first compares every method
+with random rankings: the distribution of SRD for random permutations of
+<!-- l. 315 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi></math> cases (exact
+for small <!-- l. 315 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi></math>,
+by simulation or a normal approximation for large
+<!-- l. 315 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi></math>)
+shows how small an SRD must be to differ from chance. A method whose SRD
+lies below the 5% quantile of this distribution ranks the cases significantly more
+like the reference than a random ranking does; one that lies between the 5% and
+95% quantiles cannot be distinguished from random. The second step is
+cross-validation: the cases are split into folds, SRD is recomputed on every
+subsample, and the spread of the values shows whether two methods
+differ consistently or only on the full table. <span class="ec-lmtt-10x-x-109">srdkit </span>implements the exact
+distributions, the randomisation test and several cross-validation schemes;
+<span class="ec-lmtt-10x-x-109">benchmark.srd_ranking </span>turns a tidy benchmark table into the input of
+<span class="ec-lmtt-10x-x-109">srdkit </span>and returns its validated ranking, or falls back to a simple internal
+implementation when <span class="ec-lmtt-10x-x-109">srdkit </span>is not installed.
+                                                                     
+
+                                                                     
+</p><!-- l. 317 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">8.6.4   </span> <a id="x11-1130008.6.4"></a>Ranking the methods of a benchmark</h4>
+<div class="box example">
+<a id="x11-113001r7"></a>
+<!-- l. 319 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 8.7: Ranking the methods of a benchmark</span>
+</p><!-- l. 320 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Task. </span>Rerun the benchmark of example <a href="#x11-107001r5">8.5</a> with five methods and rank them
+over all 16 data sets and five measures (recovery, relevance, consensus,
+clustering error and RNIA), that is, over 80 cases, with the row maximum as
+reference.
+</p>
+<!-- l. 322 --><pre class="lstinputlisting" id="listing-102"><span class="label"><a id="x11-113003r17"></a></span><span style="color:#000000"><span class="ec-lmtt-9">datasets</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.benchmark.benchmark_suite(</span> 
+</span><span class="label"><a id="x11-113004r18"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">kinds=(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">constant</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">additive</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x11-113005r19"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">noise_levels=(0.5, 1.0, 1.5, 2.0),</span> 
+</span><span class="label"><a id="x11-113006r20"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">overlap=(</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">False</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x11-113007r21"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">random_state=0,</span> 
+</span><span class="label"><a id="x11-113008r22"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x11-113009r23"></a></span><span style="color:#000000"><span class="ec-lmtt-9">methods</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {</span> 
+</span><span class="label"><a id="x11-113010r24"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">ISA</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">bk.ISA(random_state=0),</span> 
+</span><span class="label"><a id="x11-113011r25"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">Plaid</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">bk.Plaid(3, random_state=0),</span> 
+</span><span class="label"><a id="x11-113012r26"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">LAS</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">bk.LAS(3, random_state=0),</span> 
+</span><span class="label"><a id="x11-113013r27"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">FABIA</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">bk.FABIA(3, random_state=0),</span> 
+</span><span class="label"><a id="x11-113014r28"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">SSVD</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">bk.SSVD(3, random_state=0),</span> 
+</span><span class="label"><a id="x11-113015r29"></a></span><span style="color:#000000"><span class="ec-lmtt-9">}</span></span> 
+<span class="label"><a id="x11-113016r30"></a></span><span style="color:#000000"><span class="ec-lmtt-9">results</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.benchmark.run_benchmark(methods, datasets)</span></span>
+   </pre>
+<!-- l. 322 --><p class="noindent"><span class="ec-lmr-8">Example
+                                                </span><span class="ec-lmtt-8">10_evaluation/plot_02_srd</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/10_evaluation/plot_02_srd.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 322 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/10_evaluation/plot_02_srd.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p>
+<!-- l. 324 --><pre class="lstinputlisting" id="listing-103"><span class="label"><a id="x11-113020r34"></a></span><span style="color:#000000"><span class="ec-lmtt-9">ranking</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.benchmark.srd_ranking(results)</span> 
+</span><span class="label"><a id="x11-113021r35"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">ranking</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 324 --><p class="noindent"><span class="ec-lmr-8">Example
+                                                </span><span class="ec-lmtt-8">10_evaluation/plot_02_srd</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/10_evaluation/plot_02_srd.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 324 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/10_evaluation/plot_02_srd.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p><!-- l. 326 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>LAS is closest to the reference
+(<!-- l. 326 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="qopname">SRD</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mi>%</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>18</mn><mo class="MathClass-punc" stretchy="false">.</mo><mn>6</mn></mrow></math>), followed
+by Plaid (24.5); FABIA, the sparse SVD and ISA follow at 35–38% (fig. <a href="#x11-113024r10">8.10</a>). Every
+method is significantly closer to the reference than a random ranking (the largest of
+the <!-- l. 326 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>p</mi></math>-values
+is <!-- l. 326 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>9</mn></mrow></msup></mrow></math>),
+                                                                     
+
+                                                                     
+which says that all five capture the difficulty of the cases.
+</p><!-- l. 328 --><p class="indent">   The ranking deserves a second look, because it is not the ranking by level.
+By the mean of each measure, Plaid is the best method on every one
+of the five (mean recovery 0.92, relevance 0.92, RNIA 0.93), FABIA is
+second, and LAS only third or fourth (recovery 0.84, relevance 0.84).
+SRD compares orderings, not levels: it rewards a method whose scores
+rise and fall across the 80 cases together with the best achievable score,
+whatever their height. LAS does exactly that, consistently a little below
+the best; Plaid is often the best itself, but where it falls behind, mainly
+on overlapping data sets at high noise, it falls behind on cases where
+another method scores well, and these cases cost it in the ranking. The two
+summaries answer different questions — how high, and how consistent
+— and both are worth reporting. Here they agree that Plaid and LAS
+are the safer choices and that the sparse SVD and ISA are the weaker
+ones for this kind of data, and they disagree on the order of the first
+two.
+</p>
+<figure class="figure">
+<!-- l. 330 --><p class="noindent"><img alt="Figure 8.10" class="exfig" src="figures/10_evaluation/plot_02_srd_1.png"/> <a id="x11-113024r10"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 8.10. </span></span><span class="content"><span class="ec-lmr-10">Normalised sum of ranking differences of five methods over 16 data
+sets and five external measures, with the row maximum as reference; smaller is
+closer to the ideal.</span> </span></figcaption><!-- tex4ht:label?: x11-113024r10  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/10_evaluation/plot_02_srd.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/10_evaluation/plot_02_srd.html" target="_blank" rel="noopener">Example <code>plot_02_srd.py</code> in the gallery</a></p></figure>
+<!-- l. 332 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Lesson. </span>Report how high and how consistent; when the two disagree, look at the
+cases where the leader falls behind.
+</p>
+</div>
+<h3 class="sectionHead" id="sec-8-7"><span class="titlemark">8.7   </span> <a id="x11-1140008.7"></a>Choosing without a ground truth</h3>
+<!-- l. 337 --><p class="noindent">On real data the truth is unknown, and the external measures are not available.
+Three kinds of evidence remain. <span class="ec-lmri-10x-x-109">Internal measures </span>judge each block by the
+pattern it was meant to have (section <a href="#x11-990008.3">8.3</a>): residue for additive blocks, purity for
+binary ones, order score for trends. They are necessary but not sufficient, because
+every method optimises one of them, and a block can fit its pattern perfectly by
+being small. <span class="ec-lmri-10x-x-109">Stability </span>judges whether the method finds the same blocks on
+subsamples of the data (section <a href="#x11-1030008.4.3">8.4.3</a>); a method whose blocks change with every
+subsample has found nothing reproducible. And <span class="ec-lmri-10x-x-109">agreement between methods</span>
+judges whether different methods, built on different assumptions, find
+overlapping blocks; a block found by several is more credible than a block found
+by one. SRD combines such evidence as well: with methods as columns and data
+sets <!-- l. 337 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">×</mo></math>
+internal measures as rows, and the row average as reference, it ranks the
+methods by their consistency with the consensus of all [<a id="x11-114001"></a><a href="bibliography.html#cite.0@heberger:2010">80</a>]. The case
+study of section <a href="10-genes-and-cancer.html#x13-12600010.2">10.2</a> uses SRD in this way on real data with a partial
+truth.
+</p>
+<div class="box summarybox">
+<!-- l. 339 --><p class="noindent"><span class="ec-lmbx-10x-x-109">In a nutshell: Measuring blocks and choosing methods</span>
+</p>
+<ul class="itemize1">
+<li class="itemize">All external measures start from the Jaccard similarity of two blocks,
+     which  is  strict  because  it  multiplies  the  row  and  column  overlaps.
+     Recovery asks whether every true block was found, relevance whether
+     every found block is real; the consensus score pairs blocks one to one;
+     CE and RNIA compare covered cells with multiplicities; cell precision
+     and recall compare the union of the blocks.
+                                                                     
+
+                                                                     
+     </li>
+<li class="itemize">Controlled distortions show what each measure is blind to: extra blocks
+     do not touch recovery, splits do not touch RNIA, fragments do not
+     touch cell precision, and only the consensus score catches all of them.
+     </li>
+<li class="itemize">Internal measures check the pattern of a block but reward small blocks;
+     efficacy and modularity judge a whole partition.
+     </li>
+<li class="itemize">Computed  on  the  data  that  selected  the  block,  permutation  and
+     dimension tests are optimistic; subsampling stability and held-out tests
+     separate real blocks from artefacts.
+     </li>
+<li class="itemize">A benchmark varies one factor at a time; on planted blocks no method
+     is  best  everywhere.  The  sum  of  ranking  differences  ranks  methods
+     by how their scores follow the difficulty of the cases; randomisation
+     tests and cross-validation tell real differences from chance. Without a
+     ground truth, combine internal measures, stability and the agreement
+     of methods.</li></ul>
+</div>
+<!-- l. 349 --><p class="indent">   Measures and rankings are numbers. A reader also needs to see the
+blocks: which rows and columns they contain, how they overlap and how
+they stand out from the background. The next chapter turns blocks into
+pictures.
+</p><!-- l. 351 --><p class="noindent">
+</p>
+<h3 class="likesectionHead"><a id="x11-115000"></a>Exercises</h3>
+<p><a id="Q1-11-288"></a>
+</p><!-- l. 351 --><p class="noindent">
+</p><dl class="enumerate-enumitem"><dt class="enumerate-enumitem">
+1. </dt><dd class="enumerate-enumitem">Construct found and true block sets with recovery 1 and relevance 0.1,
+   and with recovery 0.33 and relevance 1. What are their consensus scores?
+                                                                     
+
+                                                                     
+   </dd><dt class="enumerate-enumitem">
+2. </dt><dd class="enumerate-enumitem">Show that keeping a share <!-- l. 353 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>f</mi></math>
+   of the rows and of the columns of every block gives a recovery of about
+   <!-- l. 353 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>f</mi></mrow><mrow><mn>2</mn></mrow></msup></math>.
+   Compare with the left panel of fig. <a href="#x11-98105r5">8.5</a>.
+   </dd><dt class="enumerate-enumitem">
+3. </dt><dd class="enumerate-enumitem">Why can a method score higher on cell recall than on recovery? Give an
+   example.
+   </dd><dt class="enumerate-enumitem">
+4. </dt><dd class="enumerate-enumitem">Permute the cells of the planted-block matrix and compute the stability
+   of the ISA modules. What is the largest stability reached?
+   </dd><dt class="enumerate-enumitem">
+5. </dt><dd class="enumerate-enumitem">Implement the held-out test of section <a href="#x11-1040008.4.4">8.4.4</a> for ISA and apply it to the
+   noise and the planted-block matrix.
+   </dd><dt class="enumerate-enumitem">
+6. </dt><dd class="enumerate-enumitem">How  many  of  93  independent  tests  at  level  0.05  would  be  rejected
+   under  the  null  hypothesis  without  adjustment,  and  how  many  after
+   Benjamini–Hochberg adjustment at FDR 0.05?
+   </dd><dt class="enumerate-enumitem">
+7. </dt><dd class="enumerate-enumitem">Add <span class="ec-lmtt-10x-x-109">MDMBC </span>with a binarization at the column 0.8-quantile (the <span class="ec-lmtt-10x-x-109">binarize</span>
+   argument of <span class="ec-lmtt-10x-x-109">run_benchmark</span>) to the benchmark. Where does it rank?
+   </dd><dt class="enumerate-enumitem">
+8. </dt><dd class="enumerate-enumitem">Show that the maximal SRD of <!-- l. 359 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi></math>
+   cases is <!-- l. 359 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mi>n</mi></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-bin" stretchy="false">∕</mo><mn>2</mn></mrow></math>
+   for even <!-- l. 359 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi></math>.
+   Which ranking reaches it?
+   </dd><dt class="enumerate-enumitem">
+9. </dt><dd class="enumerate-enumitem">Use  the  row  average  instead  of  the  row  maximum  as  reference  in
+   example <a href="#x11-111004r6">8.6</a>. Does the ranking change?
+   </dd><dt class="enumerate-enumitem">
+10. </dt><dd class="enumerate-enumitem">Add a method that returns a random block set to the benchmark. Where
+   does its SRD fall relative to the random distribution?</dd></dl>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webch8.html"></a> </p>
+<nav class='pager'><a class='prev' href='07-multi-block-data-and-linked.html'><small>Previous</small>Multi-block data and linked tables</a><a class='next' href='09-seeing-blocks.html'><small>Next</small>Seeing blocks</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x11-940008.1'>8.1 Comparing found blocks with true ones</a></li><li><a href='#x11-980008.2'>8.2 How the measures react</a></li><li><a href='#x11-990008.3'>8.3 Measures without a ground truth</a></li><li><a href='#x11-1000008.4'>8.4 Is a block real?</a></li><li><a href='#x11-1050008.5'>8.5 Benchmarks</a></li><li><a href='#x11-1090008.6'>8.6 Ranking methods</a></li><li><a href='#x11-1140008.7'>8.7 Choosing without a ground truth</a></li><li><a href='#x11-115000'>Exercises</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 Gyula Dörgő, László Bántay, János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../biclustkit-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/biclustkit' target="_blank" rel="noopener">biclustkit</a> (MIT) · <code>pip install biclustkit</code> · DOI: <a href='https://doi.org/10.5281/zenodo.25442936' target="_blank" rel="noopener">10.5281/zenodo.25442936</a></footer>
+</body>
+</html>

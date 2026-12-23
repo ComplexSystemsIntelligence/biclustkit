@@ -1,0 +1,104 @@
+
+
+.. _sphx_glr_auto_examples_03_partitional:
+
+Partitional and model-based co-clustering
+-----------------------------------------
+
+The examples of Chapters 5-6: spectral, modularity and information-theoretic co-clustering, and the latent block model. Each example states its question, runs the method and explains how to read the result. The figures of the book are produced by these scripts.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The latent block model treats the row and column groups as hidden variables and the cells of a block as independent draws from one distribution. Variational EM fits it; the integrated completed likelihood (ICL) chooses the numbers of groups.">
+
+.. only:: html
+
+  .. image:: /auto_examples/03_partitional/images/thumb/sphx_glr_plot_02_latent_block_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/03_partitional/plot_02_latent_block`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">The latent block model and the choice of the number of groups</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Partitional co-clustering splits the rows and the columns into groups at the same time. The diagonal model (every row group pairs with one column group) and the checkerboard model (every pair of groups has its own level) are fitted by spectral methods; modularity and information-theoretic co-clustering treat the matrix as a bipartite graph or a joint distribution.">
+
+.. only:: html
+
+  .. image:: /auto_examples/03_partitional/images/thumb/sphx_glr_plot_01_spectral_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/03_partitional/plot_01_spectral`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Spectral and modularity co-clustering</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A matrix whose rows and columns are in a good order shows its blocks along the diagonal; cutting the order into contiguous cells turns the picture into a co-clustering. cocross does both steps: it orders the rows and columns so that few links cross (the barycentric heuristic refined by sifting) and cuts the order into cells of maximal grouping efficacy. SeriationCoclustering wraps the two steps as a scikit-learn estimator. A permutation test of cocross first asks whether the matrix has block structure at all.">
+
+.. only:: html
+
+  .. image:: /auto_examples/03_partitional/images/thumb/sphx_glr_plot_03_seriation_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/03_partitional/plot_03_seriation`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Co-clustering by ordering and cutting</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Nine readers of a library and the number of books they borrowed in six genres. Three methods of the chapter are traced on this table: the crossing-minimising order of cocross and its cells, the spectral embedding of the bipartite graph, and the modularity of the resulting co-clustering.">
+
+.. only:: html
+
+  .. image:: /auto_examples/03_partitional/images/thumb/sphx_glr_plot_00_cocluster_steps_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/03_partitional/plot_00_cocluster_steps`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Co-clustering a small table step by step</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/03_partitional/plot_02_latent_block
+   /auto_examples/03_partitional/plot_01_spectral
+   /auto_examples/03_partitional/plot_03_seriation
+   /auto_examples/03_partitional/plot_00_cocluster_steps
+

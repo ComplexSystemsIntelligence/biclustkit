@@ -1,0 +1,86 @@
+
+
+.. _sphx_glr_auto_examples_04_binary:
+
+Binary blocks
+-------------
+
+The examples of Chapter 7: exact enumeration of closed biclusters and noise-tolerant heuristics. Each example states its question, runs the method and explains how to read the result. The figures of the book are produced by these scripts.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The classic two-mode data set of Davis, Gardner and Gardner (1941), also used by cocross: eighteen women and the fourteen social events they attended. Which groups of women attended the same events? The closed biclusters are all candidate answers; a minimum-description-length tiling keeps the few that summarise the matrix.">
+
+.. only:: html
+
+  .. image:: /auto_examples/04_binary/images/thumb/sphx_glr_plot_02_southern_women_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/04_binary/plot_02_southern_women`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Davis' Southern Women</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A plain-Python version of the Close-by-One enumeration that prints every step on the toy matrix: the column tried, the rows that remain, the closure, and whether the canonicity test accepts the branch. The package&#x27;s ClosedBiclusters returns the same closed biclusters, much faster.">
+
+.. only:: html
+
+  .. image:: /auto_examples/04_binary/images/thumb/sphx_glr_plot_00_cbo_trace_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/04_binary/plot_00_cbo_trace`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Close-by-One step by step</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Close-by-One, Bimax and the closed-itemset miner enumerate the same set of maximal all-ones biclusters by different routes. The number of these blocks grows quickly with the density of the matrix and with the noise inside the blocks; minimum sizes and pattern aggregation keep it in hand.">
+
+.. only:: html
+
+  .. image:: /auto_examples/04_binary/images/thumb/sphx_glr_plot_01_enumeration_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/04_binary/plot_01_enumeration`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Enumerating all closed biclusters</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/04_binary/plot_02_southern_women
+   /auto_examples/04_binary/plot_00_cbo_trace
+   /auto_examples/04_binary/plot_01_enumeration
+

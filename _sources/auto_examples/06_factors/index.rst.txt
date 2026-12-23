@@ -1,0 +1,68 @@
+
+
+.. _sphx_glr_auto_examples_06_factors:
+
+Factor models
+-------------
+
+The examples of Chapter 9: FABIA, the sparse SVD, Boolean factors and the selection of a few blocks. Each example states its question, runs the method and explains how to read the result. The figures of the book are produced by these scripts.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A bicluster is a rank-one pattern restricted to its rows and columns, so a sum of sparse rank-one terms is a model of overlapping biclusters. FABIA fits sparse loadings and factors with a Laplace prior; the sparse SVD penalises the singular vectors; on binary data the Boolean factorization covers the ones with as few blocks as possible.">
+
+.. only:: html
+
+  .. image:: /auto_examples/06_factors/images/thumb/sphx_glr_plot_01_factors_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/06_factors/plot_01_factors`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Biclusters as sparse factors</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Small examples for the three ideas of the chapter: overlapping blocks as a sum of sparse rank-one terms (dense SVD factors against sparse FABIA loadings), the choice of a few tiles by their description length, and fuzzy memberships and typicalities of a co-occurrence table.">
+
+.. only:: html
+
+  .. image:: /auto_examples/06_factors/images/thumb/sphx_glr_plot_00_factor_steps_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/06_factors/plot_00_factor_steps`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Factors, tiles and fuzzy memberships step by step</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/06_factors/plot_01_factors
+   /auto_examples/06_factors/plot_00_factor_steps
+

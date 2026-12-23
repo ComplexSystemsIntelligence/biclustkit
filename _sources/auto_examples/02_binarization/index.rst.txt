@@ -1,0 +1,86 @@
+
+
+.. _sphx_glr_auto_examples_02_binarization:
+
+From numbers to bits
+--------------------
+
+The examples of Chapter 4: thresholds, three-state coding and blocks that do not depend on the threshold. Each example states its question, runs the method and explains how to read the result. The figures of the book are produced by these scripts.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Instead of choosing one threshold, ThresholdStack binarizes at several and stacks the results as a third dimension. A closed 3-set that spans several threshold levels is a block that does not depend on the choice.">
+
+.. only:: html
+
+  .. image:: /auto_examples/02_binarization/images/thumb/sphx_glr_plot_02_robust_blocks_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/02_binarization/plot_02_robust_blocks`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Blocks that survive the choice of the threshold</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Binary methods need a 0/1 matrix, and the threshold decides which blocks can be found. The example binarizes the same numeric matrix in three ways and measures how the blocks found by Bimax depend on the quantile.">
+
+.. only:: html
+
+  .. image:: /auto_examples/02_binarization/images/thumb/sphx_glr_plot_01_thresholds_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/02_binarization/plot_01_thresholds`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">From numbers to bits</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The exam points of eight students in five subjects are coded in several ways: a pass mark, a threshold per subject (median, upper quartile, mean plus one standard deviation, Otsu&#x27;s cut), three states and three ordinal levels. The same numbers give different bits, and the choice should follow the question.">
+
+.. only:: html
+
+  .. image:: /auto_examples/02_binarization/images/thumb/sphx_glr_plot_00_coding_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/02_binarization/plot_00_coding`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Five ways to turn numbers into bits</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/02_binarization/plot_02_robust_blocks
+   /auto_examples/02_binarization/plot_01_thresholds
+   /auto_examples/02_binarization/plot_00_coding
+

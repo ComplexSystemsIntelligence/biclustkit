@@ -1,0 +1,27 @@
+﻿biclustkit.LinkedTables
+=======================
+
+.. currentmodule:: biclustkit
+
+.. autoclass:: LinkedTables
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~LinkedTables.__init__
+      ~LinkedTables.add_entity
+      ~LinkedTables.add_relation
+      ~LinkedTables.relations_of
+      ~LinkedTables.size
+      ~LinkedTables.stacked
+   
+   
+
+   
+   
+   

@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>A API reference · Finding Blocks in Data</title>
+<meta name="description" content="The public objects of the package, module by module, with their call signatures and the first sentence of their documentation." />
+<meta name="author" content="Gyula Dörgő, László Bántay, János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/biclustkit/book/a-api-reference.html" />
+<meta property="og:title" content="A API reference · Finding Blocks in Data" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/biclustkit/book/a-api-reference.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/biclustkit/book/cover.png" />
+<meta property="og:description" content="The public objects of the package, module by module, with their call signatures and the first sentence of their documentation." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+<script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script data-csi="chapter" type="application/ld+json">{"@context":"https://schema.org","@type":"Chapter","@id":"https://complexsystemsintelligence.github.io/biclustkit/book/a-api-reference.html#chapter","name":"A API reference","url":"https://complexsystemsintelligence.github.io/biclustkit/book/a-api-reference.html","description":"The public objects of the package, module by module, with their call signatures and the first sentence of their documentation.","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Book","@id":"https://complexsystemsintelligence.github.io/biclustkit/book/#book","name":"Finding Blocks in Data","url":"https://complexsystemsintelligence.github.io/biclustkit/book/"},"about":{"@id":"https://complexsystemsintelligence.github.io/biclustkit/#software"},"author":{"@type":"Person","name":"János Abonyi","givenName":"János","familyName":"Abonyi","@id":"https://orcid.org/0000-0001-8593-1493","identifier":"https://orcid.org/0000-0001-8593-1493","sameAs":"https://orcid.org/0000-0001-8593-1493"}}</script>
+<link rel="alternate" type="text/markdown" href="https://complexsystemsintelligence.github.io/biclustkit/book/a-api-reference.md">
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Finding Blocks in Data</b><small>Biclustering, Multi-Way and Multi-Block Clustering in Python</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../biclustkit-book.pdf'>PDF</a><a href='../biclustkit-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/biclustkit' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='notation.html'><span class='num'></span>Notation</a></li><li><a href='01-local-structure-biclustering-and-co.html'><span class='num'>1</span>Local structure: biclustering and co-clustering</a></li><li><a href='02-binary-blocks.html'><span class='num'>2</span>Binary blocks</a></li><li><a href='03-co-clustering-partitions-of-rows.html'><span class='num'>3</span>Co-clustering: partitions of rows and columns</a></li><li><a href='04-biclusters-in-numeric-data.html'><span class='num'>4</span>Biclusters in numeric data</a></li><li><a href='05-factors-layers-and-fuzzy-blocks.html'><span class='num'>5</span>Factors, layers and fuzzy blocks</a></li><li><a href='06-multi-way-blocks.html'><span class='num'>6</span>Multi-way blocks</a></li><li><a href='07-multi-block-data-and-linked.html'><span class='num'>7</span>Multi-block data and linked tables</a></li><li><a href='08-measuring-blocks-and-choosing-methods.html'><span class='num'>8</span>Measuring blocks and choosing methods</a></li><li><a href='09-seeing-blocks.html'><span class='num'>9</span>Seeing blocks</a></li><li><a href='10-genes-and-cancer.html'><span class='num'>10</span>Genes and cancer</a></li><li><a href='11-plants-and-universities.html'><span class='num'>11</span>Plants and universities</a></li><li class='current'><a href='a-api-reference.html'><span class='num'>A</span>API reference</a></li><li><a href='b-the-example-gallery.html'><span class='num'>B</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="appendixHead"><span class="titlemark">Appendix A</span><br/><a id="x15-145000A"></a>API reference</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   The public objects of the package, module by module, with their call
+signatures and the first sentence of their documentation. The complete
+reference with all parameters, attributes and examples is part of the online
+documentation.
+</p>
+</div>
+<h3 class="sectionHead" id="sec-A-1"><span class="titlemark">A.1   </span> <a id="x15-146000A.1"></a>Blocks and linked tables: <span class="ec-lmtt-10x-x-109">biclustkit.core</span></h3>
+<!-- l. 7 --><p class="noindent">
+<a id="x15-146001r1"></a></p> <!-- l. 8 --><div class="longtable"> <table class="longtable" id="TBL-61"><colgroup id="TBL-61-1g"><col id="TBL-61-1"/><col id="TBL-61-2"/></colgroup>
+<tr id="TBL-61-1-"><td class="td01" colspan="2" id="TBL-61-1-1" style="text-align:left;"></td></tr><tr id="TBL-61-2-"><td class="td01" id="TBL-61-2-1" style="text-align:left;">
+<!-- l. 8 --><p class="noindent"><span class="ec-lmr-10">Object</span> </p></td><td class="td10" id="TBL-61-2-2" style="text-align:left;">
+<!-- l. 8 --><p class="noindent"><span class="ec-lmr-10">Purpose</span> </p></td>
+</tr><tr id="TBL-61-3-"><td class="td01" colspan="2" id="TBL-61-3-1" style="text-align:left;"></td></tr><tr id="TBL-61-4-"><td class="td01" id="TBL-61-4-1" style="text-align:left;">
+<!-- l. 8 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-61-5-"><td class="td01" id="TBL-61-5-1" style="text-align:left;"> </td><td class="td10" id="TBL-61-5-2" style="text-align:left;">
+</td></tr>
+<tr id="TBL-61-14-"><td class="td01" id="TBL-61-14-1" style="text-align:left;">
+<!-- l. 9 --><p class="noindent"><span class="ec-lmtt-10">Block
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-61-14-2" style="text-align:left;">
+<!-- l. 9 --><p class="noindent"><span class="ec-lmr-10">One
+  block
+  (bicluster,
+  tricluster,
+  n-set).</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-61-15-"><td class="td01" id="TBL-61-15-1" style="text-align:left;">
+<!-- l. 10 --><p class="noindent"><span class="ec-lmtt-10">BlockSet
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-61-15-2" style="text-align:left;">
+<!-- l. 10 --><p class="noindent"><span class="ec-lmr-10">An
+  ordered
+  collection
+  of
+  blocks
+  living
+  in
+  the
+  same
+  array.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-61-16-"><td class="td01" id="TBL-61-16-1" style="text-align:left;">
+<!-- l. 11 --><p class="noindent"><span class="ec-lmtt-10">BaseBlockEstimator
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-61-16-2" style="text-align:left;">
+<!-- l. 11 --><p class="noindent"><span class="ec-lmr-10">Common
+  interface.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-61-17-"><td class="td01" id="TBL-61-17-1" style="text-align:left;">
+<!-- l. 12 --><p class="noindent"><span class="ec-lmtt-10">check_array_nd
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-61-17-2" style="text-align:left;">
+<!-- l. 12 --><p class="noindent"><span class="ec-lmr-10">Convert
+  input
+  to
+  a
+  dense
+  ndarray
+  and
+  check
+  its
+  dimensionality.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-61-18-"><td class="td01" id="TBL-61-18-1" style="text-align:left;">
+<!-- l. 13 --><p class="noindent"><span class="ec-lmtt-10">check_random_state
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-61-18-2" style="text-align:left;">
+<!-- l. 13 --><p class="noindent"> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-61-19-"><td class="td01" id="TBL-61-19-1" style="text-align:left;">
+<!-- l. 14 --><p class="noindent"><span class="ec-lmtt-10">labels_of
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-61-19-2" style="text-align:left;">
+<!-- l. 14 --><p class="noindent"><span class="ec-lmr-10">Axis
+  labels
+  of
+  a
+  pandas
+  object
+  or
+  xarray
+  DataArray,
+  else
+  None.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-61-20-"><td class="td01" id="TBL-61-20-1" style="text-align:left;">
+<!-- l. 15 --><p class="noindent"><span class="ec-lmtt-10">LinkedTables
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-61-20-2" style="text-align:left;">
+<!-- l. 15 --><p class="noindent"><span class="ec-lmr-10">Entity
+  sets
+  and
+  the
+  relations
+  (matrices)
+  between
+  them.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-61-23-"><td class="td01" id="TBL-61-23-1" style="text-align:left;">
+<!-- l. 16 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-61-24-"><td class="td01" id="TBL-61-24-1" style="text-align:left;">
+<!-- l. 16 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-61-25-"><td class="td01" id="TBL-61-25-1" style="text-align:left;">
+<!-- l. 16 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-61-11-"><td class="td01" colspan="2" id="TBL-61-11-1" style="text-align:left;"></td></tr><tr id="TBL-61-12-"><td class="td01" id="TBL-61-12-1" style="text-align:left;">
+<!-- l. 8 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-61-13-"><td class="td01" id="TBL-61-13-1" style="text-align:left;">
+<!-- l. 8 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 18 --><p class="noindent">
+</p>
+<h3 class="sectionHead" id="sec-A-2"><span class="titlemark">A.2   </span> <a id="x15-147000A.2"></a>Binarization: <span class="ec-lmtt-10x-x-109">biclustkit.binarize</span></h3>
+<!-- l. 19 --><p class="noindent">
+<a id="x15-147001r2"></a></p> <!-- l. 20 --><div class="longtable"> <table class="longtable" id="TBL-62"><colgroup id="TBL-62-1g"><col id="TBL-62-1"/><col id="TBL-62-2"/></colgroup>
+<tr id="TBL-62-1-"><td class="td01" colspan="2" id="TBL-62-1-1" style="text-align:left;"></td></tr><tr id="TBL-62-2-"><td class="td01" id="TBL-62-2-1" style="text-align:left;">
+<!-- l. 20 --><p class="noindent"><span class="ec-lmr-10">Object</span> </p></td><td class="td10" id="TBL-62-2-2" style="text-align:left;">
+<!-- l. 20 --><p class="noindent"><span class="ec-lmr-10">Purpose</span> </p></td>
+</tr><tr id="TBL-62-3-"><td class="td01" colspan="2" id="TBL-62-3-1" style="text-align:left;"></td></tr><tr id="TBL-62-4-"><td class="td01" id="TBL-62-4-1" style="text-align:left;">
+<!-- l. 20 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-62-5-"><td class="td01" id="TBL-62-5-1" style="text-align:left;"> </td><td class="td10" id="TBL-62-5-2" style="text-align:left;">
+</td></tr>
+<tr id="TBL-62-14-"><td class="td01" id="TBL-62-14-1" style="text-align:left;">
+<!-- l. 21 --><p class="noindent"><span class="ec-lmtt-10">Threshold
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-62-14-2" style="text-align:left;">
+<!-- l. 21 --><p class="noindent"><span class="ec-lmr-10">Binarize
+  by
+  a
+  threshold.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-62-15-"><td class="td01" id="TBL-62-15-1" style="text-align:left;">
+<!-- l. 22 --><p class="noindent"><span class="ec-lmtt-10">TriState
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-62-15-2" style="text-align:left;">
+<!-- l. 22 --><p class="noindent"><span class="ec-lmr-10">Three-state
+  coding:
+  +1
+  above
+  the
+  upper,
+  -1
+  below
+  the
+  lower
+  threshold,
+  0
+  between.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-62-16-"><td class="td01" id="TBL-62-16-1" style="text-align:left;">
+<!-- l. 23 --><p class="noindent"><span class="ec-lmtt-10">Discretizer
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-62-16-2" style="text-align:left;">
+<!-- l. 23 --><p class="noindent"><span class="ec-lmr-10">Discretization
+  into
+  n_bins
+  ordinal
+  levels
+  0,
+  ...,
+  n_bins-1
+  (per
+  column
+  by
+  default).</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-62-17-"><td class="td01" id="TBL-62-17-1" style="text-align:left;">
+<!-- l. 24 --><p class="noindent"><span class="ec-lmtt-10">ThresholdStack
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-62-17-2" style="text-align:left;">
+<!-- l. 24 --><p class="noindent"><span class="ec-lmr-10">Binarize
+  at
+  several
+  thresholds
+  and
+  stack
+  the
+  results
+  as
+  a
+  new
+  last
+  dimension.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-62-18-"><td class="td01" id="TBL-62-18-1" style="text-align:left;">
+<!-- l. 25 --><p class="noindent"><span class="ec-lmtt-10">threshold_sensitivity
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-62-18-2" style="text-align:left;">
+<!-- l. 25 --><p class="noindent"><span class="ec-lmr-10">Refit
+  estimator
+  on
+  the
+  data
+  binarized
+  at
+  each
+  quantile.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-62-19-"><td class="td01" id="TBL-62-19-1" style="text-align:left;">
+<!-- l. 26 --><p class="noindent"><span class="ec-lmtt-10">otsu_threshold
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-62-19-2" style="text-align:left;">
+<!-- l. 26 --><p class="noindent"><span class="ec-lmr-10">Otsu’s
+  threshold
+  of
+  a
+  1-D
+  sample:
+  the
+  cut
+  that
+  maximises
+  the
+  between-class
+  variance.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-62-22-"><td class="td01" id="TBL-62-22-1" style="text-align:left;">
+<!-- l. 27 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-62-23-"><td class="td01" id="TBL-62-23-1" style="text-align:left;">
+<!-- l. 27 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-62-24-"><td class="td01" id="TBL-62-24-1" style="text-align:left;">
+<!-- l. 27 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-62-11-"><td class="td01" colspan="2" id="TBL-62-11-1" style="text-align:left;"></td></tr><tr id="TBL-62-12-"><td class="td01" id="TBL-62-12-1" style="text-align:left;">
+<!-- l. 20 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-62-13-"><td class="td01" id="TBL-62-13-1" style="text-align:left;">
+<!-- l. 20 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 29 --><p class="noindent">
+</p>
+<h3 class="sectionHead" id="sec-A-3"><span class="titlemark">A.3   </span> <a id="x15-148000A.3"></a>Partitional co-clustering: <span class="ec-lmtt-10x-x-109">biclustkit.models.partition</span></h3>
+<!-- l. 30 --><p class="noindent">
+<a id="x15-148001r3"></a></p> <!-- l. 31 --><div class="longtable"> <table class="longtable" id="TBL-63"><colgroup id="TBL-63-1g"><col id="TBL-63-1"/><col id="TBL-63-2"/></colgroup>
+<tr id="TBL-63-1-"><td class="td01" colspan="2" id="TBL-63-1-1" style="text-align:left;"></td></tr><tr id="TBL-63-2-"><td class="td01" id="TBL-63-2-1" style="text-align:left;">
+<!-- l. 31 --><p class="noindent"><span class="ec-lmr-10">Object</span> </p></td><td class="td10" id="TBL-63-2-2" style="text-align:left;">
+<!-- l. 31 --><p class="noindent"><span class="ec-lmr-10">Purpose</span> </p></td>
+</tr><tr id="TBL-63-3-"><td class="td01" colspan="2" id="TBL-63-3-1" style="text-align:left;"></td></tr><tr id="TBL-63-4-"><td class="td01" id="TBL-63-4-1" style="text-align:left;">
+<!-- l. 31 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-63-5-"><td class="td01" id="TBL-63-5-1" style="text-align:left;"> </td><td class="td10" id="TBL-63-5-2" style="text-align:left;">
+</td></tr>
+<tr id="TBL-63-14-"><td class="td01" id="TBL-63-14-1" style="text-align:left;">
+<!-- l. 32 --><p class="noindent"><span class="ec-lmtt-10">SpectralCoclustering
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-63-14-2" style="text-align:left;">
+<!-- l. 32 --><p class="noindent"><span class="ec-lmr-10">Dhillon
+  (2001)
+  spectral
+  co-clustering
+  (diagonal
+  structure),
+  via
+  scikit-learn.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-63-15-"><td class="td01" id="TBL-63-15-1" style="text-align:left;">
+<!-- l. 33 --><p class="noindent"><span class="ec-lmtt-10">SpectralBiclustering
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-63-15-2" style="text-align:left;">
+<!-- l. 33 --><p class="noindent"><span class="ec-lmr-10">Kluger
+  et
+  al.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-63-16-"><td class="td01" id="TBL-63-16-1" style="text-align:left;">
+<!-- l. 34 --><p class="noindent"><span class="ec-lmtt-10">CoclustMod
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-63-16-2" style="text-align:left;">
+<!-- l. 34 --><p class="noindent"><span class="ec-lmr-10">Modularity-based
+  diagonal
+  co-clustering
+  (Ailem,
+  Role
+  and
+  Nadif
+  2016).</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-63-17-"><td class="td01" id="TBL-63-17-1" style="text-align:left;">
+<!-- l. 35 --><p class="noindent"><span class="ec-lmtt-10">CoclustInfo
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-63-17-2" style="text-align:left;">
+<!-- l. 35 --><p class="noindent"><span class="ec-lmr-10">Information-theoretic
+  co-clustering
+  (Dhillon,
+  Mallela
+  and
+  Modha
+  2003).</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-63-18-"><td class="td01" id="TBL-63-18-1" style="text-align:left;">
+<!-- l. 36 --><p class="noindent"><span class="ec-lmtt-10">SeriationCoclustering
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-63-18-2" style="text-align:left;">
+<!-- l. 36 --><p class="noindent"><span class="ec-lmr-10">Co-clustering
+  by
+  ordering
+  and
+  cutting
+  (cocross).</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-63-21-"><td class="td01" id="TBL-63-21-1" style="text-align:left;">
+<!-- l. 37 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-63-22-"><td class="td01" id="TBL-63-22-1" style="text-align:left;">
+<!-- l. 37 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-63-23-"><td class="td01" id="TBL-63-23-1" style="text-align:left;">
+<!-- l. 37 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-63-11-"><td class="td01" colspan="2" id="TBL-63-11-1" style="text-align:left;"></td></tr><tr id="TBL-63-12-"><td class="td01" id="TBL-63-12-1" style="text-align:left;">
+<!-- l. 31 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-63-13-"><td class="td01" id="TBL-63-13-1" style="text-align:left;">
+<!-- l. 31 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 39 --><p class="noindent">
+</p>
+<h3 class="sectionHead" id="sec-A-4"><span class="titlemark">A.4   </span> <a id="x15-149000A.4"></a>Model-based co-clustering: <span class="ec-lmtt-10x-x-109">biclustkit.models.model_based</span></h3>
+<!-- l. 40 --><p class="noindent">
+<a id="x15-149001r4"></a></p> <!-- l. 41 --><div class="longtable"> <table class="longtable" id="TBL-64"><colgroup id="TBL-64-1g"><col id="TBL-64-1"/><col id="TBL-64-2"/></colgroup>
+<tr id="TBL-64-1-"><td class="td01" colspan="2" id="TBL-64-1-1" style="text-align:left;"></td></tr><tr id="TBL-64-2-"><td class="td01" id="TBL-64-2-1" style="text-align:left;">
+<!-- l. 41 --><p class="noindent"><span class="ec-lmr-10">Object</span> </p></td><td class="td10" id="TBL-64-2-2" style="text-align:left;">
+<!-- l. 41 --><p class="noindent"><span class="ec-lmr-10">Purpose</span> </p></td>
+</tr><tr id="TBL-64-3-"><td class="td01" colspan="2" id="TBL-64-3-1" style="text-align:left;"></td></tr><tr id="TBL-64-4-"><td class="td01" id="TBL-64-4-1" style="text-align:left;">
+<!-- l. 41 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-64-5-"><td class="td01" id="TBL-64-5-1" style="text-align:left;"> </td><td class="td10" id="TBL-64-5-2" style="text-align:left;">
+</td></tr>
+<tr id="TBL-64-14-"><td class="td01" id="TBL-64-14-1" style="text-align:left;">
+<!-- l. 42 --><p class="noindent"><span class="ec-lmtt-10">LatentBlockModel
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-64-14-2" style="text-align:left;">
+<!-- l. 42 --><p class="noindent"><span class="ec-lmr-10">Latent
+  block
+  model
+  estimated
+  by
+  variational
+  EM.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-64-15-"><td class="td01" id="TBL-64-15-1" style="text-align:left;">
+<!-- l. 43 --><p class="noindent"><span class="ec-lmtt-10">BipartiteSBM
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-64-15-2" style="text-align:left;">
+<!-- l. 43 --><p class="noindent"><span class="ec-lmr-10">Stochastic
+  block
+  model
+  of
+  a
+  bipartite
+  network
+  (the
+  latent
+  block
+  model
+  on
+  its
+  biadjacency
+  matrix).</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-64-16-"><td class="td01" id="TBL-64-16-1" style="text-align:left;">
+<!-- l. 44 --><p class="noindent"><span class="ec-lmtt-10">SparseBiclustering
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-64-16-2" style="text-align:left;">
+<!-- l. 44 --><p class="noindent"><span class="ec-lmr-10">Sparse
+  biclustering
+  (Tan
+  and
+  Witten,
+  2014).</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-64-19-"><td class="td01" id="TBL-64-19-1" style="text-align:left;">
+<!-- l. 45 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-64-20-"><td class="td01" id="TBL-64-20-1" style="text-align:left;">
+<!-- l. 45 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-64-21-"><td class="td01" id="TBL-64-21-1" style="text-align:left;">
+<!-- l. 45 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-64-11-"><td class="td01" colspan="2" id="TBL-64-11-1" style="text-align:left;"></td></tr><tr id="TBL-64-12-"><td class="td01" id="TBL-64-12-1" style="text-align:left;">
+<!-- l. 41 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-64-13-"><td class="td01" id="TBL-64-13-1" style="text-align:left;">
+<!-- l. 41 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 47 --><p class="noindent">
+</p>
+<h3 class="sectionHead" id="sec-A-5"><span class="titlemark">A.5   </span> <a id="x15-150000A.5"></a>Binary blocks: <span class="ec-lmtt-10x-x-109">biclustkit.models.binary</span></h3>
+<!-- l. 48 --><p class="noindent">
+<a id="x15-150001r5"></a></p> <!-- l. 49 --><div class="longtable"> <table class="longtable" id="TBL-65"><colgroup id="TBL-65-1g"><col id="TBL-65-1"/><col id="TBL-65-2"/></colgroup>
+<tr id="TBL-65-1-"><td class="td01" colspan="2" id="TBL-65-1-1" style="text-align:left;"></td></tr><tr id="TBL-65-2-"><td class="td01" id="TBL-65-2-1" style="text-align:left;">
+<!-- l. 49 --><p class="noindent"><span class="ec-lmr-10">Object</span> </p></td><td class="td10" id="TBL-65-2-2" style="text-align:left;">
+<!-- l. 49 --><p class="noindent"><span class="ec-lmr-10">Purpose</span> </p></td>
+</tr><tr id="TBL-65-3-"><td class="td01" colspan="2" id="TBL-65-3-1" style="text-align:left;"></td></tr><tr id="TBL-65-4-"><td class="td01" id="TBL-65-4-1" style="text-align:left;">
+<!-- l. 49 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-65-5-"><td class="td01" id="TBL-65-5-1" style="text-align:left;"> </td><td class="td10" id="TBL-65-5-2" style="text-align:left;">
+</td></tr>
+<tr id="TBL-65-14-"><td class="td01" id="TBL-65-14-1" style="text-align:left;">
+<!-- l. 50 --><p class="noindent"><span class="ec-lmtt-10">ClosedBiclusters
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-65-14-2" style="text-align:left;">
+<!-- l. 50 --><p class="noindent"><span class="ec-lmr-10">All
+  maximal
+  all-ones
+  biclusters
+  (formal
+  concepts)
+  with
+  minimum
+  sizes.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-65-15-"><td class="td01" id="TBL-65-15-1" style="text-align:left;">
+<!-- l. 51 --><p class="noindent"><span class="ec-lmtt-10">Bimax
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-65-15-2" style="text-align:left;">
+<!-- l. 51 --><p class="noindent"><span class="ec-lmr-10">Bimax:
+  divide-and-conquer
+  search
+  for
+  inclusion-maximal
+  all-ones
+  biclusters.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-65-16-"><td class="td01" id="TBL-65-16-1" style="text-align:left;">
+<!-- l. 52 --><p class="noindent"><span class="ec-lmtt-10">BiBit
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-65-16-2" style="text-align:left;">
+<!-- l. 52 --><p class="noindent"><span class="ec-lmr-10">BiBit:
+  biclusters
+  generated
+  from
+  the
+  AND-pattern
+  of
+  every
+  pair
+  of
+  rows.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-65-17-"><td class="td01" id="TBL-65-17-1" style="text-align:left;">
+<!-- l. 53 --><p class="noindent"><span class="ec-lmtt-10">BitTable
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-65-17-2" style="text-align:left;">
+<!-- l. 53 --><p class="noindent"><span class="ec-lmr-10">Frequent
+  closed
+  itemsets
+  /
+  biclusters
+  by
+  bit-table
+  matrix
+  products.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-65-18-"><td class="td01" id="TBL-65-18-1" style="text-align:left;">
+<!-- l. 54 --><p class="noindent"><span class="ec-lmtt-10">FCPMiner
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-65-18-2" style="text-align:left;">
+<!-- l. 54 --><p class="noindent"><span class="ec-lmr-10">Closed
+  patterns
+  in
+  -1/0/1
+  data
+  with
+  oppositely
+  changing
+  values.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-65-19-"><td class="td01" id="TBL-65-19-1" style="text-align:left;">
+<!-- l. 55 --><p class="noindent"><span class="ec-lmtt-10">IBBiG
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-65-19-2" style="text-align:left;">
+<!-- l. 55 --><p class="noindent"><span class="ec-lmr-10">Iterative
+  binary
+  biclustering
+  with
+  an
+  entropy-weighted
+  score.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-65-20-"><td class="td01" id="TBL-65-20-1" style="text-align:left;">
+<!-- l. 56 --><p class="noindent"><span class="ec-lmtt-10">enumerate_concepts
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-65-20-2" style="text-align:left;">
+<!-- l. 56 --><p class="noindent"><span class="ec-lmr-10">Close-by-One
+  enumeration
+  of
+  the
+  formal
+  concepts
+  of
+  a
+  binary
+  matrix.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-65-23-"><td class="td01" id="TBL-65-23-1" style="text-align:left;">
+<!-- l. 57 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-65-24-"><td class="td01" id="TBL-65-24-1" style="text-align:left;">
+<!-- l. 57 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-65-25-"><td class="td01" id="TBL-65-25-1" style="text-align:left;">
+<!-- l. 57 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-65-11-"><td class="td01" colspan="2" id="TBL-65-11-1" style="text-align:left;"></td></tr><tr id="TBL-65-12-"><td class="td01" id="TBL-65-12-1" style="text-align:left;">
+<!-- l. 49 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-65-13-"><td class="td01" id="TBL-65-13-1" style="text-align:left;">
+<!-- l. 49 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 59 --><p class="noindent">
+</p>
+<h3 class="sectionHead" id="sec-A-6"><span class="titlemark">A.6   </span> <a id="x15-151000A.6"></a>Numeric biclusters: <span class="ec-lmtt-10x-x-109">biclustkit.models.numeric</span></h3>
+<!-- l. 60 --><p class="noindent">
+<a id="x15-151001r6"></a></p> <!-- l. 61 --><div class="longtable"> <table class="longtable" id="TBL-66"><colgroup id="TBL-66-1g"><col id="TBL-66-1"/><col id="TBL-66-2"/></colgroup>
+<tr id="TBL-66-1-"><td class="td01" colspan="2" id="TBL-66-1-1" style="text-align:left;"></td></tr><tr id="TBL-66-2-"><td class="td01" id="TBL-66-2-1" style="text-align:left;">
+<!-- l. 61 --><p class="noindent"><span class="ec-lmr-10">Object</span> </p></td><td class="td10" id="TBL-66-2-2" style="text-align:left;">
+<!-- l. 61 --><p class="noindent"><span class="ec-lmr-10">Purpose</span> </p></td>
+</tr><tr id="TBL-66-3-"><td class="td01" colspan="2" id="TBL-66-3-1" style="text-align:left;"></td></tr><tr id="TBL-66-4-"><td class="td01" id="TBL-66-4-1" style="text-align:left;">
+<!-- l. 61 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-66-5-"><td class="td01" id="TBL-66-5-1" style="text-align:left;"> </td><td class="td10" id="TBL-66-5-2" style="text-align:left;">
+</td></tr>
+<tr id="TBL-66-14-"><td class="td01" id="TBL-66-14-1" style="text-align:left;">
+<!-- l. 62 --><p class="noindent"><span class="ec-lmtt-10">ChengChurch
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-66-14-2" style="text-align:left;">
+<!-- l. 62 --><p class="noindent"><span class="ec-lmr-10">Cheng
+  and
+  Church
+  (2000):
+  biclusters
+  with
+  mean
+  squared
+  residue
+  below
+  delta.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-66-15-"><td class="td01" id="TBL-66-15-1" style="text-align:left;">
+<!-- l. 63 --><p class="noindent"><span class="ec-lmtt-10">ISA
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-66-15-2" style="text-align:left;">
+<!-- l. 63 --><p class="noindent"><span class="ec-lmr-10">Iterative
+  Signature
+  Algorithm.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-66-16-"><td class="td01" id="TBL-66-16-1" style="text-align:left;">
+<!-- l. 64 --><p class="noindent"><span class="ec-lmtt-10">Plaid
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-66-16-2" style="text-align:left;">
+<!-- l. 64 --><p class="noindent"><span class="ec-lmr-10">Plaid
+  model:
+  the
+  data
+  as
+  a
+  sum
+  of
+  overlapping
+  layers
+  mu
+  +
+  alpha_i
+  +
+  beta_j.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-66-17-"><td class="td01" id="TBL-66-17-1" style="text-align:left;">
+<!-- l. 65 --><p class="noindent"><span class="ec-lmtt-10">XMotifs
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-66-17-2" style="text-align:left;">
+<!-- l. 65 --><p class="noindent"><span class="ec-lmr-10">xMOTIFs:
+  rows
+  (genes)
+  with
+  a
+  conserved
+  state
+  over
+  a
+  subset
+  of
+  columns
+  (samples).</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-66-18-"><td class="td01" id="TBL-66-18-1" style="text-align:left;">
+<!-- l. 66 --><p class="noindent"><span class="ec-lmtt-10">LAS
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-66-18-2" style="text-align:left;">
+<!-- l. 66 --><p class="noindent"><span class="ec-lmr-10">Large
+  Average
+  Submatrices:
+  blocks
+  whose
+  average
+  is
+  improbably
+  large.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-66-19-"><td class="td01" id="TBL-66-19-1" style="text-align:left;">
+<!-- l. 67 --><p class="noindent"><span class="ec-lmtt-10">UniBic
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-66-19-2" style="text-align:left;">
+<!-- l. 67 --><p class="noindent"><span class="ec-lmr-10">Trend-preserving
+  biclusters
+  from
+  the
+  longest
+  common
+  subsequence
+  of
+  row
+  orderings.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-66-20-"><td class="td01" id="TBL-66-20-1" style="text-align:left;">
+<!-- l. 68 --><p class="noindent"><span class="ec-lmtt-10">QUBIC
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-66-20-2" style="text-align:left;">
+<!-- l. 68 --><p class="noindent"><span class="ec-lmr-10">Qualitative
+  biclustering.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-66-23-"><td class="td01" id="TBL-66-23-1" style="text-align:left;">
+<!-- l. 69 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-66-24-"><td class="td01" id="TBL-66-24-1" style="text-align:left;">
+<!-- l. 69 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-66-25-"><td class="td01" id="TBL-66-25-1" style="text-align:left;">
+<!-- l. 69 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-66-11-"><td class="td01" colspan="2" id="TBL-66-11-1" style="text-align:left;"></td></tr><tr id="TBL-66-12-"><td class="td01" id="TBL-66-12-1" style="text-align:left;">
+<!-- l. 61 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-66-13-"><td class="td01" id="TBL-66-13-1" style="text-align:left;">
+<!-- l. 61 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 71 --><p class="noindent">
+</p>
+<h3 class="sectionHead" id="sec-A-7"><span class="titlemark">A.7   </span> <a id="x15-152000A.7"></a>Factor models: <span class="ec-lmtt-10x-x-109">biclustkit.models.factor</span></h3>
+<!-- l. 72 --><p class="noindent">
+<a id="x15-152001r7"></a></p> <!-- l. 73 --><div class="longtable"> <table class="longtable" id="TBL-67"><colgroup id="TBL-67-1g"><col id="TBL-67-1"/><col id="TBL-67-2"/></colgroup>
+<tr id="TBL-67-1-"><td class="td01" colspan="2" id="TBL-67-1-1" style="text-align:left;"></td></tr><tr id="TBL-67-2-"><td class="td01" id="TBL-67-2-1" style="text-align:left;">
+<!-- l. 73 --><p class="noindent"><span class="ec-lmr-10">Object</span> </p></td><td class="td10" id="TBL-67-2-2" style="text-align:left;">
+<!-- l. 73 --><p class="noindent"><span class="ec-lmr-10">Purpose</span> </p></td>
+</tr><tr id="TBL-67-3-"><td class="td01" colspan="2" id="TBL-67-3-1" style="text-align:left;"></td></tr><tr id="TBL-67-4-"><td class="td01" id="TBL-67-4-1" style="text-align:left;">
+<!-- l. 73 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-67-5-"><td class="td01" id="TBL-67-5-1" style="text-align:left;"> </td><td class="td10" id="TBL-67-5-2" style="text-align:left;">
+</td></tr>
+<tr id="TBL-67-14-"><td class="td01" id="TBL-67-14-1" style="text-align:left;">
+<!-- l. 74 --><p class="noindent"><span class="ec-lmtt-10">BooleanMF
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-67-14-2" style="text-align:left;">
+<!-- l. 74 --><p class="noindent"><span class="ec-lmr-10">Boolean
+  matrix
+  factorization
+  X
+  ~
+  A
+  o
+  B
+  by
+  GreConD.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-67-15-"><td class="td01" id="TBL-67-15-1" style="text-align:left;">
+<!-- l. 75 --><p class="noindent"><span class="ec-lmtt-10">FABIA
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-67-15-2" style="text-align:left;">
+<!-- l. 75 --><p class="noindent"><span class="ec-lmr-10">Factor
+  Analysis
+  for
+  Bicluster
+  Acquisition.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-67-16-"><td class="td01" id="TBL-67-16-1" style="text-align:left;">
+<!-- l. 76 --><p class="noindent"><span class="ec-lmtt-10">SSVD
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-67-16-2" style="text-align:left;">
+<!-- l. 76 --><p class="noindent"><span class="ec-lmr-10">Sparse
+  SVD
+  biclustering,
+  layer
+  by
+  layer.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-67-17-"><td class="td01" id="TBL-67-17-1" style="text-align:left;">
+<!-- l. 77 --><p class="noindent"><span class="ec-lmtt-10">BooleanCP
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-67-17-2" style="text-align:left;">
+<!-- l. 77 --><p class="noindent"><span class="ec-lmr-10">Boolean
+  CP
+  decomposition
+  of
+  a
+  binary
+  n-way
+  tensor.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-67-18-"><td class="td01" id="TBL-67-18-1" style="text-align:left;">
+<!-- l. 78 --><p class="noindent"><span class="ec-lmtt-10">WalkNMerge
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-67-18-2" style="text-align:left;">
+<!-- l. 78 --><p class="noindent"><span class="ec-lmr-10">Dense
+  rank-one
+  sub-tensors
+  of
+  a
+  binary
+  tensor
+  by
+  random
+  walks
+  and
+  merging.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-67-21-"><td class="td01" id="TBL-67-21-1" style="text-align:left;">
+<!-- l. 79 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-67-22-"><td class="td01" id="TBL-67-22-1" style="text-align:left;">
+<!-- l. 79 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-67-23-"><td class="td01" id="TBL-67-23-1" style="text-align:left;">
+<!-- l. 79 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-67-11-"><td class="td01" colspan="2" id="TBL-67-11-1" style="text-align:left;"></td></tr><tr id="TBL-67-12-"><td class="td01" id="TBL-67-12-1" style="text-align:left;">
+<!-- l. 73 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-67-13-"><td class="td01" id="TBL-67-13-1" style="text-align:left;">
+<!-- l. 73 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 81 --><p class="noindent">
+</p>
+<h3 class="sectionHead" id="sec-A-8"><span class="titlemark">A.8   </span> <a id="x15-153000A.8"></a>Fuzzy blocks: <span class="ec-lmtt-10x-x-109">biclustkit.models.fuzzy</span></h3>
+<!-- l. 82 --><p class="noindent">
+<a id="x15-153001r8"></a></p> <!-- l. 83 --><div class="longtable"> <table class="longtable" id="TBL-68"><colgroup id="TBL-68-1g"><col id="TBL-68-1"/><col id="TBL-68-2"/></colgroup>
+<tr id="TBL-68-1-"><td class="td01" colspan="2" id="TBL-68-1-1" style="text-align:left;"></td></tr><tr id="TBL-68-2-"><td class="td01" id="TBL-68-2-1" style="text-align:left;">
+<!-- l. 83 --><p class="noindent"><span class="ec-lmr-10">Object</span> </p></td><td class="td10" id="TBL-68-2-2" style="text-align:left;">
+<!-- l. 83 --><p class="noindent"><span class="ec-lmr-10">Purpose</span> </p></td>
+</tr><tr id="TBL-68-3-"><td class="td01" colspan="2" id="TBL-68-3-1" style="text-align:left;"></td></tr><tr id="TBL-68-4-"><td class="td01" id="TBL-68-4-1" style="text-align:left;">
+<!-- l. 83 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-68-5-"><td class="td01" id="TBL-68-5-1" style="text-align:left;"> </td><td class="td10" id="TBL-68-5-2" style="text-align:left;">
+</td></tr>
+<tr id="TBL-68-14-"><td class="td01" id="TBL-68-14-1" style="text-align:left;">
+<!-- l. 84 --><p class="noindent"><span class="ec-lmtt-10">FCCM
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-68-14-2" style="text-align:left;">
+<!-- l. 84 --><p class="noindent"><span class="ec-lmr-10">Fuzzy
+  co-clustering
+  with
+  entropy
+  regularisation
+  (FCCM
+  /
+  3FCCM).</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-68-15-"><td class="td01" id="TBL-68-15-1" style="text-align:left;">
+<!-- l. 85 --><p class="noindent"><span class="ec-lmtt-10">FuzzyCoDoK
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-68-15-2" style="text-align:left;">
+<!-- l. 85 --><p class="noindent"><span class="ec-lmr-10">Fuzzy
+  co-clustering
+  with
+  quadratic
+  regularisation
+  (Fuzzy
+  CoDoK,
+  3Fuzzy
+  CoDoK).</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-68-16-"><td class="td01" id="TBL-68-16-1" style="text-align:left;">
+<!-- l. 86 --><p class="noindent"><span class="ec-lmtt-10">FuzzyMDMBC
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-68-16-2" style="text-align:left;">
+<!-- l. 86 --><p class="noindent"><span class="ec-lmr-10">Fuzzy
+  multidimensional
+  multiblock
+  clustering
+  (new
+  method).</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-68-19-"><td class="td01" id="TBL-68-19-1" style="text-align:left;">
+<!-- l. 87 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-68-20-"><td class="td01" id="TBL-68-20-1" style="text-align:left;">
+<!-- l. 87 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-68-21-"><td class="td01" id="TBL-68-21-1" style="text-align:left;">
+<!-- l. 87 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-68-11-"><td class="td01" colspan="2" id="TBL-68-11-1" style="text-align:left;"></td></tr><tr id="TBL-68-12-"><td class="td01" id="TBL-68-12-1" style="text-align:left;">
+<!-- l. 83 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-68-13-"><td class="td01" id="TBL-68-13-1" style="text-align:left;">
+<!-- l. 83 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 89 --><p class="noindent">
+</p>
+<h3 class="sectionHead" id="sec-A-9"><span class="titlemark">A.9   </span> <a id="x15-154000A.9"></a>Multi-way blocks: <span class="ec-lmtt-10x-x-109">biclustkit.models.multiway</span></h3>
+<!-- l. 90 --><p class="noindent">
+<a id="x15-154001r9"></a></p> <!-- l. 91 --><div class="longtable"> <table class="longtable" id="TBL-69"><colgroup id="TBL-69-1g"><col id="TBL-69-1"/><col id="TBL-69-2"/></colgroup>
+<tr id="TBL-69-1-"><td class="td01" colspan="2" id="TBL-69-1-1" style="text-align:left;"></td></tr><tr id="TBL-69-2-"><td class="td01" id="TBL-69-2-1" style="text-align:left;">
+<!-- l. 91 --><p class="noindent"><span class="ec-lmr-10">Object</span> </p></td><td class="td10" id="TBL-69-2-2" style="text-align:left;">
+<!-- l. 91 --><p class="noindent"><span class="ec-lmr-10">Purpose</span> </p></td>
+</tr><tr id="TBL-69-3-"><td class="td01" colspan="2" id="TBL-69-3-1" style="text-align:left;"></td></tr><tr id="TBL-69-4-"><td class="td01" id="TBL-69-4-1" style="text-align:left;">
+<!-- l. 91 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-69-5-"><td class="td01" id="TBL-69-5-1" style="text-align:left;"> </td><td class="td10" id="TBL-69-5-2" style="text-align:left;">
+</td></tr>
+<tr id="TBL-69-14-"><td class="td01" id="TBL-69-14-1" style="text-align:left;">
+<!-- l. 92 --><p class="noindent"><span class="ec-lmtt-10">MDMBC
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-69-14-2" style="text-align:left;">
+<!-- l. 92 --><p class="noindent"><span class="ec-lmr-10">Multidimensional
+  multiblock
+  clustering
+  of
+  binary
+  or
+  binarized
+  arrays.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-69-15-"><td class="td01" id="TBL-69-15-1" style="text-align:left;">
+<!-- l. 93 --><p class="noindent"><span class="ec-lmtt-10">ClosedNSets
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-69-15-2" style="text-align:left;">
+<!-- l. 93 --><p class="noindent"><span class="ec-lmr-10">All
+  closed
+  n-sets
+  of
+  a
+  binary
+  n-way
+  array
+  (Data-Peeler
+  principle).</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-69-16-"><td class="td01" id="TBL-69-16-1" style="text-align:left;">
+<!-- l. 94 --><p class="noindent"><span class="ec-lmtt-10">TensorBlockModel
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-69-16-2" style="text-align:left;">
+<!-- l. 94 --><p class="noindent"><span class="ec-lmr-10">Tensor
+  block
+  model:
+  every
+  mode
+  is
+  partitioned,
+  the
+  core
+  holds
+  block
+  means.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-69-17-"><td class="td01" id="TBL-69-17-1" style="text-align:left;">
+<!-- l. 95 --><p class="noindent"><span class="ec-lmtt-10">DeltaTrimax
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-69-17-2" style="text-align:left;">
+<!-- l. 95 --><p class="noindent"><span class="ec-lmr-10">delta-Trimax:
+  n-clusters
+  with
+  mean
+  squared
+  residue
+  below
+  delta.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-69-18-"><td class="td01" id="TBL-69-18-1" style="text-align:left;">
+<!-- l. 96 --><p class="noindent"><span class="ec-lmtt-10">slice_density
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-69-18-2" style="text-align:left;">
+<!-- l. 96 --><p class="noindent"><span class="ec-lmr-10">Density
+  of
+  ones
+  of
+  every
+  category
+  of
+  dimension
+  d
+  over
+  the
+  other
+  masks.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-69-21-"><td class="td01" id="TBL-69-21-1" style="text-align:left;">
+<!-- l. 97 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-69-22-"><td class="td01" id="TBL-69-22-1" style="text-align:left;">
+<!-- l. 97 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-69-23-"><td class="td01" id="TBL-69-23-1" style="text-align:left;">
+<!-- l. 97 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-69-11-"><td class="td01" colspan="2" id="TBL-69-11-1" style="text-align:left;"></td></tr><tr id="TBL-69-12-"><td class="td01" id="TBL-69-12-1" style="text-align:left;">
+<!-- l. 91 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-69-13-"><td class="td01" id="TBL-69-13-1" style="text-align:left;">
+<!-- l. 91 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 99 --><p class="noindent">
+</p>
+<h3 class="sectionHead" id="sec-A-10"><span class="titlemark">A.10   </span> <a id="x15-155000A.10"></a>Multi-block data: <span class="ec-lmtt-10x-x-109">biclustkit.models.multiblock</span></h3>
+<!-- l. 100 --><p class="noindent">
+<a id="x15-155001r10"></a></p> <!-- l. 101 --><div class="longtable"> <table class="longtable" id="TBL-70"><colgroup id="TBL-70-1g"><col id="TBL-70-1"/><col id="TBL-70-2"/></colgroup>
+<tr id="TBL-70-1-"><td class="td01" colspan="2" id="TBL-70-1-1" style="text-align:left;"></td></tr><tr id="TBL-70-2-"><td class="td01" id="TBL-70-2-1" style="text-align:left;">
+<!-- l. 101 --><p class="noindent"><span class="ec-lmr-10">Object</span> </p></td><td class="td10" id="TBL-70-2-2" style="text-align:left;">
+<!-- l. 101 --><p class="noindent"><span class="ec-lmr-10">Purpose</span> </p></td>
+</tr><tr id="TBL-70-3-"><td class="td01" colspan="2" id="TBL-70-3-1" style="text-align:left;"></td></tr><tr id="TBL-70-4-"><td class="td01" id="TBL-70-4-1" style="text-align:left;">
+<!-- l. 101 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-70-5-"><td class="td01" id="TBL-70-5-1" style="text-align:left;"> </td><td class="td10" id="TBL-70-5-2" style="text-align:left;">
+</td></tr>
+<tr id="TBL-70-14-"><td class="td01" id="TBL-70-14-1" style="text-align:left;">
+<!-- l. 102 --><p class="noindent"><span class="ec-lmtt-10">CLUSTATIS
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-70-14-2" style="text-align:left;">
+<!-- l. 102 --><p class="noindent"><span class="ec-lmr-10">Cluster
+  blocks
+  of
+  variables
+  measured
+  on
+  the
+  same
+  objects.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-70-15-"><td class="td01" id="TBL-70-15-1" style="text-align:left;">
+<!-- l. 103 --><p class="noindent"><span class="ec-lmtt-10">StatisRowClustering
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-70-15-2" style="text-align:left;">
+<!-- l. 103 --><p class="noindent"><span class="ec-lmr-10">Cluster
+  the
+  objects
+  on
+  the
+  STATIS
+  compromise
+  of
+  all
+  blocks
+  (Ward
+  linkage).</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-70-16-"><td class="td01" id="TBL-70-16-1" style="text-align:left;">
+<!-- l. 104 --><p class="noindent"><span class="ec-lmtt-10">LinkedBlocks
+</span><span class="ec-lmr-9">class</span> </p></td><td class="td10" id="TBL-70-16-2" style="text-align:left;">
+<!-- l. 104 --><p class="noindent"><span class="ec-lmr-10">Blocks
+  spanning
+  several
+  linked
+  tables
+  (multi-block
+  biclustering).</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-70-17-"><td class="td01" id="TBL-70-17-1" style="text-align:left;">
+<!-- l. 105 --><p class="noindent"><span class="ec-lmtt-10">rv_coefficient
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-70-17-2" style="text-align:left;">
+<!-- l. 105 --><p class="noindent"><span class="ec-lmr-10">RV
+  coefficient
+  of
+  two
+  tables
+  of
+  the
+  same
+  objects
+  (Escoufier
+  1973).</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-70-18-"><td class="td01" id="TBL-70-18-1" style="text-align:left;">
+<!-- l. 106 --><p class="noindent"><span class="ec-lmtt-10">statis_compromise
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-70-18-2" style="text-align:left;">
+<!-- l. 106 --><p class="noindent"><span class="ec-lmr-10">STATIS
+  compromise:
+  weights
+  =
+  first
+  eigenvector
+  of
+  the
+  RV
+  matrix.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-70-21-"><td class="td01" id="TBL-70-21-1" style="text-align:left;">
+<!-- l. 107 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-70-22-"><td class="td01" id="TBL-70-22-1" style="text-align:left;">
+<!-- l. 107 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-70-23-"><td class="td01" id="TBL-70-23-1" style="text-align:left;">
+<!-- l. 107 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-70-11-"><td class="td01" colspan="2" id="TBL-70-11-1" style="text-align:left;"></td></tr><tr id="TBL-70-12-"><td class="td01" id="TBL-70-12-1" style="text-align:left;">
+<!-- l. 101 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-70-13-"><td class="td01" id="TBL-70-13-1" style="text-align:left;">
+<!-- l. 101 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 109 --><p class="noindent">
+</p>
+<h3 class="sectionHead" id="sec-A-11"><span class="titlemark">A.11   </span> <a id="x15-156000A.11"></a>Selecting blocks: <span class="ec-lmtt-10x-x-109">biclustkit.select</span></h3>
+<!-- l. 110 --><p class="noindent">
+<a id="x15-156001r11"></a></p> <!-- l. 111 --><div class="longtable"> <table class="longtable" id="TBL-71"><colgroup id="TBL-71-1g"><col id="TBL-71-1"/><col id="TBL-71-2"/></colgroup>
+<tr id="TBL-71-1-"><td class="td01" colspan="2" id="TBL-71-1-1" style="text-align:left;"></td></tr><tr id="TBL-71-2-"><td class="td01" id="TBL-71-2-1" style="text-align:left;">
+<!-- l. 111 --><p class="noindent"><span class="ec-lmr-10">Object</span> </p></td><td class="td10" id="TBL-71-2-2" style="text-align:left;">
+<!-- l. 111 --><p class="noindent"><span class="ec-lmr-10">Purpose</span> </p></td>
+</tr><tr id="TBL-71-3-"><td class="td01" colspan="2" id="TBL-71-3-1" style="text-align:left;"></td></tr><tr id="TBL-71-4-"><td class="td01" id="TBL-71-4-1" style="text-align:left;">
+<!-- l. 111 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-71-5-"><td class="td01" id="TBL-71-5-1" style="text-align:left;"> </td><td class="td10" id="TBL-71-5-2" style="text-align:left;">
+</td></tr>
+<tr id="TBL-71-14-"><td class="td01" id="TBL-71-14-1" style="text-align:left;">
+<!-- l. 112 --><p class="noindent"><span class="ec-lmtt-10">remove_contained
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-71-14-2" style="text-align:left;">
+<!-- l. 112 --><p class="noindent"> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-71-15-"><td class="td01" id="TBL-71-15-1" style="text-align:left;">
+<!-- l. 113 --><p class="noindent"><span class="ec-lmtt-10">merge_similar
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-71-15-2" style="text-align:left;">
+<!-- l. 113 --><p class="noindent"><span class="ec-lmr-10">Greedily
+  merge
+  blocks
+  whose
+  cell
+  Jaccard
+  similarity
+  is
+  &gt;=
+  threshold.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-71-16-"><td class="td01" id="TBL-71-16-1" style="text-align:left;">
+<!-- l. 114 --><p class="noindent"><span class="ec-lmtt-10">aggregate_patterns
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-71-16-2" style="text-align:left;">
+<!-- l. 114 --><p class="noindent"><span class="ec-lmr-10">Merge
+  similar
+  patterns,
+  then
+  remove
+  contained
+  ones;
+  score
+  =
+  size
+  x
+  purity.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-71-17-"><td class="td01" id="TBL-71-17-1" style="text-align:left;">
+<!-- l. 115 --><p class="noindent"><span class="ec-lmtt-10">greedy_tiling
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-71-17-2" style="text-align:left;">
+<!-- l. 115 --><p class="noindent"><span class="ec-lmr-10">Choose
+  blocks
+  one
+  by
+  one,
+  each
+  time
+  the
+  one
+  adding
+  most
+  uncovered
+  cells.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-71-18-"><td class="td01" id="TBL-71-18-1" style="text-align:left;">
+<!-- l. 116 --><p class="noindent"><span class="ec-lmtt-10">mdl_tiling
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-71-18-2" style="text-align:left;">
+<!-- l. 116 --><p class="noindent"><span class="ec-lmr-10">Select
+  tiles
+  that
+  reduce
+  the
+  total
+  description
+  length
+  of
+  a
+  binary
+  array.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-71-19-"><td class="td01" id="TBL-71-19-1" style="text-align:left;">
+<!-- l. 117 --><p class="noindent"><span class="ec-lmtt-10">filter_blocks
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-71-19-2" style="text-align:left;">
+<!-- l. 117 --><p class="noindent"> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-71-22-"><td class="td01" id="TBL-71-22-1" style="text-align:left;">
+<!-- l. 118 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-71-23-"><td class="td01" id="TBL-71-23-1" style="text-align:left;">
+<!-- l. 118 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-71-24-"><td class="td01" id="TBL-71-24-1" style="text-align:left;">
+<!-- l. 118 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-71-11-"><td class="td01" colspan="2" id="TBL-71-11-1" style="text-align:left;"></td></tr><tr id="TBL-71-12-"><td class="td01" id="TBL-71-12-1" style="text-align:left;">
+<!-- l. 111 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-71-13-"><td class="td01" id="TBL-71-13-1" style="text-align:left;">
+<!-- l. 111 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 120 --><p class="noindent">
+</p>
+<h3 class="sectionHead" id="sec-A-12"><span class="titlemark">A.12   </span> <a id="x15-157000A.12"></a>Measures: <span class="ec-lmtt-10x-x-109">biclustkit.metrics</span></h3>
+<!-- l. 121 --><p class="noindent">
+<a id="x15-157001r12"></a></p> <!-- l. 122 --><div class="longtable"> <table class="longtable" id="TBL-72"><colgroup id="TBL-72-1g"><col id="TBL-72-1"/><col id="TBL-72-2"/></colgroup>
+<tr id="TBL-72-1-"><td class="td01" colspan="2" id="TBL-72-1-1" style="text-align:left;"></td></tr><tr id="TBL-72-2-"><td class="td01" id="TBL-72-2-1" style="text-align:left;">
+<!-- l. 122 --><p class="noindent"><span class="ec-lmr-10">Object</span> </p></td><td class="td10" id="TBL-72-2-2" style="text-align:left;">
+<!-- l. 122 --><p class="noindent"><span class="ec-lmr-10">Purpose</span> </p></td>
+</tr><tr id="TBL-72-3-"><td class="td01" colspan="2" id="TBL-72-3-1" style="text-align:left;"></td></tr><tr id="TBL-72-4-"><td class="td01" id="TBL-72-4-1" style="text-align:left;">
+<!-- l. 122 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-72-5-"><td class="td01" id="TBL-72-5-1" style="text-align:left;"> </td><td class="td10" id="TBL-72-5-2" style="text-align:left;">
+</td></tr>
+<tr id="TBL-72-14-"><td class="td01" id="TBL-72-14-1" style="text-align:left;">
+<!-- l. 123 --><p class="noindent"><span class="ec-lmtt-10">jaccard_matrix
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-72-14-2" style="text-align:left;">
+<!-- l. 123 --><p class="noindent"><span class="ec-lmr-10">|A|
+  x
+  |B|
+  cell-level
+  Jaccard
+  similarities.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-72-15-"><td class="td01" id="TBL-72-15-1" style="text-align:left;">
+<!-- l. 124 --><p class="noindent"><span class="ec-lmtt-10">match_score
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-72-15-2" style="text-align:left;">
+<!-- l. 124 --><p class="noindent"><span class="ec-lmr-10">Average
+  over
+  the
+  blocks
+  of
+  A
+  of
+  the
+  best
+  Jaccard
+  match
+  in
+  B.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-72-16-"><td class="td01" id="TBL-72-16-1" style="text-align:left;">
+<!-- l. 125 --><p class="noindent"><span class="ec-lmtt-10">recovery
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-72-16-2" style="text-align:left;">
+<!-- l. 125 --><p class="noindent"><span class="ec-lmr-10">How
+  well
+  the
+  reference
+  blocks
+  are
+  recovered
+  by
+  the
+  found
+  ones.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-72-17-"><td class="td01" id="TBL-72-17-1" style="text-align:left;">
+<!-- l. 126 --><p class="noindent"><span class="ec-lmtt-10">relevance
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-72-17-2" style="text-align:left;">
+<!-- l. 126 --><p class="noindent"><span class="ec-lmr-10">How
+  relevant
+  the
+  found
+  blocks
+  are
+  (do
+  they
+  match
+  some
+  reference
+  block?).</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-72-18-"><td class="td01" id="TBL-72-18-1" style="text-align:left;">
+<!-- l. 127 --><p class="noindent"><span class="ec-lmtt-10">consensus
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-72-18-2" style="text-align:left;">
+<!-- l. 127 --><p class="noindent"><span class="ec-lmr-10">Hungarian-matched
+  average
+  Jaccard;
+  penalises
+  extra
+  or
+  missing
+  blocks.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-72-19-"><td class="td01" id="TBL-72-19-1" style="text-align:left;">
+<!-- l. 128 --><p class="noindent"><span class="ec-lmtt-10">clustering_error
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-72-19-2" style="text-align:left;">
+<!-- l. 128 --><p class="noindent"><span class="ec-lmr-10">1
+  -
+  CE:
+  matched
+  intersection
+  over
+  the
+  union
+  with
+  multiplicities.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-72-20-"><td class="td01" id="TBL-72-20-1" style="text-align:left;">
+<!-- l. 129 --><p class="noindent"><span class="ec-lmtt-10">rnia
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-72-20-2" style="text-align:left;">
+<!-- l. 129 --><p class="noindent"><span class="ec-lmr-10">1
+  -
+  relative
+  non-intersecting
+  area.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-72-21-"><td class="td01" id="TBL-72-21-1" style="text-align:left;">
+<!-- l. 130 --><p class="noindent"><span class="ec-lmtt-10">cell_precision_recall
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-72-21-2" style="text-align:left;">
+<!-- l. 130 --><p class="noindent"><span class="ec-lmr-10">Cell-level
+  precision,
+  recall
+  and
+  F1
+  of
+  the
+  union
+  of
+  the
+  blocks.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-72-22-"><td class="td01" id="TBL-72-22-1" style="text-align:left;">
+<!-- l. 131 --><p class="noindent"><span class="ec-lmtt-10">fuzzy_jaccard
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-72-22-2" style="text-align:left;">
+<!-- l. 131 --><p class="noindent"><span class="ec-lmr-10">Sum-min
+  /
+  sum-max
+  similarity
+  of
+  the
+  cell
+  weights
+  of
+  two
+  (fuzzy)
+  blocks.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-72-23-"><td class="td01" id="TBL-72-23-1" style="text-align:left;">
+<!-- l. 132 --><p class="noindent"><span class="ec-lmtt-10">fuzzy_recovery
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-72-23-2" style="text-align:left;">
+<!-- l. 132 --><p class="noindent"> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-72-24-"><td class="td01" id="TBL-72-24-1" style="text-align:left;">
+<!-- l. 133 --><p class="noindent"><span class="ec-lmtt-10">external_report
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-72-24-2" style="text-align:left;">
+<!-- l. 133 --><p class="noindent"><span class="ec-lmr-10">All
+  external
+  measures
+  in
+  one
+  dictionary.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-72-25-"><td class="td01" id="TBL-72-25-1" style="text-align:left;">
+<!-- l. 134 --><p class="noindent"><span class="ec-lmtt-10">msr
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-72-25-2" style="text-align:left;">
+<!-- l. 134 --><p class="noindent"><span class="ec-lmr-10">Mean
+  squared
+  residue
+  of
+  the
+  additive
+  model
+  (0
+  for
+  a
+  perfect
+  shift
+  pattern).</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-72-26-"><td class="td01" id="TBL-72-26-1" style="text-align:left;">
+<!-- l. 135 --><p class="noindent"><span class="ec-lmtt-10">scaling_msr
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-72-26-2" style="text-align:left;">
+<!-- l. 135 --><p class="noindent"><span class="ec-lmr-10">MSR
+  on
+  the
+  log
+  scale:
+  0
+  for
+  a
+  perfect
+  multiplicative
+  (scaling)
+  pattern.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-72-27-"><td class="td01" id="TBL-72-27-1" style="text-align:left;">
+<!-- l. 136 --><p class="noindent"><span class="ec-lmtt-10">variance
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-72-27-2" style="text-align:left;">
+<!-- l. 136 --><p class="noindent"> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-72-28-"><td class="td01" id="TBL-72-28-1" style="text-align:left;">
+<!-- l. 137 --><p class="noindent"><span class="ec-lmtt-10">purity
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-72-28-2" style="text-align:left;">
+<!-- l. 137 --><p class="noindent"><span class="ec-lmr-10">Share
+  of
+  block
+  cells
+  equal
+  to
+  value
+  (binary
+  data:
+  density
+  of
+  ones).</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-72-29-"><td class="td01" id="TBL-72-29-1" style="text-align:left;">
+<!-- l. 138 --><p class="noindent"><span class="ec-lmtt-10">entropy
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-72-29-2" style="text-align:left;">
+<!-- l. 138 --><p class="noindent"><span class="ec-lmr-10">Shannon
+  entropy
+  (bits)
+  of
+  the
+  cell
+  values
+  of
+  a
+  discrete
+  block.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-72-30-"><td class="td01" id="TBL-72-30-1" style="text-align:left;">
+<!-- l. 139 --><p class="noindent"><span class="ec-lmtt-10">order_score
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-72-30-2" style="text-align:left;">
+<!-- l. 139 --><p class="noindent"><span class="ec-lmr-10">Average
+  Kendall-type
+  agreement
+  of
+  row
+  orderings
+  with
+  the
+  consensus
+  order
+  (2-D).</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-72-31-"><td class="td01" id="TBL-72-31-1" style="text-align:left;">
+<!-- l. 140 --><p class="noindent"><span class="ec-lmtt-10">coverage
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-72-31-2" style="text-align:left;">
+<!-- l. 140 --><p class="noindent"> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-72-32-"><td class="td01" id="TBL-72-32-1" style="text-align:left;">
+<!-- l. 141 --><p class="noindent"><span class="ec-lmtt-10">internal_report
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-72-32-2" style="text-align:left;">
+<!-- l. 141 --><p class="noindent"><span class="ec-lmr-10">DataFrame
+  of
+  internal
+  measures,
+  one
+  row
+  per
+  block.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-72-35-"><td class="td01" id="TBL-72-35-1" style="text-align:left;">
+<!-- l. 142 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-72-36-"><td class="td01" id="TBL-72-36-1" style="text-align:left;">
+<!-- l. 142 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-72-37-"><td class="td01" id="TBL-72-37-1" style="text-align:left;">
+<!-- l. 142 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-72-11-"><td class="td01" colspan="2" id="TBL-72-11-1" style="text-align:left;"></td></tr><tr id="TBL-72-12-"><td class="td01" id="TBL-72-12-1" style="text-align:left;">
+<!-- l. 122 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-72-13-"><td class="td01" id="TBL-72-13-1" style="text-align:left;">
+<!-- l. 122 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 144 --><p class="noindent">
+</p>
+<h3 class="sectionHead" id="sec-A-13"><span class="titlemark">A.13   </span> <a id="x15-158000A.13"></a>Significance and stability: <span class="ec-lmtt-10x-x-109">biclustkit.significance</span></h3>
+<!-- l. 145 --><p class="noindent">
+<a id="x15-158001r13"></a></p> <!-- l. 146 --><div class="longtable"> <table class="longtable" id="TBL-73"><colgroup id="TBL-73-1g"><col id="TBL-73-1"/><col id="TBL-73-2"/></colgroup>
+<tr id="TBL-73-1-"><td class="td01" colspan="2" id="TBL-73-1-1" style="text-align:left;"></td></tr><tr id="TBL-73-2-"><td class="td01" id="TBL-73-2-1" style="text-align:left;">
+<!-- l. 146 --><p class="noindent"><span class="ec-lmr-10">Object</span> </p></td><td class="td10" id="TBL-73-2-2" style="text-align:left;">
+<!-- l. 146 --><p class="noindent"><span class="ec-lmr-10">Purpose</span> </p></td>
+</tr><tr id="TBL-73-3-"><td class="td01" colspan="2" id="TBL-73-3-1" style="text-align:left;"></td></tr><tr id="TBL-73-4-"><td class="td01" id="TBL-73-4-1" style="text-align:left;">
+<!-- l. 146 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-73-5-"><td class="td01" id="TBL-73-5-1" style="text-align:left;"> </td><td class="td10" id="TBL-73-5-2" style="text-align:left;">
+</td></tr>
+<tr id="TBL-73-14-"><td class="td01" id="TBL-73-14-1" style="text-align:left;">
+<!-- l. 147 --><p class="noindent"><span class="ec-lmtt-10">dimension_tests
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-73-14-2" style="text-align:left;">
+<!-- l. 147 --><p class="noindent"><span class="ec-lmr-10">Dimension-wise
+  t-
+  and
+  F-tests
+  of
+  every
+  block.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-73-15-"><td class="td01" id="TBL-73-15-1" style="text-align:left;">
+<!-- l. 148 --><p class="noindent"><span class="ec-lmtt-10">permutation_test
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-73-15-2" style="text-align:left;">
+<!-- l. 148 --><p class="noindent"><span class="ec-lmr-10">Permutation
+  p-value
+  of
+  a
+  block
+  statistic.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-73-16-"><td class="td01" id="TBL-73-16-1" style="text-align:left;">
+<!-- l. 149 --><p class="noindent"><span class="ec-lmtt-10">bootstrap_stability
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-73-16-2" style="text-align:left;">
+<!-- l. 149 --><p class="noindent"><span class="ec-lmr-10">Average
+  best
+  Jaccard
+  match
+  of
+  every
+  block
+  across
+  refits
+  on
+  subsamples.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-73-17-"><td class="td01" id="TBL-73-17-1" style="text-align:left;">
+<!-- l. 150 --><p class="noindent"><span class="ec-lmtt-10">adjust_pvalues
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-73-17-2" style="text-align:left;">
+<!-- l. 150 --><p class="noindent"><span class="ec-lmr-10">Bonferroni
+  or
+  Benjamini-Hochberg
+  adjusted
+  p-values.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-73-20-"><td class="td01" id="TBL-73-20-1" style="text-align:left;">
+<!-- l. 151 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-73-21-"><td class="td01" id="TBL-73-21-1" style="text-align:left;">
+<!-- l. 151 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-73-22-"><td class="td01" id="TBL-73-22-1" style="text-align:left;">
+<!-- l. 151 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-73-11-"><td class="td01" colspan="2" id="TBL-73-11-1" style="text-align:left;"></td></tr><tr id="TBL-73-12-"><td class="td01" id="TBL-73-12-1" style="text-align:left;">
+<!-- l. 146 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-73-13-"><td class="td01" id="TBL-73-13-1" style="text-align:left;">
+<!-- l. 146 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 153 --><p class="noindent">
+</p>
+<h3 class="sectionHead" id="sec-A-14"><span class="titlemark">A.14   </span> <a id="x15-159000A.14"></a>Benchmarks: <span class="ec-lmtt-10x-x-109">biclustkit.benchmark</span></h3>
+<!-- l. 154 --><p class="noindent">
+<a id="x15-159001r14"></a></p> <!-- l. 155 --><div class="longtable"> <table class="longtable" id="TBL-74"><colgroup id="TBL-74-1g"><col id="TBL-74-1"/><col id="TBL-74-2"/></colgroup>
+<tr id="TBL-74-1-"><td class="td01" colspan="2" id="TBL-74-1-1" style="text-align:left;"></td></tr><tr id="TBL-74-2-"><td class="td01" id="TBL-74-2-1" style="text-align:left;">
+<!-- l. 155 --><p class="noindent"><span class="ec-lmr-10">Object</span> </p></td><td class="td10" id="TBL-74-2-2" style="text-align:left;">
+<!-- l. 155 --><p class="noindent"><span class="ec-lmr-10">Purpose</span> </p></td>
+</tr><tr id="TBL-74-3-"><td class="td01" colspan="2" id="TBL-74-3-1" style="text-align:left;"></td></tr><tr id="TBL-74-4-"><td class="td01" id="TBL-74-4-1" style="text-align:left;">
+<!-- l. 155 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-74-5-"><td class="td01" id="TBL-74-5-1" style="text-align:left;"> </td><td class="td10" id="TBL-74-5-2" style="text-align:left;">
+</td></tr>
+<tr id="TBL-74-14-"><td class="td01" id="TBL-74-14-1" style="text-align:left;">
+<!-- l. 156 --><p class="noindent"><span class="ec-lmtt-10">run_benchmark
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-74-14-2" style="text-align:left;">
+<!-- l. 156 --><p class="noindent"><span class="ec-lmr-10">Fit
+  every
+  estimator
+  on
+  every
+  data
+  set.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-74-15-"><td class="td01" id="TBL-74-15-1" style="text-align:left;">
+<!-- l. 157 --><p class="noindent"><span class="ec-lmtt-10">srd
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-74-15-2" style="text-align:left;">
+<!-- l. 157 --><p class="noindent"><span class="ec-lmr-10">Sum
+  of
+  ranking
+  differences.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-74-16-"><td class="td01" id="TBL-74-16-1" style="text-align:left;">
+<!-- l. 158 --><p class="noindent"><span class="ec-lmtt-10">srd_ranking
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-74-16-2" style="text-align:left;">
+<!-- l. 158 --><p class="noindent"><span class="ec-lmr-10">SRD
+  ranking
+  of
+  the
+  methods
+  from
+  a
+  run_benchmark
+  table.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-74-17-"><td class="td01" id="TBL-74-17-1" style="text-align:left;">
+<!-- l. 159 --><p class="noindent"><span class="ec-lmtt-10">benchmark_suite
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-74-17-2" style="text-align:left;">
+<!-- l. 159 --><p class="noindent"><span class="ec-lmr-10">A
+  list
+  of
+  (name,
+  X,
+  truth)
+  synthetic
+  data
+  sets
+  with
+  planted
+  blocks.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-74-20-"><td class="td01" id="TBL-74-20-1" style="text-align:left;">
+<!-- l. 160 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-74-21-"><td class="td01" id="TBL-74-21-1" style="text-align:left;">
+<!-- l. 160 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-74-22-"><td class="td01" id="TBL-74-22-1" style="text-align:left;">
+<!-- l. 160 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-74-11-"><td class="td01" colspan="2" id="TBL-74-11-1" style="text-align:left;"></td></tr><tr id="TBL-74-12-"><td class="td01" id="TBL-74-12-1" style="text-align:left;">
+<!-- l. 155 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-74-13-"><td class="td01" id="TBL-74-13-1" style="text-align:left;">
+<!-- l. 155 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 162 --><p class="noindent">
+</p>
+<h3 class="sectionHead" id="sec-A-15"><span class="titlemark">A.15   </span> <a id="x15-160000A.15"></a>Data: <span class="ec-lmtt-10x-x-109">biclustkit.datasets</span></h3>
+<!-- l. 163 --><p class="noindent">
+<a id="x15-160001r15"></a></p> <!-- l. 164 --><div class="longtable"> <table class="longtable" id="TBL-75"><colgroup id="TBL-75-1g"><col id="TBL-75-1"/><col id="TBL-75-2"/></colgroup>
+<tr id="TBL-75-1-"><td class="td01" colspan="2" id="TBL-75-1-1" style="text-align:left;"></td></tr><tr id="TBL-75-2-"><td class="td01" id="TBL-75-2-1" style="text-align:left;">
+<!-- l. 164 --><p class="noindent"><span class="ec-lmr-10">Object</span> </p></td><td class="td10" id="TBL-75-2-2" style="text-align:left;">
+<!-- l. 164 --><p class="noindent"><span class="ec-lmr-10">Purpose</span> </p></td>
+</tr><tr id="TBL-75-3-"><td class="td01" colspan="2" id="TBL-75-3-1" style="text-align:left;"></td></tr><tr id="TBL-75-4-"><td class="td01" id="TBL-75-4-1" style="text-align:left;">
+<!-- l. 164 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-75-5-"><td class="td01" id="TBL-75-5-1" style="text-align:left;"> </td><td class="td10" id="TBL-75-5-2" style="text-align:left;">
+</td></tr>
+<tr id="TBL-75-14-"><td class="td01" id="TBL-75-14-1" style="text-align:left;">
+<!-- l. 165 --><p class="noindent"><span class="ec-lmtt-10">make_planted_blocks
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-75-14-2" style="text-align:left;">
+<!-- l. 165 --><p class="noindent"><span class="ec-lmr-10">Plant
+  n_blocks
+  blocks
+  in
+  an
+  array
+  of
+  the
+  given
+  shape.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-75-15-"><td class="td01" id="TBL-75-15-1" style="text-align:left;">
+<!-- l. 166 --><p class="noindent"><span class="ec-lmtt-10">make_fuzzy_blocks
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-75-15-2" style="text-align:left;">
+<!-- l. 166 --><p class="noindent"><span class="ec-lmr-10">Blocks
+  with
+  graded
+  memberships.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-75-16-"><td class="td01" id="TBL-75-16-1" style="text-align:left;">
+<!-- l. 167 --><p class="noindent"><span class="ec-lmtt-10">make_linked_tables
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-75-16-2" style="text-align:left;">
+<!-- l. 167 --><p class="noindent"><span class="ec-lmr-10">Binary
+  linked
+  tables
+  with
+  planted
+  blocks
+  spanning
+  several
+  relations.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-75-17-"><td class="td01" id="TBL-75-17-1" style="text-align:left;">
+<!-- l. 168 --><p class="noindent"><span class="ec-lmtt-10">make_toy
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-75-17-2" style="text-align:left;">
+<!-- l. 168 --><p class="noindent"><span class="ec-lmr-10">The
+  8
+  x
+  6
+  binary
+  teaching
+  example
+  of
+  the
+  book:
+  two
+  overlapping
+  blocks.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-75-18-"><td class="td01" id="TBL-75-18-1" style="text-align:left;">
+<!-- l. 169 --><p class="noindent"><span class="ec-lmtt-10">load_southern_women
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-75-18-2" style="text-align:left;">
+<!-- l. 169 --><p class="noindent"><span class="ec-lmr-10">Davis’
+  Southern
+  Women:
+  18
+  women
+  x
+  14
+  social
+  events
+  (binary).</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-75-19-"><td class="td01" id="TBL-75-19-1" style="text-align:left;">
+<!-- l. 170 --><p class="noindent"><span class="ec-lmtt-10">load_les_miserables
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-75-19-2" style="text-align:left;">
+<!-- l. 170 --><p class="noindent"><span class="ec-lmr-10">Co-appearance
+  weights
+  of
+  the
+  characters
+  of
+  Les
+  Miserables
+  (77
+  x
+  77).</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-75-20-"><td class="td01" id="TBL-75-20-1" style="text-align:left;">
+<!-- l. 171 --><p class="noindent"><span class="ec-lmtt-10">long_to_tensor
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-75-20-2" style="text-align:left;">
+<!-- l. 171 --><p class="noindent"><span class="ec-lmr-10">Pivot
+  a
+  long
+  table
+  into
+  an
+  n-dimensional
+  array.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-75-21-"><td class="td01" id="TBL-75-21-1" style="text-align:left;">
+<!-- l. 172 --><p class="noindent"><span class="ec-lmtt-10">load_leiden
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-75-21-2" style="text-align:left;">
+<!-- l. 172 --><p class="noindent"><span class="ec-lmr-10">Leiden
+  Ranking
+  as
+  an
+  institution
+  x
+  indicator
+  x
+  field
+  x
+  period
+  tensor.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-75-22-"><td class="td01" id="TBL-75-22-1" style="text-align:left;">
+<!-- l. 173 --><p class="noindent"><span class="ec-lmtt-10">load_erasmus
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-75-22-2" style="text-align:left;">
+<!-- l. 173 --><p class="noindent"><span class="ec-lmr-10">Erasmus
+  mobility
+  network
+  (Scientific
+  Data,
+  2020)
+  as
+  a
+  sender
+  x
+  receiver
+  x
+  period
+  tensor.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-75-23-"><td class="td01" id="TBL-75-23-1" style="text-align:left;">
+<!-- l. 174 --><p class="noindent"><span class="ec-lmtt-10">load_event_log
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-75-23-2" style="text-align:left;">
+<!-- l. 174 --><p class="noindent"><span class="ec-lmr-10">Case
+  x
+  event
+  occurrence
+  matrix
+  from
+  an
+  event
+  log
+  (alarm,
+  click-stream).</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-75-24-"><td class="td01" id="TBL-75-24-1" style="text-align:left;">
+<!-- l. 175 --><p class="noindent"><span class="ec-lmtt-10">data_home
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-75-24-2" style="text-align:left;">
+<!-- l. 175 --><p class="noindent"><span class="ec-lmr-10">Folder
+  of
+  the
+  download
+  cache
+  ($BICLUSTKIT_DATA
+  or
+  ~/biclustkit_data).</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-75-25-"><td class="td01" id="TBL-75-25-1" style="text-align:left;">
+<!-- l. 176 --><p class="noindent"><span class="ec-lmtt-10">load_yeast_tavazoie
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-75-25-2" style="text-align:left;">
+<!-- l. 176 --><p class="noindent"><span class="ec-lmr-10">Yeast
+  cell-cycle
+  expression
+  data
+  of
+  Tavazoie
+  et
+  al.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-75-26-"><td class="td01" id="TBL-75-26-1" style="text-align:left;">
+<!-- l. 177 --><p class="noindent"><span class="ec-lmtt-10">load_cancer_benchmark
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-75-26-2" style="text-align:left;">
+<!-- l. 177 --><p class="noindent"><span class="ec-lmr-10">One
+  of
+  the
+  35
+  cancer
+  expression
+  sets
+  of
+  de
+  Souto
+  et
+  al.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-75-27-"><td class="td01" id="TBL-75-27-1" style="text-align:left;">
+<!-- l. 178 --><p class="noindent"><span class="ec-lmtt-10">CANCER_BENCHMARK
+</span><span class="ec-lmr-9">constant</span> </p></td><td class="td10" id="TBL-75-27-2" style="text-align:left;">
+<!-- l. 178 --><p class="noindent"> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-75-28-"><td class="td01" id="TBL-75-28-1" style="text-align:left;">
+<!-- l. 179 --><p class="noindent"><span class="ec-lmtt-10">load_leiden_2026
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-75-28-2" style="text-align:left;">
+<!-- l. 179 --><p class="noindent"><span class="ec-lmr-10">CWTS
+  Leiden
+  Ranking
+  Open
+  Edition
+  2026,
+  bundled
+  extract
+  (CC0).</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-75-29-"><td class="td01" id="TBL-75-29-1" style="text-align:left;">
+<!-- l. 180 --><p class="noindent"><span class="ec-lmtt-10">LEIDEN_INDICATORS
+</span><span class="ec-lmr-9">constant</span> </p></td><td class="td10" id="TBL-75-29-2" style="text-align:left;">
+<!-- l. 180 --><p class="noindent"> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-75-32-"><td class="td01" id="TBL-75-32-1" style="text-align:left;">
+<!-- l. 181 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-75-33-"><td class="td01" id="TBL-75-33-1" style="text-align:left;">
+<!-- l. 181 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-75-34-"><td class="td01" id="TBL-75-34-1" style="text-align:left;">
+<!-- l. 181 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-75-11-"><td class="td01" colspan="2" id="TBL-75-11-1" style="text-align:left;"></td></tr><tr id="TBL-75-12-"><td class="td01" id="TBL-75-12-1" style="text-align:left;">
+<!-- l. 164 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-75-13-"><td class="td01" id="TBL-75-13-1" style="text-align:left;">
+<!-- l. 164 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 183 --><p class="noindent">
+</p>
+<h3 class="sectionHead" id="sec-A-16"><span class="titlemark">A.16   </span> <a id="x15-161000A.16"></a>Figures: <span class="ec-lmtt-10x-x-109">biclustkit.viz</span></h3>
+<!-- l. 184 --><p class="noindent">
+<a id="x15-161001r16"></a></p> <!-- l. 185 --><div class="longtable"> <table class="longtable" id="TBL-76"><colgroup id="TBL-76-1g"><col id="TBL-76-1"/><col id="TBL-76-2"/></colgroup>
+<tr id="TBL-76-1-"><td class="td01" colspan="2" id="TBL-76-1-1" style="text-align:left;"></td></tr><tr id="TBL-76-2-"><td class="td01" id="TBL-76-2-1" style="text-align:left;">
+<!-- l. 185 --><p class="noindent"><span class="ec-lmr-10">Object</span> </p></td><td class="td10" id="TBL-76-2-2" style="text-align:left;">
+<!-- l. 185 --><p class="noindent"><span class="ec-lmr-10">Purpose</span> </p></td>
+</tr><tr id="TBL-76-3-"><td class="td01" colspan="2" id="TBL-76-3-1" style="text-align:left;"></td></tr><tr id="TBL-76-4-"><td class="td01" id="TBL-76-4-1" style="text-align:left;">
+<!-- l. 185 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-76-5-"><td class="td01" id="TBL-76-5-1" style="text-align:left;"> </td><td class="td10" id="TBL-76-5-2" style="text-align:left;">
+</td></tr>
+<tr id="TBL-76-14-"><td class="td01" id="TBL-76-14-1" style="text-align:left;">
+<!-- l. 186 --><p class="noindent"><span class="ec-lmtt-10">plot_bigraph
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-76-14-2" style="text-align:left;">
+<!-- l. 186 --><p class="noindent"><span class="ec-lmr-10">A
+  binary
+  matrix
+  as
+  a
+  bipartite
+  graph,
+  with
+  the
+  links
+  of
+  every
+  block
+  coloured.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-76-15-"><td class="td01" id="TBL-76-15-1" style="text-align:left;">
+<!-- l. 187 --><p class="noindent"><span class="ec-lmtt-10">block_order
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-76-15-2" style="text-align:left;">
+<!-- l. 187 --><p class="noindent"><span class="ec-lmr-10">Orders
+  of
+  the
+  categories
+  that
+  bring
+  block
+  members
+  next
+  to
+  each
+  other.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-76-16-"><td class="td01" id="TBL-76-16-1" style="text-align:left;">
+<!-- l. 188 --><p class="noindent"><span class="ec-lmtt-10">plot_blocks
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-76-16-2" style="text-align:left;">
+<!-- l. 188 --><p class="noindent"><span class="ec-lmr-10">Heatmap
+  of
+  a
+  matrix
+  with
+  the
+  blocks
+  overlaid
+  in
+  colour
+  (overlaps
+  blend).</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-76-17-"><td class="td01" id="TBL-76-17-1" style="text-align:left;">
+<!-- l. 189 --><p class="noindent"><span class="ec-lmtt-10">plot_profiles
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-76-17-2" style="text-align:left;">
+<!-- l. 189 --><p class="noindent"><span class="ec-lmr-10">Parallel-coordinate
+  profiles
+  of
+  the
+  block
+  rows
+  over
+  all
+  columns
+  (block
+  columns
+  shaded).</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-76-18-"><td class="td01" id="TBL-76-18-1" style="text-align:left;">
+<!-- l. 190 --><p class="noindent"><span class="ec-lmtt-10">plot_memberships
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-76-18-2" style="text-align:left;">
+<!-- l. 190 --><p class="noindent"><span class="ec-lmr-10">Bar
+  charts
+  of
+  the
+  (fuzzy)
+  memberships
+  of
+  a
+  block,
+  one
+  panel
+  per
+  dimension.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-76-19-"><td class="td01" id="TBL-76-19-1" style="text-align:left;">
+<!-- l. 191 --><p class="noindent"><span class="ec-lmtt-10">plot_overlap
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-76-19-2" style="text-align:left;">
+<!-- l. 191 --><p class="noindent"><span class="ec-lmr-10">Heatmap
+  of
+  the
+  pairwise
+  cell-level
+  Jaccard
+  similarities
+  of
+  the
+  blocks.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-76-20-"><td class="td01" id="TBL-76-20-1" style="text-align:left;">
+<!-- l. 192 --><p class="noindent"><span class="ec-lmtt-10">plot_tensor_block
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-76-20-2" style="text-align:left;">
+<!-- l. 192 --><p class="noindent"><span class="ec-lmr-10">Show
+  an
+  n-way
+  block:
+  the
+  sub-matrix
+  of
+  two
+  dimensions
+  averaged
+  over
+  the
+  others.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-76-21-"><td class="td01" id="TBL-76-21-1" style="text-align:left;">
+<!-- l. 193 --><p class="noindent"><span class="ec-lmtt-10">to_hypergraph
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-76-21-2" style="text-align:left;">
+<!-- l. 193 --><p class="noindent"><span class="ec-lmr-10">Blocks
+  as
+  hyperedges
+  over
+  the
+  categories
+  of
+  dimension
+  dim.</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-76-22-"><td class="td01" id="TBL-76-22-1" style="text-align:left;">
+<!-- l. 194 --><p class="noindent"><span class="ec-lmtt-10">plot_lattice
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-76-22-2" style="text-align:left;">
+<!-- l. 194 --><p class="noindent"><span class="ec-lmr-10">Hasse
+  diagram
+  of
+  the
+  containment
+  order
+  of
+  the
+  blocks
+  (concept
+  lattice
+  for
+  closed
+  patterns).</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-76-25-"><td class="td01" id="TBL-76-25-1" style="text-align:left;">
+<!-- l. 195 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-76-26-"><td class="td01" id="TBL-76-26-1" style="text-align:left;">
+<!-- l. 195 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-76-27-"><td class="td01" id="TBL-76-27-1" style="text-align:left;">
+<!-- l. 195 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-76-11-"><td class="td01" colspan="2" id="TBL-76-11-1" style="text-align:left;"></td></tr><tr id="TBL-76-12-"><td class="td01" id="TBL-76-12-1" style="text-align:left;">
+<!-- l. 185 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-76-13-"><td class="td01" id="TBL-76-13-1" style="text-align:left;">
+<!-- l. 185 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 197 --><p class="noindent">
+</p>
+<h3 class="sectionHead" id="sec-A-17"><span class="titlemark">A.17   </span> <a id="x15-162000A.17"></a>Input and output: <span class="ec-lmtt-10x-x-109">biclustkit.io</span></h3>
+<!-- l. 198 --><p class="noindent">
+<a id="x15-162001r17"></a></p> <!-- l. 199 --><div class="longtable"> <table class="longtable" id="TBL-77"><colgroup id="TBL-77-1g"><col id="TBL-77-1"/><col id="TBL-77-2"/></colgroup>
+<tr id="TBL-77-1-"><td class="td01" colspan="2" id="TBL-77-1-1" style="text-align:left;"></td></tr><tr id="TBL-77-2-"><td class="td01" id="TBL-77-2-1" style="text-align:left;">
+<!-- l. 199 --><p class="noindent"><span class="ec-lmr-10">Object</span> </p></td><td class="td10" id="TBL-77-2-2" style="text-align:left;">
+<!-- l. 199 --><p class="noindent"><span class="ec-lmr-10">Purpose</span> </p></td>
+</tr><tr id="TBL-77-3-"><td class="td01" colspan="2" id="TBL-77-3-1" style="text-align:left;"></td></tr><tr id="TBL-77-4-"><td class="td01" id="TBL-77-4-1" style="text-align:left;">
+<!-- l. 199 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-77-5-"><td class="td01" id="TBL-77-5-1" style="text-align:left;"> </td><td class="td10" id="TBL-77-5-2" style="text-align:left;">
+</td></tr>
+<tr id="TBL-77-14-"><td class="td01" id="TBL-77-14-1" style="text-align:left;">
+<!-- l. 200 --><p class="noindent"><span class="ec-lmtt-10">write_biclust
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-77-14-2" style="text-align:left;">
+<!-- l. 200 --><p class="noindent"> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-77-15-"><td class="td01" id="TBL-77-15-1" style="text-align:left;">
+<!-- l. 201 --><p class="noindent"><span class="ec-lmtt-10">read_biclust
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-77-15-2" style="text-align:left;">
+<!-- l. 201 --><p class="noindent"> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-77-16-"><td class="td01" id="TBL-77-16-1" style="text-align:left;">
+<!-- l. 202 --><p class="noindent"><span class="ec-lmtt-10">write_fimi
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-77-16-2" style="text-align:left;">
+<!-- l. 202 --><p class="noindent"> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-77-17-"><td class="td01" id="TBL-77-17-1" style="text-align:left;">
+<!-- l. 203 --><p class="noindent"><span class="ec-lmtt-10">read_fimi
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-77-17-2" style="text-align:left;">
+<!-- l. 203 --><p class="noindent"> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-77-18-"><td class="td01" id="TBL-77-18-1" style="text-align:left;">
+<!-- l. 204 --><p class="noindent"><span class="ec-lmtt-10">blocks_to_json
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-77-18-2" style="text-align:left;">
+<!-- l. 204 --><p class="noindent"> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-77-19-"><td class="td01" id="TBL-77-19-1" style="text-align:left;">
+<!-- l. 205 --><p class="noindent"><span class="ec-lmtt-10">blocks_from_json
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-77-19-2" style="text-align:left;">
+<!-- l. 205 --><p class="noindent"> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-77-20-"><td class="td01" id="TBL-77-20-1" style="text-align:left;">
+<!-- l. 206 --><p class="noindent"><span class="ec-lmtt-10">blocks_to_frame
+</span><span class="ec-lmr-9">function</span> </p></td><td class="td10" id="TBL-77-20-2" style="text-align:left;">
+<!-- l. 206 --><p class="noindent"><span class="ec-lmr-10">Long
+  table:
+  one
+  row
+  per
+  (block,
+  dimension,
+  member).</span> </p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td></tr><tr id="TBL-77-23-"><td class="td01" id="TBL-77-23-1" style="text-align:left;">
+<!-- l. 207 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-77-24-"><td class="td01" id="TBL-77-24-1" style="text-align:left;">
+<!-- l. 207 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-77-25-"><td class="td01" id="TBL-77-25-1" style="text-align:left;">
+<!-- l. 207 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-77-11-"><td class="td01" colspan="2" id="TBL-77-11-1" style="text-align:left;"></td></tr><tr id="TBL-77-12-"><td class="td01" id="TBL-77-12-1" style="text-align:left;">
+<!-- l. 199 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-77-13-"><td class="td01" id="TBL-77-13-1" style="text-align:left;">
+<!-- l. 199 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webap1.html"></a> </p>
+<nav class='pager'><a class='prev' href='11-plants-and-universities.html'><small>Previous</small>Plants and universities</a><a class='next' href='b-the-example-gallery.html'><small>Next</small>The example gallery</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x15-146000A.1'>A.1 Blocks and linked tables: biclustkit.core</a></li><li><a href='#x15-147000A.2'>A.2 Binarization: biclustkit.binarize</a></li><li><a href='#x15-148000A.3'>A.3 Partitional co-clustering: biclustkit.models.partition</a></li><li><a href='#x15-149000A.4'>A.4 Model-based co-clustering: biclustkit.models.model_based</a></li><li><a href='#x15-150000A.5'>A.5 Binary blocks: biclustkit.models.binary</a></li><li><a href='#x15-151000A.6'>A.6 Numeric biclusters: biclustkit.models.numeric</a></li><li><a href='#x15-152000A.7'>A.7 Factor models: biclustkit.models.factor</a></li><li><a href='#x15-153000A.8'>A.8 Fuzzy blocks: biclustkit.models.fuzzy</a></li><li><a href='#x15-154000A.9'>A.9 Multi-way blocks: biclustkit.models.multiway</a></li><li><a href='#x15-155000A.10'>A.10 Multi-block data: biclustkit.models.multiblock</a></li><li><a href='#x15-156000A.11'>A.11 Selecting blocks: biclustkit.select</a></li><li><a href='#x15-157000A.12'>A.12 Measures: biclustkit.metrics</a></li><li><a href='#x15-158000A.13'>A.13 Significance and stability: biclustkit.significance</a></li><li><a href='#x15-159000A.14'>A.14 Benchmarks: biclustkit.benchmark</a></li><li><a href='#x15-160000A.15'>A.15 Data: biclustkit.datasets</a></li><li><a href='#x15-161000A.16'>A.16 Figures: biclustkit.viz</a></li><li><a href='#x15-162000A.17'>A.17 Input and output: biclustkit.io</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 Gyula Dörgő, László Bántay, János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../biclustkit-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/biclustkit' target="_blank" rel="noopener">biclustkit</a> (MIT) · <code>pip install biclustkit</code> · DOI: <a href='https://doi.org/10.5281/zenodo.25442936' target="_blank" rel="noopener">10.5281/zenodo.25442936</a></footer>
+</body>
+</html>

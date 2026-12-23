@@ -1,0 +1,6 @@
+﻿biclustkit.datasets
+===================
+
+.. automodule:: biclustkit.datasets
+
+   

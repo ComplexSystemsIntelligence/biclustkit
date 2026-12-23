@@ -1,0 +1,50 @@
+
+
+.. _sphx_glr_auto_examples_11_visualization:
+
+Seeing blocks
+-------------
+
+The examples of Chapter 19: reordering, overlap, hypergraphs and the containment order. Each example states its question, runs the method and explains how to read the result. The figures of the book are produced by these scripts.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A list of index sets is hard to read. Four pictures help: the matrix with its rows and columns reordered so that the blocks come together, the overlap matrix of the blocks, the blocks as a hypergraph over the rows (drawn with hatvis) and the containment order of closed blocks.">
+
+.. only:: html
+
+  .. image:: /auto_examples/11_visualization/images/thumb/sphx_glr_plot_01_seeing_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/11_visualization/plot_01_seeing`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Seeing blocks</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/11_visualization/plot_01_seeing
+

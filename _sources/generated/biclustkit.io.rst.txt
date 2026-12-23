@@ -1,0 +1,18 @@
+﻿biclustkit.io
+=============
+
+.. automodule:: biclustkit.io
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      blocks_from_json
+      blocks_to_frame
+      blocks_to_json
+      read_biclust
+      read_fimi
+      write_biclust
+      write_fimi
+   

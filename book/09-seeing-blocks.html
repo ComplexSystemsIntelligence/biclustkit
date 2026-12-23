@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>9 Seeing blocks · Finding Blocks in Data</title>
+<meta name="description" content="A list of index sets is hard to read; a good picture of the same blocks is read at a glance." />
+<meta name="author" content="Gyula Dörgő, László Bántay, János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/biclustkit/book/09-seeing-blocks.html" />
+<meta property="og:title" content="9 Seeing blocks · Finding Blocks in Data" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/biclustkit/book/09-seeing-blocks.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/biclustkit/book/cover.png" />
+<meta property="og:description" content="A list of index sets is hard to read; a good picture of the same blocks is read at a glance." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+<script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script data-csi="chapter" type="application/ld+json">{"@context":"https://schema.org","@type":"Chapter","@id":"https://complexsystemsintelligence.github.io/biclustkit/book/09-seeing-blocks.html#chapter","name":"9 Seeing blocks","url":"https://complexsystemsintelligence.github.io/biclustkit/book/09-seeing-blocks.html","description":"A list of index sets is hard to read; a good picture of the same blocks is read at a glance.","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"Book","@id":"https://complexsystemsintelligence.github.io/biclustkit/book/#book","name":"Finding Blocks in Data","url":"https://complexsystemsintelligence.github.io/biclustkit/book/"},"about":{"@id":"https://complexsystemsintelligence.github.io/biclustkit/#software"},"author":{"@type":"Person","name":"János Abonyi","givenName":"János","familyName":"Abonyi","@id":"https://orcid.org/0000-0001-8593-1493","identifier":"https://orcid.org/0000-0001-8593-1493","sameAs":"https://orcid.org/0000-0001-8593-1493"}}</script>
+<link rel="alternate" type="text/markdown" href="https://complexsystemsintelligence.github.io/biclustkit/book/09-seeing-blocks.md">
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Finding Blocks in Data</b><small>Biclustering, Multi-Way and Multi-Block Clustering in Python</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../biclustkit-book.pdf'>PDF</a><a href='../biclustkit-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/biclustkit' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='notation.html'><span class='num'></span>Notation</a></li><li><a href='01-local-structure-biclustering-and-co.html'><span class='num'>1</span>Local structure: biclustering and co-clustering</a></li><li><a href='02-binary-blocks.html'><span class='num'>2</span>Binary blocks</a></li><li><a href='03-co-clustering-partitions-of-rows.html'><span class='num'>3</span>Co-clustering: partitions of rows and columns</a></li><li><a href='04-biclusters-in-numeric-data.html'><span class='num'>4</span>Biclusters in numeric data</a></li><li><a href='05-factors-layers-and-fuzzy-blocks.html'><span class='num'>5</span>Factors, layers and fuzzy blocks</a></li><li><a href='06-multi-way-blocks.html'><span class='num'>6</span>Multi-way blocks</a></li><li><a href='07-multi-block-data-and-linked.html'><span class='num'>7</span>Multi-block data and linked tables</a></li><li><a href='08-measuring-blocks-and-choosing-methods.html'><span class='num'>8</span>Measuring blocks and choosing methods</a></li><li class='current'><a href='09-seeing-blocks.html'><span class='num'>9</span>Seeing blocks</a></li><li><a href='10-genes-and-cancer.html'><span class='num'>10</span>Genes and cancer</a></li><li><a href='11-plants-and-universities.html'><span class='num'>11</span>Plants and universities</a></li><li><a href='a-api-reference.html'><span class='num'>A</span>API reference</a></li><li><a href='b-the-example-gallery.html'><span class='num'>B</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="chapterHead"><span class="titlemark">Chapter 9</span><br/><a id="x12-1160009"></a>Seeing blocks</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   A list of index sets is hard to read; a good picture of the same blocks is read
+at a glance. This chapter presents the pictures the package draws: the matrix
+reordered so that the blocks come together, the profiles of the rows of a
+block, the overlap matrix of the blocks, the blocks as a hypergraph, the
+containment order of closed blocks, and the memberships of fuzzy blocks. It
+also says what each picture can and cannot show, and it closes with a
+guide that matches the question a reader asks to the picture that answers
+it.
+</p>
+</div>
+<!-- l. 10 --><p class="noindent"></p>
+<table class="tabular" id="TBL-48"><colgroup id="TBL-48-1g"><col id="TBL-48-1"/><col id="TBL-48-2"/></colgroup><tr id="TBL-48-1-"><td class="td01" id="TBL-48-1-1" style="text-align:left;"><!-- l. 10 --><p class="noindent"><span class="ec-lmbx-10">Data</span> </p></td><td class="td10" id="TBL-48-1-2" style="text-align:left;"> <!-- l. 10 --><p class="noindent"><span class="ec-lmr-10">Any
+  data
+  with
+  a
+  set
+  of
+  blocks</span> </p></td>
+</tr><tr id="TBL-48-2-"><td class="td01" id="TBL-48-2-1" style="text-align:left;"><!-- l. 10 --><p class="noindent"><span class="ec-lmbx-10">Question</span> </p></td><td class="td10" id="TBL-48-2-2" style="text-align:left;"> <!-- l. 10 --><p class="noindent"><span class="ec-lmr-10">How
+  do
+  the
+  blocks
+  look
+  in
+  the
+  data,
+  how
+  do
+  they
+  relate
+  to
+  each
+  other,
+  and
+  who
+  belongs
+  to
+  several?</span> </p></td>
+</tr><tr id="TBL-48-3-"><td class="td01" id="TBL-48-3-1" style="text-align:left;"><!-- l. 10 --><p class="noindent"><span class="ec-lmbx-10">Input</span> </p></td><td class="td10" id="TBL-48-3-2" style="text-align:left;"> <!-- l. 10 --><p class="noindent"><span class="ec-lmr-10">The
+  data
+  and
+  a
+  </span><span class="ec-lmtt-10">BlockSet</span> </p></td>
+</tr><tr id="TBL-48-4-"><td class="td01" id="TBL-48-4-1" style="text-align:left;"><!-- l. 10 --><p class="noindent"><span class="ec-lmbx-10">Result</span> </p></td><td class="td10" id="TBL-48-4-2" style="text-align:left;"> <!-- l. 10 --><p class="noindent"><span class="ec-lmr-10">Reordered
+  heatmaps,
+  profiles,
+  overlap
+  matrices,
+  hypergraphs,
+  lattices</span> </p></td>
+</tr><tr id="TBL-48-5-"><td class="td01" id="TBL-48-5-1" style="text-align:left;"><!-- l. 10 --><p class="noindent"><span class="ec-lmbx-10">In
+biclustkit</span> </p></td><td class="td10" id="TBL-48-5-2" style="text-align:left;"> <!-- l. 10 --><p class="noindent"><span class="ec-lmtt-10">viz.block_order</span><span class="ec-lmr-10">,
+  </span><span class="ec-lmtt-10">ordering.seriate</span><span class="ec-lmr-10">,
+  </span><span class="ec-lmtt-10">viz.plot_blocks</span><span class="ec-lmr-10">,
+  </span><span class="ec-lmtt-10">viz.plot_bigraph</span><span class="ec-lmr-10">,
+  </span><span class="ec-lmtt-10">viz.plot_profiles</span><span class="ec-lmr-10">,
+  </span><span class="ec-lmtt-10">viz.plot_overlap</span><span class="ec-lmr-10">,
+  </span><span class="ec-lmtt-10">viz.to_hypergraph</span><span class="ec-lmr-10">,
+  </span><span class="ec-lmtt-10">viz.plot_lattice</span><span class="ec-lmr-10">,
+  </span><span class="ec-lmtt-10">viz.plot_memberships</span><span class="ec-lmr-10">,
+  </span><span class="ec-lmtt-10">viz.plot_tensor_block</span> </p></td>
+</tr><tr id="TBL-48-6-"><td class="td01" id="TBL-48-6-1" style="text-align:left;"><!-- l. 10 --><p class="noindent"> </p></td>
+</tr></table>
+<h3 class="sectionHead" id="sec-9-1"><span class="titlemark">9.1   </span> <a id="x12-1170009.1"></a>Reordering and profiles</h3>
+<!-- l. 14 --><p class="noindent">The order of the rows and columns of a data matrix is usually arbitrary —
+alphabetical, by identifier, by time of recording — and in that order blocks are
+invisible (fig. <a href="01-local-structure-biclustering-and-co.html#x4-6033r2">1.2</a>). Reordering the rows and columns so that related ones are
+next to each other is the oldest technique of visual data analysis, studied as
+<span class="ec-lmri-10x-x-109">seriation </span>or matrix reordering for more than a century [<a id="x12-117001"></a><a href="bibliography.html#cite.0@liiv:2010">40</a>]. Two situations differ.
+Without blocks, a seriation method looks for an order that makes the matrix
+look structured; the <span class="ec-lmtt-10x-x-109">cocross </span>toolbox of our group provides fifteen of them, from
+the barycenter and sifting heuristics of graph drawing through the spectral order,
+the bond energy algorithm (<span class="ec-lmtt-10x-x-109">bea</span>), rank order clustering (<span class="ec-lmtt-10x-x-109">roc</span>) and the optimal
+leaf ordering of a dendrogram (<span class="ec-lmtt-10x-x-109">olo</span>) to an exact search for small matrices;
+<span class="ec-lmtt-10x-x-109">ordering.seriate </span>calls them by name, and section <a href="03-co-clustering-partitions-of-rows.html#x6-400003.3">3.3</a> compares five on one
+matrix. With blocks, the order should bring the members of every block together.
+<span class="ec-lmtt-10x-x-109">block_order </span>sorts the categories of every dimension lexicographically by their
+membership pattern: first the members of the first block, among them
+first those that are also in the second, and so on; categories with the
+same pattern, and the categories outside every block, are then ordered
+by a <span class="ec-lmtt-10x-x-109">cocross </span>seriation, so that the structure inside and between the
+blocks also shows. Disjoint blocks become contiguous rectangles, nested
+blocks nested rectangles; overlapping blocks cannot in general all be
+contiguous at once, and the lexicographic order favours the earlier blocks of
+the list, which is why the blocks should be sorted by importance before
+drawing.
+</p><!-- l. 16 --><p class="indent"> <span class="ec-lmtt-10x-x-109">plot_blocks </span>draws the reordered matrix as a heatmap and colours the cells
+of every block, blending the colours where blocks overlap and labelling every
+block at its centre. For binary data the ones are drawn in a light grey so that the
+colours stay readable; for small matrices a grid separates the cells, and labels can
+be given for both dimensions.
+</p>
+<div class="box example">
+<a id="x12-117002r1"></a>
+<!-- l. 18 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 9.1: The Southern Women reordered</span>
+</p><!-- l. 19 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Task. </span>Draw the Southern Women data of example <a href="02-binary-blocks.html#x5-30003r11">2.11</a> with five tiles chosen
+greedily from the closed biclusters of at least three women and three events, and
+show how much the tiles overlap.
+</p>
+<!-- l. 21 --><pre class="lstinputlisting" id="listing-104"><span class="label"><a id="x12-117004r16"></a></span><span style="color:#000000"><span class="ec-lmtt-9">df</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.datasets.load_southern_women()</span> 
+</span><span class="label"><a id="x12-117005r17"></a></span><span style="color:#000000"><span class="ec-lmtt-9">closed</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.ClosedBiclusters(min_rows=3, min_cols=3).fit(df).blocks_</span> 
+</span><span class="label"><a id="x12-117006r18"></a></span><span style="color:#000000"><span class="ec-lmtt-9">tiles</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.select.greedy_tiling(closed, k=5)</span> 
+</span><span class="label"><a id="x12-117007r19"></a></span><span style="color:#000000"><span class="ec-lmtt-9">ro</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">co = bk.viz.block_order(df.values, tiles)</span> 
+</span><span class="label"><a id="x12-117008r20"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">row</span></span><span style="color:#008662"> <span class="ec-lmtt-9">order:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">[df.index[i].split()[0]</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">i</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">ro][:8],</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">...</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 21 --><p class="noindent"><span class="ec-lmr-8">Example
+                                           </span><span class="ec-lmtt-8">11_visualization/plot_01_seeing</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/11_visualization/plot_01_seeing.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 21 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/11_visualization/plot_01_seeing.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p>
+<figure class="figure">
+<!-- l. 23 --><p class="noindent"><img alt="Figure 9.1" class="exfig" src="figures/11_visualization/plot_01_seeing_1.png"/> <a id="x12-117011r1"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 9.1. </span></span><span class="content"><span class="ec-lmr-10">Left: the Southern Women data with five greedy tiles, women and
+events reordered by their membership in the tiles. Right: the cell Jaccard similarity
+of every pair of tiles; the light matrix says that the tiles are not redundant.</span> </span></figcaption><!-- tex4ht:label?: x12-117011r1  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/11_visualization/plot_01_seeing.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/11_visualization/plot_01_seeing.html" target="_blank" rel="noopener">Example <code>plot_01_seeing.py</code> in the gallery</a></p></figure>
+<!-- l. 25 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>In the reordered heatmap (fig. <a href="#x12-117011r1">9.1</a>, left) the two groups of the
+ethnographers occupy the top left and the middle; women who belong to
+several tiles, such as Theresa Anderson, link them. The overlap matrix
+(right) is light, with darker cells only for the tiles that share the bridging
+women.
+</p><!-- l. 27 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Lesson. </span>Reordering by membership turns the tiles into rectangles; the overlap
+matrix tells whether the set of blocks is redundant.
+</p>
+</div>
+<!-- l. 30 --><p class="indent">   A heatmap shows where a block is; a profile plot shows what it is.
+<span class="ec-lmtt-10x-x-109">plot_profiles </span>draws every row of a block as a line over all columns, with the
+columns of the block first and shaded, so that the pattern of the block and its
+contrast with the rest of the columns can be compared (fig. <a href="04-biclusters-in-numeric-data.html#x7-59077r3">4.3</a>, right). For
+order-preserving blocks the columns should be sorted in the common order of the
+block (fig. <a href="04-biclusters-in-numeric-data.html#x7-59129r4">4.4</a>); for time-course data in time order, with the block columns
+marked (section <a href="10-genes-and-cancer.html#x13-12200010.1">10.1</a>).
+</p>
+<h3 class="sectionHead" id="sec-9-2"><span class="titlemark">9.2   </span> <a id="x12-1180009.2"></a>How the blocks relate</h3>
+<!-- l. 34 --><p class="noindent">Several pictures show the relations between the blocks rather than the blocks in
+the data. The <span class="ec-lmri-10x-x-109">overlap matrix </span>of <span class="ec-lmtt-10x-x-109">plot_overlap </span>shows the cell Jaccard similarity
+of every pair of blocks (fig. <a href="#x12-117011r1">9.1</a>, right). A set of blocks found by a method should
+have a light overlap matrix, with a few darker cells where blocks share members
+by design; a dark matrix signals redundant blocks that should be merged
+(chapter <a href="05-factors-layers-and-fuzzy-blocks.html#x8-610005">5</a>).
+</p><!-- l. 36 --><p class="indent">   The <span class="ec-lmri-10x-x-109">hypergraph </span>view treats the blocks as hyperedges over the members of one
+dimension: every block is a set of women, of genes or of universities.
+<span class="ec-lmtt-10x-x-109">to_hypergraph </span>returns a <span class="ec-lmtt-10x-x-109">hatvis.Hypergraph </span>(with weighted incidences for
+fuzzy blocks), which the <span class="ec-lmtt-10x-x-109">hatvis </span>toolbox draws as hulls around the members of
+every hyperedge and analyses with the measures of hypergraph theory: centrality
+of members, overlap of hyperedges, communities. Members that sit in several
+hulls are the bridges between the blocks.
+</p>
+<div class="box example">
+<a id="x12-118001r2"></a>
+<!-- l. 38 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Example 9.2: Tiles as a hypergraph, blocks as a lattice</span>
+</p><!-- l. 39 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Task. </span>Draw the five tiles of example <a href="#x12-117002r1">9.1</a> as hyperedges over the women, and the
+containment order of all closed biclusters of at least three women and three
+events.
+</p>
+<!-- l. 41 --><pre class="lstinputlisting" id="listing-105"><span class="label"><a id="x12-118003r24"></a></span><span style="color:#000000"><span class="ec-lmtt-9">H</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= bk.viz.to_hypergraph(</span> 
+</span><span class="label"><a id="x12-118004r25"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">tiles, dim=0, labels=[n.split()[0]</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">n</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">df.index]</span> 
+</span><span class="label"><a id="x12-118005r26"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x12-118006r27"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">H</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 41 --><p class="noindent"><span class="ec-lmr-8">Example
+                                           </span><span class="ec-lmtt-8">11_visualization/plot_01_seeing</span><span class="ec-lmr-8">:</span>
+<a href="https://complexsystemsintelligence.github.io/biclustkit/auto_examples/11_visualization/plot_01_seeing.html" target="_blank" rel="noopener"><span class="ec-lmr-8">gallery</span></a> <!-- l. 41 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo class="MathClass-bin" stretchy="false">⋅</mo></math>
+<a href="https://colab.research.google.com/github/ComplexSystemsIntelligence/biclustkit/blob/gh-pages/notebooks/auto_examples/11_visualization/plot_01_seeing.ipynb" target="_blank" rel="noopener"><span class="ec-lmr-8">Colab</span></a>
+</p>
+<figure class="figure">
+<!-- l. 43 --><p class="noindent"><img alt="Figure 9.2" class="exfig" src="figures/11_visualization/plot_01_seeing_2.png"/> <a id="x12-118009r2"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 9.2. </span></span><span class="content"><span class="ec-lmr-10">Left: the five tiles as hyperedges over the women, drawn by </span><span class="ec-lmtt-10">hatvis</span><span class="ec-lmr-10">.
+Right: the containment order of the closed biclusters of at least three women and
+three events.</span> </span></figcaption><!-- tex4ht:label?: x12-118009r2  -->
+</figure>
+<!-- l. 45 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Results. </span>In the hypergraph (fig. <a href="#x12-118009r2">9.2</a>, left) every tile is a hull around its women;
+the women inside several hulls are the bridges between the groups. The
+containment order (right) shows which closed blocks refine which; for a data set
+of this size it is still readable.
+</p><!-- l. 47 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Lesson. </span>The hypergraph puts the members first and shows who connects the
+groups; the lattice puts the blocks first and shows how they nest.
+</p>
+</div>
+<!-- l. 50 --><p class="indent">   The <span class="ec-lmri-10x-x-109">containment order </span>of the blocks, drawn by <span class="ec-lmtt-10x-x-109">plot_lattice</span>, connects
+every block to the smallest blocks that contain it. For the closed biclusters of a
+binary matrix it is the concept lattice of section <a href="02-binary-blocks.html#x5-190002.2">2.2</a>; for any other set of blocks it
+shows which blocks refine which (fig. <a href="#x12-118009r2">9.2</a>, right). The lattice of a real
+data set grows quickly; restrict it to the largest blocks or to a part of
+interest.
+</p><!-- l. 52 --><p class="indent">   The fourth picture is the bipartite graph of fig. <a href="02-binary-blocks.html#x5-19023r2">2.2</a>. <span class="ec-lmtt-10x-x-109">plot_bigraph</span>
+draws the rows and columns as two layers of nodes and the block edges
+in the colours of the blocks; it suits small matrices and blocks whose
+members should be named, and for binary relations it is the natural
+picture of a block as a biclique. For larger graphs the <span class="ec-lmtt-10x-x-109">cocross </span>drawing of
+<span class="ec-lmtt-10x-x-109">ordering.plot_bipartite </span>orders both layers to reduce the crossings, and its
+crossing counts measure how far the relation is from a set of disjoint
+blocks.
+</p><!-- l. 54 --><p class="indent">   Two kinds of blocks need pictures of their own. A fuzzy block
+has a membership for every category of every dimension, and a
+sorted bar chart of the memberships per dimension, drawn by
+<span class="ec-lmtt-10x-x-109">plot_memberships</span>, shows its core, its rim and its outside (fig. <a href="05-factors-layers-and-fuzzy-blocks.html#x8-69032r3">5.3</a>, right). An
+<!-- l. 54 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>N</mi></math>-way
+block cannot be drawn as a heatmap at once. <span class="ec-lmtt-10x-x-109">plot_tensor_block </span>shows the
+sub-matrix of two of its dimensions averaged over the others; the slice densities of
+every dimension, as in fig. <a href="06-multi-way-blocks.html#x9-80016r6">6.6</a>, show which categories of each dimension
+carry the block; and for blocks with interpretable categories, a table of
+the members with their slice densities is often the clearest picture of all
+(section <a href="11-plants-and-universities.html#x14-13800011.2">11.2</a>).
+</p>
+<h3 class="sectionHead" id="sec-9-3"><span class="titlemark">9.3   </span> <a id="x12-1190009.3"></a>Which picture for which question</h3>
+<!-- l. 58 --><p class="noindent">Figure <a href="#x12-119001r3">9.3</a> matches the questions a reader asks about a set of blocks to the
+pictures that answer them. The questions come in a natural order: first whether
+there is any structure, then where the blocks are, what they look like, how they
+relate, and finally who the members are.
+</p>
+<figure class="figure">
+<!-- l. 61 --><p class="noindent"><img alt="Figure 9.3" src="main_web42x.svg"/>
+<a id="x12-119001r3"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 9.3. </span></span><span class="content"><span class="ec-lmr-10">Questions about a set of blocks, in the order in which they are usually
+asked (left), and the pictures of the package that answer them (right).</span>
+</span></figcaption><!-- tex4ht:label?: x12-119001r3  -->
+</figure>
+<div class="box hintbox">
+<!-- l. 80 --><p class="noindent"><span class="ec-lmbx-10x-x-109">Good pictures of blocks</span>
+</p><!-- l. 81 --><p class="indent">   Sort the blocks by importance before drawing, so that the reordering favours
+the important ones. Draw at most six to eight blocks in one heatmap; beyond
+that the colours cannot be told apart. Always show the data around the blocks,
+not only the blocks: the contrast with the rest of the matrix is what makes a
+block a block. And label the members whenever the labels mean something to the
+reader.
+</p>
+</div>
+<div class="box summarybox">
+<!-- l. 84 --><p class="noindent"><span class="ec-lmbx-10x-x-109">In a nutshell: Seeing blocks</span>
+</p>
+<ul class="itemize1">
+<li class="itemize">Reordering by block membership turns blocks into rectangles; without
+     blocks, seriation (<span class="ec-lmtt-10x-x-109">cocross</span>) reveals structure.
+     </li>
+<li class="itemize">Heatmaps show where the blocks are, profiles what pattern they follow.
+     </li>
+<li class="itemize">The overlap matrix, the hypergraph of the members (<span class="ec-lmtt-10x-x-109">hatvis</span>), the
+     containment order and the bipartite graph show how the blocks relate.
+     </li>
+<li class="itemize">Fuzzy blocks are shown by their membership profiles, multi-way blocks
+     by two-dimensional projections and slice densities.</li></ul>
+</div>
+<!-- l. 93 --><p class="indent">   The methods, measures and pictures of the book are now in place. The last
+part applies them to real data: gene expression and cancer, an industrial alarm
+log, and a university ranking.
+</p>
+<h3 class="likesectionHead"><a id="x12-120000"></a>Exercises</h3>
+<p><a id="Q1-12-299"></a>
+</p><!-- l. 95 --><p class="noindent">
+</p><dl class="enumerate-enumitem"><dt class="enumerate-enumitem">
+1. </dt><dd class="enumerate-enumitem">Draw the closed biclusters of the toy matrix with <span class="ec-lmtt-10x-x-109">plot_blocks </span>in two
+   different orders of the block list. Which blocks become contiguous in each
+   case?
+   </dd><dt class="enumerate-enumitem">
+2. </dt><dd class="enumerate-enumitem">Seriate the yeast data of section <a href="10-genes-and-cancer.html#x13-12200010.1">10.1</a> with <span class="ec-lmtt-10x-x-109">cocross </span>and compare the
+   result with the reordering by the blocks of a biclustering method.
+   </dd><dt class="enumerate-enumitem">
+3. </dt><dd class="enumerate-enumitem">Use  <span class="ec-lmtt-10x-x-109">hatvis </span>to  compute  the  degree  centrality  of  the  women  in  the
+   hypergraph of the tiles. Who are the most central women, and are they
+   the bridges seen in the heatmap?</dd></dl>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webch9.html"></a> </p>
+<nav class='pager'><a class='prev' href='08-measuring-blocks-and-choosing-methods.html'><small>Previous</small>Measuring blocks and choosing methods</a><a class='next' href='10-genes-and-cancer.html'><small>Next</small>Genes and cancer</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x12-1170009.1'>9.1 Reordering and profiles</a></li><li><a href='#x12-1180009.2'>9.2 How the blocks relate</a></li><li><a href='#x12-1190009.3'>9.3 Which picture for which question</a></li><li><a href='#x12-120000'>Exercises</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 Gyula Dörgő, László Bántay, János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../biclustkit-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/biclustkit' target="_blank" rel="noopener">biclustkit</a> (MIT) · <code>pip install biclustkit</code> · DOI: <a href='https://doi.org/10.5281/zenodo.25442936' target="_blank" rel="noopener">10.5281/zenodo.25442936</a></footer>
+</body>
+</html>

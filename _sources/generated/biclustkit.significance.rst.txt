@@ -1,0 +1,15 @@
+﻿biclustkit.significance
+=======================
+
+.. automodule:: biclustkit.significance
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      adjust_pvalues
+      bootstrap_stability
+      dimension_tests
+      permutation_test
+   

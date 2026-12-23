@@ -1,0 +1,17 @@
+﻿biclustkit.select
+=================
+
+.. automodule:: biclustkit.select
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      aggregate_patterns
+      filter_blocks
+      greedy_tiling
+      mdl_tiling
+      merge_similar
+      remove_contained
+   

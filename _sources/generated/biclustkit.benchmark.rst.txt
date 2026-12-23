@@ -1,0 +1,15 @@
+﻿biclustkit.benchmark
+====================
+
+.. automodule:: biclustkit.benchmark
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      benchmark_suite
+      run_benchmark
+      srd
+      srd_ranking
+   

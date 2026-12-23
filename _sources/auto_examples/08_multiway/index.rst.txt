@@ -1,0 +1,122 @@
+
+
+.. _sphx_glr_auto_examples_08_multiway:
+
+Multi-way blocks
+----------------
+
+The examples of Chapters 11-14: closed n-sets, Boolean tensor factorization, MDMBC, and tensor block models. Each example states its question, runs the method and explains how to read the result. The figures of the book are produced by these scripts.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="When the blocks are noisy, enumeration returns thousands of fragments. A Boolean CP decomposition explains the tensor as the Boolean sum of a few rank-one blocks and tolerates the noise; Walk&#x27;n&#x27;Merge finds dense blocks by random walks on the graph of the ones and merges them, and serves as its starting point.">
+
+.. only:: html
+
+  .. image:: /auto_examples/08_multiway/images/thumb/sphx_glr_plot_02_boolean_tensor_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/08_multiway/plot_02_boolean_tensor`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Boolean tensor factorization</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The shopping baskets of the book&#x27;s toy example over four weeks: a binary array of customers x products x weeks. The closed 3-sets list the complete blocks; one hill climb of MDMBC, traced slice by slice, grows a dense block from a single purchase and tolerates the missing purchases.">
+
+.. only:: html
+
+  .. image:: /auto_examples/08_multiway/images/thumb/sphx_glr_plot_00_multiway_steps_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/08_multiway/plot_00_multiway_steps`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Blocks of a three-way array step by step</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A closed 3-set is a set of rows, columns and slices whose every cell is one and which no further row, column or slice can extend. It is the n-way generalisation of the closed bicluster and of the formal concept (triadic concept analysis). The enumeration peels the smallest dimension and calls the two-way enumerator on every subset of it.">
+
+.. only:: html
+
+  .. image:: /auto_examples/08_multiway/images/thumb/sphx_glr_plot_01_closed_nsets_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/08_multiway/plot_01_closed_nsets`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Closed n-sets in a binary tensor</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Numeric tensors have their own models. The tensor block model partitions every mode and gives every combination of groups its own mean (the checkerboard model in n dimensions); the number of groups per mode is chosen by BIC. delta-Trimax extends the Cheng and Church residue to three dimensions and deletes and adds whole rows, columns and slices.">
+
+.. only:: html
+
+  .. image:: /auto_examples/08_multiway/images/thumb/sphx_glr_plot_04_tensor_models_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/08_multiway/plot_04_tensor_models`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Triclustering and tensor block models</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="MDMBC (Kosztyán, Telcs and Abonyi, 2022) codes a block by one binary vector per dimension and grows it from a random core by hill climbing: a category enters while the block stays pure enough, and similar blocks are merged. The hill-climbing search of the paper is compared with the population search of biclustkit, and the blocks are then tested dimension by dimension against their dimensional negations.">
+
+.. only:: html
+
+  .. image:: /auto_examples/08_multiway/images/thumb/sphx_glr_plot_03_mdmbc_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/08_multiway/plot_03_mdmbc`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Multidimensional multiblock clustering (MDMBC)</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/08_multiway/plot_02_boolean_tensor
+   /auto_examples/08_multiway/plot_00_multiway_steps
+   /auto_examples/08_multiway/plot_01_closed_nsets
+   /auto_examples/08_multiway/plot_04_tensor_models
+   /auto_examples/08_multiway/plot_03_mdmbc
+

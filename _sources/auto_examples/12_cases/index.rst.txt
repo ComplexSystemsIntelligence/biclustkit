@@ -1,0 +1,104 @@
+
+
+.. _sphx_glr_auto_examples_12_cases:
+
+Case studies
+------------
+
+The examples of Chapters 20-23: yeast gene expression, an alkylation plant, the Leiden Ranking and the cancer benchmark. Each example states its question, runs the method and explains how to read the result. The figures of the book are produced by these scripts.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The matrix analysed by Cheng and Church (2000): 2884 yeast genes measured at 17 time points of the cell cycle (Cho et al. 1998, as preprocessed by Tavazoie et al. 1999). Genes that respond together do so in some phases of the cycle only, which is why the data became the first benchmark of biclustering. Three views are compared: Cheng and Church with the residue limit of the original paper, UniBic for genes that keep the same temporal order, and FABIA on log-scaled, gene-standardised data.">
+
+.. only:: html
+
+  .. image:: /auto_examples/12_cases/images/thumb/sphx_glr_plot_01_yeast_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/12_cases/plot_01_yeast`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Gene expression: the yeast cell cycle</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The anonymised log of an industrial HF alkylation plant (Bántay and Abonyi, 2024), loaded through alarmkit: 28,536 alarms and operator actions in 3,956 traces. Which alarms and which actions occur together in the same traces? Routine actions that appear in most traces are removed first; MDMBC then searches for blocks of traces x events, and an acceptance rule keeps only blocks that contain at least one alarm and at least one action: a situation and the response to it.">
+
+.. only:: html
+
+  .. image:: /auto_examples/12_cases/images/thumb/sphx_glr_plot_02_alarms_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/12_cases/plot_02_alarms`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Alarms and operator actions in an alkylation plant</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The CWTS Leiden Ranking Open Edition 2026 reports indicators of impact, collaboration and open access for every university, main field and period. A group of universities that stands out on some indicators in some fields and periods is a block of a four-way array. The indicators are binarized at their upper quartile within every field and period, and MDMBC searches for blocks that are pure in all four dimensions.">
+
+.. only:: html
+
+  .. image:: /auto_examples/12_cases/images/thumb/sphx_glr_plot_03_leiden_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/12_cases/plot_03_leiden`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">The Leiden Ranking in four dimensions</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The benchmark of de Souto et al. (2008) collects 35 cancer gene-expression data sets with known tissue classes. Here the classes are the truth for the samples: a co-clustering that groups the samples into the tissue classes has found the main structure. Five partitional methods are compared by the adjusted Rand index on every data set, and the sum of ranking differences ranks them over all 35 at once. Two biclustering methods are scored by how well the sample sets of their biclusters match the classes.">
+
+.. only:: html
+
+  .. image:: /auto_examples/12_cases/images/thumb/sphx_glr_plot_04_cancer_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/12_cases/plot_04_cancer`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Choosing a method on 35 cancer data sets</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/12_cases/plot_01_yeast
+   /auto_examples/12_cases/plot_02_alarms
+   /auto_examples/12_cases/plot_03_leiden
+   /auto_examples/12_cases/plot_04_cancer
+
